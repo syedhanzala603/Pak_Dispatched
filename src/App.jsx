@@ -1,0 +1,153 @@
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
+import {ProtectedRoute, RoleGuard} from './components/auth/index.js';
+import {
+  CarrierDashboardLayout,
+  MainLayout,
+  ShipperDashboardLayout,
+} from './components/layout/index.js';
+import {AuthProvider} from './context/AuthContext.jsx';
+import {ContactPage} from './pages/ContactPage.jsx';
+import {ForBusinessesPage} from './pages/ForBusinessesPage.jsx';
+import {HomePage} from './pages/HomePage.jsx';
+import {PublicFindLoadsPage} from './pages/PublicFindLoadsPage.jsx';
+import {ShipmentDetailsPage} from './pages/ShipmentDetailsPage.jsx';
+import {SignInPage} from './pages/SignInPage.jsx';
+import {SignUpPage} from './pages/SignUpPage.jsx';
+import {
+  CarrierActiveBookingsPage,
+  CarrierCompletedPage,
+  CarrierDriversPage,
+  CarrierFindLoadsPage,
+  CarrierLoadDetailsPage,
+  CarrierMyBidsPage,
+  CarrierOverviewPage,
+  CarrierProfilePage,
+  CarrierVehiclesPage,
+} from './pages/carrier/index.js';
+import {
+  ActiveShipmentsPage,
+  MyLoadsPage,
+  PostLoadPage,
+  ReceivedBidsPage,
+  ShipmentHistoryPage,
+  ShipperOverviewPage,
+  ShipperProfilePage,
+} from './pages/shipper/index.js';
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<MainLayout />}>
+            {/* Public Marketing & Auth Routes */}
+            <Route index element={<HomePage />} />
+            <Route path="sign-in" element={<SignInPage />} />
+            <Route path="sign-up" element={<SignUpPage />} />
+            <Route path="get-started" element={<SignUpPage />} />
+            <Route path="become-carrier" element={<SignUpPage defaultAccountType="carrier" />} />
+            <Route path="for-businesses" element={<ForBusinessesPage />} />
+            <Route path="contact" element={<ContactPage />} />
+
+            {/* Protected Marketplace & Shipment Details Routes (Both Roles) */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="find-loads" element={<PublicFindLoadsPage />} />
+              <Route
+                path="track"
+                element={
+                  <ShipmentDetailsPage
+                    standalone
+                    backTo="/"
+                    backLabel="Back to Home"
+                  />
+                }
+              />
+              <Route
+                path="track/:shipmentId"
+                element={
+                  <ShipmentDetailsPage
+                    standalone
+                    backTo="/"
+                    backLabel="Back to Home"
+                  />
+                }
+              />
+              <Route
+                path="shipments/:shipmentId"
+                element={
+                  <ShipmentDetailsPage
+                    standalone
+                    backTo="/"
+                    backLabel="Back to Home"
+                  />
+                }
+              />
+            </Route>
+          </Route>
+
+          {/* Protected Shipper Dashboard Layout Routes */}
+          <Route
+            path="dashboard/shipper"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRole="shipper">
+                  <ShipperDashboardLayout />
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ShipperOverviewPage />} />
+            <Route path="post-load" element={<PostLoadPage />} />
+            <Route path="my-loads" element={<MyLoadsPage />} />
+            <Route path="bids" element={<ReceivedBidsPage />} />
+            <Route path="active" element={<ActiveShipmentsPage />} />
+            <Route path="history" element={<ShipmentHistoryPage />} />
+            <Route path="profile" element={<ShipperProfilePage />} />
+            <Route
+              path="shipments/:shipmentId"
+              element={
+                <ShipmentDetailsPage
+                  backTo="/dashboard/shipper/active"
+                  backLabel="Back to Active Shipments"
+                />
+              }
+            />
+          </Route>
+
+          {/* Protected Carrier Dashboard Layout Routes */}
+          <Route
+            path="dashboard/carrier"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRole="carrier">
+                  <CarrierDashboardLayout />
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<CarrierOverviewPage />} />
+            <Route path="find-loads" element={<CarrierFindLoadsPage />} />
+            <Route path="loads/:loadId" element={<CarrierLoadDetailsPage />} />
+            <Route path="my-bids" element={<CarrierMyBidsPage />} />
+            <Route path="bookings" element={<CarrierActiveBookingsPage />} />
+            <Route path="completed" element={<CarrierCompletedPage />} />
+            <Route path="vehicles" element={<CarrierVehiclesPage />} />
+            <Route path="drivers" element={<CarrierDriversPage />} />
+            <Route path="profile" element={<CarrierProfilePage />} />
+            <Route
+              path="shipments/:shipmentId"
+              element={
+                <ShipmentDetailsPage
+                  backTo="/dashboard/carrier/bookings"
+                  backLabel="Back to Active Bookings"
+                />
+              }
+            />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

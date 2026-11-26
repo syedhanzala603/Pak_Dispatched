@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Colors: Deep Navy, White, Warm Yellow, Light Grey */
+  --color-navy-950: #061224;
+  --color-navy-900: #0B1F3A;
+  --color-navy-800: #132D52;
+  --color-navy-700: #1C3E6E;
+  --color-navy-600: #29528A;
+  --color-navy-100: #E6ECF4;
+  --color-navy-50: #F2F5F9;
+
+  --color-amber-600: #D97706;
+  --color-amber-500: #F59E0B;
+  --color-amber-400: #FBBF24;
+  --color-amber-100: #FEF3C7;
+  --color-amber-50: #FFFBEB;
+
+  --color-surface-white: #FFFFFF;
+  --color-surface-canvas: #F8FAFC;
+  --color-surface-grey: #F1F5F9;
+  --color-border-hairline: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+
+  --color-ink-primary: #0B1F3A;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748B;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink-primary);
+    background-color: var(--color-surface-canvas);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-amber-500);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes pd-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pd-enter {
+  animation: pd-fade-up 240ms var(--ease-settle) both;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-pd-enter {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Pak Dispatched",
+  "description": "Connecting Pakistan's Freight Network — Modern road freight dispatch, corridor coordination, and carrier logistics platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
