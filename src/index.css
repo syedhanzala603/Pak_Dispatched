@@ -1,30 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand Colors: Deep Navy, White, Warm Yellow, Light Grey */
-  --color-navy-950: #061224;
-  --color-navy-900: #0B1F3A;
-  --color-navy-800: #132D52;
-  --color-navy-700: #1C3E6E;
-  --color-navy-600: #29528A;
-  --color-navy-100: #E6ECF4;
-  --color-navy-50: #F2F5F9;
+  /* Brand Colors: Dark Navy Freight Theme */
+  --color-navy-950: #0B111B;
+  --color-navy-900: #101722;
+  --color-navy-850: #111C2A;
+  --color-navy-800: #172231;
+  --color-navy-700: #1C2A3A;
+  --color-navy-600: #25364A;
 
-  --color-amber-600: #D97706;
-  --color-amber-500: #F59E0B;
-  --color-amber-400: #FBBF24;
-  --color-amber-100: #FEF3C7;
-  --color-amber-50: #FFFBEB;
+  --color-amber-600: #DFA229;
+  --color-amber-500: #F4B942;
+  --color-amber-400: #F7C762;
 
-  --color-surface-white: #FFFFFF;
-  --color-surface-canvas: #F8FAFC;
-  --color-surface-grey: #F1F5F9;
-  --color-border-hairline: #E2E8F0;
-  --color-border-strong: #CBD5E1;
+  --color-surface-main: #101722;
+  --color-surface-secondary: #172231;
+  --color-surface-card: #1C2A3A;
+  --color-surface-navbar: #111C2A;
+  --color-border-hairline: #2D3B4D;
+  --color-border-strong: #3E5168;
 
-  --color-ink-primary: #0B1F3A;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748B;
+  --color-ink-primary: #F5F7FA;
+  --color-ink-secondary: #AAB6C5;
+  --color-ink-muted: #8A99AD;
 
   /* Typography */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -37,9 +35,10 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     font-family: var(--font-sans);
     color: var(--color-ink-primary);
-    background-color: var(--color-surface-canvas);
+    background-color: var(--color-surface-main);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -75,7 +74,7 @@
 }
 
 .animate-pd-enter {
-  animation: pd-fade-up 240ms var(--ease-settle) both;
+  animation: pd-fade-up 220ms var(--ease-settle) both;
 }
 
 .tabular-nums {

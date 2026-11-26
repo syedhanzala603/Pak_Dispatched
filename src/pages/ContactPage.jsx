@@ -72,16 +72,16 @@ export function ContactPage() {
   }
 
   return (
-    <section className="py-12 lg:py-20 bg-[#F8FAFC]">
+    <section className="py-12 lg:py-20 bg-[#101722]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10">
-          <p className="font-mono text-xs font-semibold text-[#D97706]">
+          <p className="font-mono text-xs font-semibold text-[#F4B942]">
             {BRAND.name.toUpperCase()} · REGIONAL SUPPORT
           </p>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7FA]">
             Contact Dispatch Operations
           </h1>
-          <p className="mt-3 text-base text-[#475569] leading-relaxed">
+          <p className="mt-3 text-base text-[#AAB6C5] leading-relaxed">
             Reach our regional coordinators in Karachi, Lahore, and Islamabad for shipper
             onboarding, fleet verification, or corridor rate inquiries.
           </p>
@@ -90,10 +90,10 @@ export function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Contact Form */}
           <Card padding="lg" className="lg:col-span-7">
-            <h2 className="font-display text-xl font-bold text-[#0B1F3A]">
+            <h2 className="font-display text-xl font-bold text-[#F5F7FA]">
               Send an Inquiry
             </h2>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#8A99AD]">
               Frontend demo form with validation and instant local confirmation
             </p>
 
@@ -101,7 +101,7 @@ export function ContactPage() {
               {Object.keys(errors).length > 0 ? (
                 <div
                   role="alert"
-                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                  className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Please complete all required fields to submit your inquiry.</span>
@@ -111,12 +111,12 @@ export function ContactPage() {
               {submitted ? (
                 <div
                   role="status"
-                  className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                  className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-4 flex items-start gap-2.5 text-sm text-[#5EEAD4]"
                 >
                   <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-[#0B1F3A]">Inquiry Logged (Demo)</p>
-                    <p className="mt-0.5 text-xs text-[#475569]">
+                    <p className="font-semibold text-[#F5F7FA]">Inquiry Logged (Demo)</p>
+                    <p className="mt-0.5 text-xs text-[#AAB6C5]">
                       Our regional coordinator will follow up via {BRAND.supportEmail}.
                     </p>
                   </div>
@@ -192,20 +192,20 @@ export function ContactPage() {
             {REGIONAL_OFFICES.map((office) => (
               <Card key={office.city} padding="md">
                 <div className="flex items-start gap-3">
-                  <span className="h-9 w-9 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="h-9 w-9 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#0B1F3A]">
+                    <h3 className="font-display text-base font-bold text-[#F5F7FA]">
                       {office.city}
                     </h3>
-                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                    <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
                       {office.address}
                     </p>
-                    <p className="mt-2 font-mono text-xs font-semibold text-[#0B1F3A] tabular-nums">
+                    <p className="mt-2 font-mono text-xs font-semibold text-[#F4B942] tabular-nums">
                       {office.phone}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">{office.hours}</p>
+                    <p className="mt-0.5 text-[11px] text-[#8A99AD]">{office.hours}</p>
                   </div>
                 </div>
               </Card>

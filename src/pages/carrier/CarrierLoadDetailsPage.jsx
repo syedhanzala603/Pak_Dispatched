@@ -48,8 +48,8 @@ export function CarrierLoadDetailsPage() {
   if (!load) {
     return (
       <Card padding="lg" className="text-center">
-        <h1 className="font-display text-2xl font-bold text-[#0B1F3A]">Load Not Found</h1>
-        <p className="mt-2 text-sm text-[#475569]">
+        <h1 className="font-display text-2xl font-bold text-[#F5F7FA]">Load Not Found</h1>
+        <p className="mt-2 text-sm text-[#AAB6C5]">
           The requested load reference ({loadId}) is no longer active in this session.
         </p>
         <div className="mt-6">
@@ -110,7 +110,7 @@ export function CarrierLoadDetailsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to="/dashboard/carrier/find-loads"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3A] hover:text-[#D97706] transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F7FA] hover:text-[#F4B942] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Find Loads</span>
@@ -132,19 +132,19 @@ export function CarrierLoadDetailsPage() {
         {/* Left: Complete Load Information + Bid Form */}
         <div className="lg:col-span-8 space-y-6">
           <Card padding="lg">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#2D3B4D]">
               <div>
-                <p className="font-mono text-xs font-semibold text-[#D97706] tabular-nums">
+                <p className="font-mono text-xs font-semibold text-[#F4B942] tabular-nums">
                   {load.id} · {load.highway}
                 </p>
-                <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A]">
+                <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#F5F7FA]">
                   {load.pickupCity} → {load.deliveryCity}
                 </h1>
               </div>
 
               <div className="text-left sm:text-right shrink-0">
-                <p className="text-xs text-[#64748B]">Shipper Target Budget</p>
-                <p className="mt-0.5 font-mono text-2xl font-bold text-[#0B1F3A] tabular-nums">
+                <p className="text-xs text-[#8A99AD]">Shipper Target Budget</p>
+                <p className="mt-0.5 font-mono text-2xl font-bold text-[#F4B942] tabular-nums">
                   PKR {load.budgetPkr.toLocaleString()}
                 </p>
               </div>
@@ -153,67 +153,67 @@ export function CarrierLoadDetailsPage() {
             {/* Detailed Specifications Grid */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
               <div className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 text-[#D97706] shrink-0 mt-1" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Pickup Location</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">{load.pickupCity}</p>
-                  <p className="text-xs text-[#475569] mt-0.5">{load.pickupAddress}</p>
+                  <p className="text-xs text-[#8A99AD]">Pickup Location</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">{load.pickupCity}</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">{load.pickupAddress}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-[#5EEAD4] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Delivery Location</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">{load.deliveryCity}</p>
-                  <p className="text-xs text-[#475569] mt-0.5">{load.deliveryAddress}</p>
+                  <p className="text-xs text-[#8A99AD]">Delivery Location</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">{load.deliveryCity}</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">{load.deliveryAddress}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Package className="h-4 w-4 text-[#64748B] shrink-0 mt-1" aria-hidden="true" />
+                <Package className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Cargo Category</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">{load.cargoCategory}</p>
+                  <p className="text-xs text-[#8A99AD]">Cargo Category</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">{load.cargoCategory}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Weight className="h-4 w-4 text-[#64748B] shrink-0 mt-1" aria-hidden="true" />
+                <Weight className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Cargo Weight</p>
-                  <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#8A99AD]">Cargo Weight</p>
+                  <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5 tabular-nums">
                     {load.cargoWeight} Tons
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Truck className="h-4 w-4 text-[#64748B] shrink-0 mt-1" aria-hidden="true" />
+                <Truck className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Required Truck Type</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">{load.truckType}</p>
+                  <p className="text-xs text-[#8A99AD]">Required Truck Type</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">{load.truckType}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Calendar className="h-4 w-4 text-[#64748B] shrink-0 mt-1" aria-hidden="true" />
+                <Calendar className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Scheduled Pickup Date</p>
-                  <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#8A99AD]">Scheduled Pickup Date</p>
+                  <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5 tabular-nums">
                     {load.pickupDate}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 pt-6 border-t border-[#E2E8F0]">
-              <p className="text-xs font-semibold text-[#0B1F3A]">Handling &amp; Gate Instructions</p>
-              <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">{load.instructions}</p>
+            <div className="mt-6 pt-6 border-t border-[#2D3B4D]">
+              <p className="text-xs font-semibold text-[#F5F7FA]">Handling &amp; Gate Instructions</p>
+              <p className="mt-1.5 text-sm text-[#AAB6C5] leading-relaxed">{load.instructions}</p>
             </div>
 
             {!bidFormOpen ? (
-              <div className="mt-6 pt-6 border-t border-[#E2E8F0] flex justify-end">
+              <div className="mt-6 pt-6 border-t border-[#2D3B4D] flex justify-end">
                 <Button
                   variant="accent"
                   size="lg"
@@ -229,32 +229,32 @@ export function CarrierLoadDetailsPage() {
           {/* Bid Submission Form */}
           {bidFormOpen ? (
             <Card id="carrier-bid-section" padding="lg">
-              <div className="pb-5 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
+              <div className="pb-5 border-b border-[#2D3B4D] flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-[#0B1F3A]">
+                  <h2 className="font-display text-xl font-bold text-[#F5F7FA]">
                     Submit Carrier Bid
                   </h2>
-                  <p className="mt-0.5 text-sm text-[#475569]">
+                  <p className="mt-0.5 text-sm text-[#AAB6C5]">
                     Propose your PKR rate and estimated transit duration for {load.id}.
                   </p>
                 </div>
-                <Gavel className="h-5 w-5 text-[#D97706] shrink-0" aria-hidden="true" />
+                <Gavel className="h-5 w-5 text-[#F4B942] shrink-0" aria-hidden="true" />
               </div>
 
               {submittedBid || existingBid ? (
                 <div className="mt-6 space-y-5">
                   <div
                     role="status"
-                    className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-start gap-3 text-sm text-[#0F766E]"
+                    className="rounded-xl bg-[#0F2F2E] border border-[#1E5C58] p-4 flex items-start gap-3 text-sm text-[#5EEAD4]"
                   >
                     <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
-                      <p className="font-semibold text-[#0B1F3A]">
+                      <p className="font-semibold text-[#F5F7FA]">
                         Bid Submitted ({(submittedBid || existingBid).id})
                       </p>
-                      <p className="mt-0.5 text-[#475569]">
+                      <p className="mt-0.5 text-[#AAB6C5]">
                         Offered{' '}
-                        <strong className="font-mono tabular-nums text-[#0B1F3A]">
+                        <strong className="font-mono tabular-nums text-[#F4B942]">
                           PKR {(submittedBid || existingBid).offeredPricePkr.toLocaleString()}
                         </strong>{' '}
                         · Estimated delivery in{' '}
@@ -271,7 +271,7 @@ export function CarrierLoadDetailsPage() {
                       Browse More Loads
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="accent"
                       rightIcon={ArrowRight}
                       onClick={() => navigate('/dashboard/carrier/my-bids')}
                     >
@@ -284,7 +284,7 @@ export function CarrierLoadDetailsPage() {
                   {Object.keys(errors).length > 0 ? (
                     <div
                       role="alert"
-                      className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                      className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
                     >
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>Please complete all bid fields before submitting.</span>
@@ -370,58 +370,58 @@ export function CarrierLoadDetailsPage() {
 
         {/* Right: Shipper Business Information Card */}
         <Card padding="lg" surface="white" className="lg:col-span-4 space-y-5">
-          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#2D3B4D]">
             <div>
-              <p className="text-xs font-medium text-[#64748B]">Shipper Business</p>
-              <h2 className="mt-1 font-display text-lg font-bold text-[#0B1F3A]">
+              <p className="text-xs font-medium text-[#8A99AD]">Shipper Business</p>
+              <h2 className="mt-1 font-display text-lg font-bold text-[#F5F7FA]">
                 {load.shipper.businessName}
               </h2>
             </div>
-            <span className="h-10 w-10 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center shrink-0">
+            <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
 
           <div className="space-y-3.5 text-sm">
-            <div className="flex items-center gap-2.5 text-[#0F766E] text-xs font-semibold">
+            <div className="flex items-center gap-2.5 text-[#5EEAD4] text-xs font-semibold">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Verified Business · Member Since {load.shipper.verifiedSince}</span>
             </div>
 
             <div className="flex items-start gap-2.5 text-xs">
-              <User className="h-4 w-4 text-[#64748B] shrink-0 mt-0.5" aria-hidden="true" />
+              <User className="h-4 w-4 text-[#8A99AD] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-[#64748B]">Dispatch Contact</p>
-                <p className="font-semibold text-[#0B1F3A] mt-0.5">
+                <p className="text-[#8A99AD]">Dispatch Contact</p>
+                <p className="font-semibold text-[#F5F7FA] mt-0.5">
                   {load.shipper.contactPerson}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5 text-xs">
-              <Phone className="h-4 w-4 text-[#64748B] shrink-0 mt-0.5" aria-hidden="true" />
+              <Phone className="h-4 w-4 text-[#8A99AD] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-[#64748B]">Contact Number</p>
-                <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5 tabular-nums">
+                <p className="text-[#8A99AD]">Contact Number</p>
+                <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5 tabular-nums">
                   {load.shipper.phone}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5 text-xs">
-              <MapPin className="h-4 w-4 text-[#64748B] shrink-0 mt-0.5" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-[#8A99AD] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-[#64748B]">Headquarters</p>
-                <p className="font-semibold text-[#0B1F3A] mt-0.5">
+                <p className="text-[#8A99AD]">Headquarters</p>
+                <p className="font-semibold text-[#F5F7FA] mt-0.5">
                   {load.shipper.city}, Pakistan
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
-            <span className="text-[#64748B]">Completed Dispatches</span>
-            <span className="font-mono font-bold text-[#0B1F3A] tabular-nums">
+          <div className="pt-4 border-t border-[#2D3B4D] flex items-center justify-between text-xs">
+            <span className="text-[#8A99AD]">Completed Dispatches</span>
+            <span className="font-mono font-bold text-[#F4B942] tabular-nums">
               {load.shipper.completedShipments} Loads
             </span>
           </div>

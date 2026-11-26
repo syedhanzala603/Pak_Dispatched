@@ -50,20 +50,20 @@ export function CorridorMapPlaceholder({
   const backboneCities = BACKBONE_CITY_NAMES.map((name) => [name, CITY_NODES[name]]);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden">
+    <div className="rounded-xl border border-[#2D3B4D] bg-[#1C2A3A] overflow-hidden">
       {/* Map Header Bar */}
-      <div className="px-4 py-3 bg-white border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A]">
-          <Navigation className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+      <div className="px-4 py-3 bg-[#172231] border-b border-[#2D3B4D] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7FA]">
+          <Navigation className="h-3.5 w-3.5 text-[#F4B942]" aria-hidden="true" />
           <span>{corridorLabel}</span>
         </div>
-        <span className="text-[11px] font-medium text-[#64748B]">
+        <span className="text-[11px] font-medium text-[#8A99AD]">
           Route Corridor Visualization (Frontend Preview)
         </span>
       </div>
 
       {/* Stylized SVG Corridor Map (No API keys required) */}
-      <div className="relative bg-[#0B1F3A] p-4 sm:p-6">
+      <div className="relative bg-[#111C2A] p-4 sm:p-6">
         <svg
           viewBox="0 0 580 285"
           role="img"
@@ -81,20 +81,20 @@ export function CorridorMapPlaceholder({
               <path
                 d="M 32 0 L 0 0 0 32"
                 fill="none"
-                stroke="#1C3E6E"
+                stroke="#2D3B4D"
                 strokeWidth="0.6"
-                opacity="0.45"
+                opacity="0.5"
               />
             </pattern>
           </defs>
-          <rect width="580" height="285" rx="10" fill="#071529" />
+          <rect width="580" height="285" rx="10" fill="#0B111B" />
           <rect width="580" height="285" rx="10" fill="url(#pd-map-grid)" />
 
           {/* National Highway Backbone */}
           <polyline
             points="115,245 185,222 268,175 345,132 412,95 478,84 438,38"
             fill="none"
-            stroke="#1C3E6E"
+            stroke="#2D3B4D"
             strokeWidth="2.5"
             strokeDasharray="4 4"
           />
@@ -103,7 +103,7 @@ export function CorridorMapPlaceholder({
           <path
             d={`M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}`}
             fill="none"
-            stroke="#F59E0B"
+            stroke="#F4B942"
             strokeWidth="4"
             strokeLinecap="round"
           />
@@ -116,12 +116,12 @@ export function CorridorMapPlaceholder({
 
             return (
               <g key={cityName}>
-                <circle cx={coords.x} cy={coords.y} r="3.5" fill="#475569" />
+                <circle cx={coords.x} cy={coords.y} r="3.5" fill="#64748B" />
                 <text
                   x={coords.x}
                   y={coords.y + coords.labelOffsetY}
                   textAnchor="middle"
-                  fill="#94A3B8"
+                  fill="#AAB6C5"
                   fontSize="10"
                   fontFamily="Public Sans, sans-serif"
                 >
@@ -133,12 +133,12 @@ export function CorridorMapPlaceholder({
 
           {/* Origin Marker */}
           <g>
-            <circle cx={start.x} cy={start.y} r="7" fill="#FFFFFF" stroke="#0B1F3A" strokeWidth="2.5" />
+            <circle cx={start.x} cy={start.y} r="7" fill="#F5F7FA" stroke="#101722" strokeWidth="2.5" />
             <text
               x={start.x}
               y={start.y + start.labelOffsetY}
               textAnchor="middle"
-              fill="#FFFFFF"
+              fill="#F5F7FA"
               fontSize="11.5"
               fontWeight="700"
               fontFamily="Plus Jakarta Sans, sans-serif"
@@ -149,12 +149,12 @@ export function CorridorMapPlaceholder({
 
           {/* Destination Marker */}
           <g>
-            <circle cx={end.x} cy={end.y} r="7" fill="#F59E0B" stroke="#0B1F3A" strokeWidth="2.5" />
+            <circle cx={end.x} cy={end.y} r="7" fill="#F4B942" stroke="#101722" strokeWidth="2.5" />
             <text
               x={end.x}
               y={end.y + end.labelOffsetY}
               textAnchor="middle"
-              fill="#FBBF24"
+              fill="#F4B942"
               fontSize="11.5"
               fontWeight="700"
               fontFamily="Plus Jakarta Sans, sans-serif"
@@ -166,22 +166,22 @@ export function CorridorMapPlaceholder({
           {/* Current Checkpoint / Vehicle Marker */}
           {!isDelivered ? (
             <g>
-              <circle cx={activePoint.x} cy={activePoint.y} r="12" fill="#F59E0B" opacity="0.22" />
-              <circle cx={activePoint.x} cy={activePoint.y} r="6" fill="#FBBF24" stroke="#FFFFFF" strokeWidth="2" />
+              <circle cx={activePoint.x} cy={activePoint.y} r="12" fill="#F4B942" opacity="0.24" />
+              <circle cx={activePoint.x} cy={activePoint.y} r="6" fill="#F4B942" stroke="#F5F7FA" strokeWidth="2" />
             </g>
           ) : null}
         </svg>
 
         {/* Bottom Map Caption Strip */}
-        <div className="mt-4 pt-3 border-t border-[#1C3E6E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#CBD5E1]">
+        <div className="mt-4 pt-3 border-t border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#AAB6C5]">
           <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" aria-hidden="true" />
+            <MapPin className="h-3.5 w-3.5 text-[#F4B942] shrink-0" aria-hidden="true" />
             <span>
               Latest Checkpoint:{' '}
-              <strong className="text-white">{currentCheckpoint}</strong>
+              <strong className="text-[#F5F7FA]">{currentCheckpoint}</strong>
             </span>
           </span>
-          <span className="font-mono text-[11px] text-[#94A3B8]">
+          <span className="font-mono text-[11px] text-[#8A99AD]">
             Simulated Corridor Route · No External GPS
           </span>
         </div>

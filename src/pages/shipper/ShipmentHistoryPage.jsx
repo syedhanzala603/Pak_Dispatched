@@ -29,30 +29,30 @@ export function ShipmentHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
             Shipment History
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#AAB6C5]">
             Completed deliveries and archived freight settlements.
           </p>
         </div>
 
         <div className="text-left sm:text-right">
-          <p className="text-xs text-[#64748B]">Completed Freight Total</p>
-          <p className="font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+          <p className="text-xs text-[#8A99AD]">Completed Freight Total</p>
+          <p className="font-mono text-lg font-bold text-[#F4B942] tabular-nums">
             PKR {totalSpent.toLocaleString()}
           </p>
         </div>
       </div>
 
       <Card padding="none" className="overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+        <div className="p-4 sm:p-5 border-b border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm font-semibold text-[#F5F7FA] tabular-nums">
             {completedLoads.length} Delivered Consignments
           </p>
           <div className="relative">
             <Search
-              className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-4 w-4 text-[#8A99AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -61,17 +61,17 @@ export function ShipmentHistoryPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter history by city or carrier..."
               aria-label="Filter shipment history"
-              className="h-10 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#0B1F3A] placeholder:text-[#64748B] focus:border-[#0B1F3A] focus:outline-none"
+              className="h-10 w-full sm:w-64 rounded-lg border border-[#2D3B4D] bg-[#101722] pl-9 pr-3 text-sm text-[#F5F7FA] placeholder:text-[#8A99AD] focus:border-[#F4B942] focus:outline-none"
             />
           </div>
         </div>
 
         {completedLoads.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="font-display text-base font-semibold text-[#0B1F3A]">
+            <p className="font-display text-base font-semibold text-[#F5F7FA]">
               No completed shipments match your search
             </p>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-[#8A99AD]">
               Clear your search filter to view archived deliveries.
             </p>
             {query ? (
@@ -86,7 +86,7 @@ export function ShipmentHistoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <tr className="border-b border-[#2D3B4D] bg-[#172231] text-xs font-semibold text-[#AAB6C5]">
                   <th className="py-3 px-4 whitespace-nowrap">Load ID</th>
                   <th className="py-3 px-4 whitespace-nowrap">Corridor</th>
                   <th className="py-3 px-4 whitespace-nowrap">Carrier</th>
@@ -96,22 +96,22 @@ export function ShipmentHistoryPage() {
                   <th className="py-3 px-4 text-right whitespace-nowrap">Record</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              <tbody className="divide-y divide-[#2D3B4D] text-sm">
                 {completedLoads.map((load) => (
-                  <tr key={load.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#0B1F3A] whitespace-nowrap tabular-nums">
+                  <tr key={load.id} className="hover:bg-[#172231]/65 transition-colors">
+                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#F4B942] whitespace-nowrap tabular-nums">
                       {load.id}
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap font-medium text-[#0B1F3A]">
+                    <td className="py-3.5 px-4 whitespace-nowrap font-medium text-[#F5F7FA]">
                       {load.pickupCity} → {load.deliveryCity}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#475569] whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-xs text-[#AAB6C5] whitespace-nowrap">
                       {load.carrierName || 'Verified Fleet Partner'}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-[#64748B] whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 font-mono text-xs text-[#8A99AD] whitespace-nowrap tabular-nums">
                       {load.deliveredAt || load.pickupDate}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-xs font-semibold text-[#0B1F3A] whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 text-right font-mono text-xs font-semibold text-[#F5F7FA] whitespace-nowrap tabular-nums">
                       {Number(load.budgetPkr).toLocaleString()}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
@@ -120,7 +120,7 @@ export function ShipmentHistoryPage() {
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link
                         to={`/dashboard/shipper/shipments/${load.id}`}
-                        className="text-xs font-semibold text-[#0B1F3A] hover:text-[#D97706]"
+                        className="text-xs font-semibold text-[#F4B942] hover:text-[#F7C968]"
                       >
                         View POD
                       </Link>

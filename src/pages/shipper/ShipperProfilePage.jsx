@@ -1,18 +1,43 @@
-import {useEffect, useState} from 'react';
-import {useOutletContext} from 'react-router-dom';
-import {Building2, CheckCircle2, Mail, MapPin, Phone, Save, User} from 'lucide-react';
-import {Button, Card, Input, Select} from '../../components/ui/index.js';
+import {useEffect, useRef, useState} from 'react';
+import {useOutletContext, useSearchParams} from 'react-router-dom';
+import {
+  Building2,
+  CheckCircle2,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  Settings,
+  User,
+} from 'lucide-react';
+import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
 export function ShipperProfilePage() {
+  const [searchParams] = useSearchParams();
   const {profile, updateProfile} = useOutletContext();
   const [form, setForm] = useState(profile);
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
 
+  const [prefs, setPrefs] = useState({
+    bidAlerts: true,
+    checkpointSms: true,
+    biltyEmailCopy: true,
+  });
+  const [prefsSaved, setPrefsSaved] = useState(false);
+  const settingsRef = useRef(null);
+  const isSettingsFocus = searchParams.get('section') === 'settings';
+
   useEffect(() => {
     setForm(profile);
   }, [profile]);
+
+  useEffect(() => {
+    if (isSettingsFocus && settingsRef.current) {
+      settingsRef.current.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  }, [isSettingsFocus]);
 
   function updateField(field, value) {
     setForm((prev) => ({...prev, [field]: value}));
@@ -44,14 +69,19 @@ export function ShipperProfilePage() {
     setSaved(true);
   }
 
+  function handleSavePreferences(event) {
+    event.preventDefault();
+    setPrefsSaved(true);
+  }
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
           Business Profile
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Manage your shipper contact details and default dispatch address.
+        <p className="mt-1 text-sm text-[#AAB6C5]">
+          Manage your shipper contact details, default dispatch address, and workspace settings.
         </p>
       </div>
 
@@ -60,7 +90,7 @@ export function ShipperProfilePage() {
           {saved ? (
             <div
               role="status"
-              className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+              className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-medium">
@@ -133,13 +163,83 @@ export function ShipperProfilePage() {
             />
           </div>
 
-          <div className="pt-6 border-t border-[#E2E8F0] flex justify-end">
-            <Button type="submit" variant="primary" leftIcon={Save}>
+          <div className="pt-6 border-t border-[#2D3B4D] flex justify-end">
+            <Button type="submit" variant="accent" leftIcon={Save}>
               Save Profile Changes
             </Button>
           </div>
         </form>
       </Card>
+
+      {/* Workspace & Notification Settings */}
+      <div ref={settingsRef}>
+        <Card
+          padding="lg"
+          className={isSettingsFocus ? 'border-[#F4B942] ring-1 ring-[#F4B942]/40' : ''}
+        >
+          <div className="flex items-start gap-3 pb-5 border-b border-[#2D3B4D]">
+            <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
+              <Settings className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
+                Workspace &amp; Notification Settings
+              </h2>
+              <p className="text-xs text-[#AAB6C5] mt-0.5">
+                Configure dispatch notifications and digital bilty preferences for your team.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSavePreferences} className="mt-5 space-y-4">
+            {prefsSaved ? (
+              <div
+                role="status"
+                className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="font-medium">Workspace preferences saved for this session.</span>
+              </div>
+            ) : null}
+
+            <Checkbox
+              id="pref-bid-alerts"
+              label="Notify me immediately when a verified carrier submits a bid on an open load"
+              checked={prefs.bidAlerts}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, bidAlerts: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <Checkbox
+              id="pref-checkpoint-sms"
+              label="Show toll plaza & highway checkpoint updates in the top notification bell"
+              checked={prefs.checkpointSms}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, checkpointSms: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <Checkbox
+              id="pref-bilty-copy"
+              label="Include digital bilty summary automatically on delivered consignments"
+              checked={prefs.biltyEmailCopy}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, biltyEmailCopy: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <div className="pt-4 border-t border-[#2D3B4D] flex justify-end">
+              <Button type="submit" variant="primary" leftIcon={Save}>
+                Save Preferences
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -121,39 +121,39 @@ export function SignInPage() {
   }
 
   return (
-    <section className="py-12 lg:py-20 bg-[#F8FAFC]">
+    <section className="py-12 lg:py-20 bg-[#101722]">
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Brand & Trust Panel */}
-          <div className="lg:col-span-5 rounded-2xl bg-[#0B1F3A] text-white p-8 sm:p-10 flex flex-col justify-between border border-[#1C3E6E]">
+          <div className="lg:col-span-5 rounded-2xl bg-[#111C2A] text-[#F5F7FA] p-8 sm:p-10 flex flex-col justify-between border border-[#2D3B4D]">
             <div>
-              <p className="font-mono text-xs font-medium text-[#FBBF24]">
+              <p className="font-mono text-xs font-medium text-[#F4B942]">
                 {BRAND.name.toUpperCase()} · PORTAL ACCESS
               </p>
-              <h1 className="mt-4 font-display text-3xl font-bold tracking-tight leading-tight">
+              <h1 className="mt-4 font-display text-3xl font-bold tracking-tight leading-tight text-[#F5F7FA]">
                 Sign in to manage corridors, bids, and dispatches
               </h1>
-              <p className="mt-4 text-sm text-[#CBD5E1] leading-relaxed">
+              <p className="mt-4 text-sm text-[#AAB6C5] leading-relaxed">
                 Access your shipper load board or verified carrier fleet desk across Pakistan&apos;s
                 14 regional terminals.
               </p>
             </div>
 
-            <div className="mt-10 pt-8 border-t border-[#1C3E6E] space-y-4">
+            <div className="mt-10 pt-8 border-t border-[#2D3B4D] space-y-4">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
+                <ShieldCheck className="h-5 w-5 text-[#F4B942] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold text-white">Verified Business Network</p>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">
+                  <p className="text-sm font-semibold text-[#F5F7FA]">Verified Business Network</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">
                     NTN &amp; CNIC screened shippers and highway operators.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Truck className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
+                <Truck className="h-5 w-5 text-[#F4B942] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold text-white">Demo Account Persistence</p>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">
+                  <p className="text-sm font-semibold text-[#F5F7FA]">Demo Account Persistence</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">
                     Sign in using an account created via Create Account (stored locally in your
                     browser).
                   </p>
@@ -167,11 +167,11 @@ export function SignInPage() {
             <Card padding="lg" className="h-full">
               {!forgotMode ? (
                 <div>
-                  <div className="pb-6 border-b border-[#E2E8F0]">
-                    <h2 className="font-display text-2xl font-bold text-[#0B1F3A]">
+                  <div className="pb-6 border-b border-[#2D3B4D]">
+                    <h2 className="font-display text-2xl font-bold text-[#F5F7FA]">
                       Sign In
                     </h2>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#AAB6C5]">
                       Enter your saved email or phone number and password to continue.
                     </p>
                   </div>
@@ -179,24 +179,24 @@ export function SignInPage() {
                   {requestedFrom ? (
                     <div
                       role="status"
-                      className="mt-5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] p-3.5 flex items-start gap-2.5 text-xs text-[#92400E]"
+                      className="mt-5 rounded-lg bg-[#2B2415] border border-[#5A4620] p-3.5 flex items-start gap-2.5 text-xs text-[#F4B942]"
                     >
-                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#D97706]" aria-hidden="true" />
+                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#F4B942]" aria-hidden="true" />
                       <span>
                         Please sign in to access{' '}
-                        <strong className="font-mono">{requestedFrom}</strong>.
+                        <strong className="font-mono text-[#F5F7FA]">{requestedFrom}</strong>.
                       </span>
                     </div>
                   ) : null}
 
                   {!hasRegisteredAccounts ? (
-                    <div className="mt-5 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] p-3.5 flex items-start gap-2.5 text-xs text-[#334155]">
-                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#0B1F3A]" aria-hidden="true" />
+                    <div className="mt-5 rounded-lg bg-[#172231] border border-[#2D3B4D] p-3.5 flex items-start gap-2.5 text-xs text-[#AAB6C5]">
+                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#F4B942]" aria-hidden="true" />
                       <span>
                         No demo account has been registered on this browser yet.{' '}
                         <Link
                           to="/sign-up"
-                          className="font-semibold text-[#0B1F3A] underline hover:text-[#D97706]"
+                          className="font-semibold text-[#F4B942] underline hover:text-[#F7C968]"
                         >
                           Create a Shipper or Carrier account
                         </Link>{' '}
@@ -209,7 +209,7 @@ export function SignInPage() {
                     {formBannerError ? (
                       <div
                         role="alert"
-                        className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                        className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
                       >
                         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{formBannerError}</span>
@@ -219,7 +219,7 @@ export function SignInPage() {
                     {successMessage ? (
                       <div
                         role="status"
-                        className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                        className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-start gap-2.5 text-sm text-[#5EEAD4]"
                       >
                         <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                         <span className="font-medium">{successMessage}</span>
@@ -257,7 +257,7 @@ export function SignInPage() {
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="min-h-[36px] min-w-[36px] rounded-md inline-flex items-center justify-center text-[#64748B] hover:text-[#0B1F3A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+                          className="min-h-[36px] min-w-[36px] rounded-md inline-flex items-center justify-center text-[#8A99AD] hover:text-[#F5F7FA] hover:bg-[#172231] transition-colors cursor-pointer"
                         >
                           {showPassword ? (
                             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -284,7 +284,7 @@ export function SignInPage() {
                           setResetError('');
                           setResetSent(false);
                         }}
-                        className="text-sm font-medium text-[#0B1F3A] hover:text-[#D97706] transition-colors cursor-pointer"
+                        className="text-sm font-medium text-[#F4B942] hover:text-[#F7C968] transition-colors cursor-pointer"
                       >
                         Forgot password?
                       </button>
@@ -303,11 +303,11 @@ export function SignInPage() {
                     </div>
                   </form>
 
-                  <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">New to Pak Dispatched?</span>
+                  <div className="mt-8 pt-6 border-t border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                    <span className="text-[#AAB6C5]">New to Pak Dispatched?</span>
                     <Link
                       to="/sign-up"
-                      className="font-semibold text-[#0B1F3A] hover:text-[#D97706] inline-flex items-center gap-1.5 transition-colors"
+                      className="font-semibold text-[#F4B942] hover:text-[#F7C968] inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>Create Account</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -316,11 +316,11 @@ export function SignInPage() {
                 </div>
               ) : (
                 <div>
-                  <div className="pb-6 border-b border-[#E2E8F0]">
-                    <h2 className="font-display text-2xl font-bold text-[#0B1F3A]">
+                  <div className="pb-6 border-b border-[#2D3B4D]">
+                    <h2 className="font-display text-2xl font-bold text-[#F5F7FA]">
                       Reset Your Password
                     </h2>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#AAB6C5]">
                       Enter your business email or phone number to simulate a password recovery
                       request.
                     </p>
@@ -346,14 +346,14 @@ export function SignInPage() {
                     {resetSent ? (
                       <div
                         role="status"
-                        className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                        className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-4 flex items-start gap-2.5 text-sm text-[#5EEAD4]"
                       >
                         <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                         <div>
-                          <p className="font-semibold">Demo Recovery Instructions Ready</p>
-                          <p className="mt-0.5 text-xs">
+                          <p className="font-semibold text-[#F5F7FA]">Demo Recovery Instructions Ready</p>
+                          <p className="mt-0.5 text-xs text-[#AAB6C5]">
                             In production, a reset code would be sent to{' '}
-                            <span className="font-semibold">{resetIdentifier}</span>.
+                            <span className="font-semibold text-[#F5F7FA]">{resetIdentifier}</span>.
                           </p>
                         </div>
                       </div>
@@ -367,7 +367,7 @@ export function SignInPage() {
                       >
                         Back to Sign In
                       </Button>
-                      <Button type="submit" variant="primary" rightIcon={ArrowRight}>
+                      <Button type="submit" variant="accent" rightIcon={ArrowRight}>
                         Send Reset Link
                       </Button>
                     </div>

@@ -363,13 +363,13 @@ export function ShipmentDetailsPage({
         <div className="flex flex-wrap items-center gap-4">
           <Link
             to={backTo}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3A] hover:text-[#D97706] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F7FA] hover:text-[#F4B942] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{backLabel}</span>
           </Link>
 
-          <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">
+          <span className="text-[#2D3B4D] hidden sm:inline" aria-hidden="true">
             |
           </span>
 
@@ -377,7 +377,7 @@ export function ShipmentDetailsPage({
           <div
             role="group"
             aria-label="Switch sample shipment"
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#E2E8F0]/70"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#172231] border border-[#2D3B4D]"
           >
             {shipments.map((item) => (
               <button
@@ -387,8 +387,8 @@ export function ShipmentDetailsPage({
                 className={[
                   'min-h-[34px] px-3 rounded-md font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
                   selectedId === item.id
-                    ? 'bg-white text-[#0B1F3A] shadow-xs'
-                    : 'text-[#475569] hover:text-[#0B1F3A]',
+                    ? 'bg-[#25364A] text-[#F4B942] border border-[#364960]'
+                    : 'text-[#AAB6C5] hover:text-[#F5F7FA]',
                 ].join(' ')}
               >
                 {item.id}
@@ -424,40 +424,40 @@ export function ShipmentDetailsPage({
 
       {/* Main Summary Header Card */}
       <Card padding="lg">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#E2E8F0]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#2D3B4D]">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-sm font-bold text-[#0B1F3A] tabular-nums">
+              <span className="font-mono text-sm font-bold text-[#F4B942] tabular-nums">
                 {shipment.id}
               </span>
-              <span className="text-xs text-[#64748B] font-mono">
+              <span className="text-xs text-[#8A99AD] font-mono">
                 Load Ref: {shipment.loadRef}
               </span>
               <ShipmentStatus status={shipment.status} />
             </div>
 
-            <h1 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+            <h1 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
               {shipment.pickupLocation.city} → {shipment.destination.city}
             </h1>
-            <p className="mt-1 text-sm text-[#475569]">{shipment.corridor}</p>
+            <p className="mt-1 text-sm text-[#AAB6C5]">{shipment.corridor}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:text-right shrink-0">
             <div>
-              <p className="text-xs text-[#64748B]">Booking Amount</p>
-              <p className="mt-1 font-mono text-xl font-bold text-[#0B1F3A] tabular-nums">
+              <p className="text-xs text-[#8A99AD]">Booking Amount</p>
+              <p className="mt-1 font-mono text-xl font-bold text-[#F4B942] tabular-nums">
                 PKR {shipment.bookingAmountPkr.toLocaleString()}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#64748B]">Pickup Date</p>
-              <p className="mt-1 font-mono text-sm font-semibold text-[#0B1F3A] tabular-nums">
+              <p className="text-xs text-[#8A99AD]">Pickup Date</p>
+              <p className="mt-1 font-mono text-sm font-semibold text-[#F5F7FA] tabular-nums">
                 {shipment.pickupDate}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#64748B]">Expected Delivery</p>
-              <p className="mt-1 font-mono text-sm font-semibold text-[#0B1F3A] tabular-nums">
+              <p className="text-xs text-[#8A99AD]">Expected Delivery</p>
+              <p className="mt-1 font-mono text-sm font-semibold text-[#F5F7FA] tabular-nums">
                 {shipment.expectedDeliveryDate}
               </p>
             </div>
@@ -467,42 +467,42 @@ export function ShipmentDetailsPage({
         {/* Route & Cargo Snapshot Grid */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div className="flex items-start gap-3">
-            <MapPin className="h-4 w-4 text-[#D97706] shrink-0 mt-1" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
             <div>
-              <p className="text-xs text-[#64748B]">Pickup Location</p>
-              <p className="font-semibold text-[#0B1F3A] mt-0.5">
+              <p className="text-xs text-[#8A99AD]">Pickup Location</p>
+              <p className="font-semibold text-[#F5F7FA] mt-0.5">
                 {shipment.pickupLocation.city}
               </p>
-              <p className="text-xs text-[#475569] mt-0.5">
+              <p className="text-xs text-[#AAB6C5] mt-0.5">
                 {shipment.pickupLocation.address}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <MapPin className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-[#5EEAD4] shrink-0 mt-1" aria-hidden="true" />
             <div>
-              <p className="text-xs text-[#64748B]">Destination</p>
-              <p className="font-semibold text-[#0B1F3A] mt-0.5">
+              <p className="text-xs text-[#8A99AD]">Destination</p>
+              <p className="font-semibold text-[#F5F7FA] mt-0.5">
                 {shipment.destination.city}
               </p>
-              <p className="text-xs text-[#475569] mt-0.5">
+              <p className="text-xs text-[#AAB6C5] mt-0.5">
                 {shipment.destination.address}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <Package className="h-4 w-4 text-[#64748B] shrink-0 mt-1" aria-hidden="true" />
+            <Package className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
             <div>
-              <p className="text-xs text-[#64748B]">Cargo Information</p>
-              <p className="font-semibold text-[#0B1F3A] mt-0.5">
+              <p className="text-xs text-[#8A99AD]">Cargo Information</p>
+              <p className="font-semibold text-[#F5F7FA] mt-0.5">
                 {shipment.cargo.category} ·{' '}
                 <span className="font-mono tabular-nums">
                   {shipment.cargo.weightTons} Tons
                 </span>
               </p>
-              <p className="text-xs text-[#475569] mt-0.5">{shipment.cargo.packaging}</p>
+              <p className="text-xs text-[#AAB6C5] mt-0.5">{shipment.cargo.packaging}</p>
             </div>
           </div>
         </div>
@@ -510,16 +510,16 @@ export function ShipmentDetailsPage({
 
       {/* 5-Step Shipment Progress Timeline */}
       <Card padding="lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[#2D3B4D]">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
+            <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
               Shipment Progress Timeline
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#8A99AD]">
               Verified milestones from booking confirmation to warehouse delivery
             </p>
           </div>
-          <span className="font-mono text-xs font-semibold text-[#0B1F3A] tabular-nums">
+          <span className="font-mono text-xs font-semibold text-[#F4B942] tabular-nums">
             Stage {shipment.currentStep} of 5
           </span>
         </div>
@@ -535,44 +535,44 @@ export function ShipmentDetailsPage({
                 className={[
                   'rounded-xl border p-4 flex flex-col justify-between transition-colors',
                   isCompleted
-                    ? 'bg-[#F0FDFA]/70 border-[#99F6E4]'
+                    ? 'bg-[#0F2F2E]/70 border-[#1E5C58]'
                     : isCurrent
-                    ? 'bg-[#FFFBEB] border-[#F59E0B]'
-                    : 'bg-[#F8FAFC] border-[#E2E8F0]',
+                    ? 'bg-[#2B2415] border-[#F4B942]'
+                    : 'bg-[#172231] border-[#2D3B4D]',
                 ].join(' ')}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#0B1F3A] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[#F5F7FA] tabular-nums">
                       0{item.step}
                     </span>
                     {isCompleted ? (
                       <CheckCircle2
-                        className="h-4 w-4 text-[#0F766E] shrink-0"
+                        className="h-4 w-4 text-[#5EEAD4] shrink-0"
                         aria-hidden="true"
                       />
                     ) : isCurrent ? (
                       <Truck
-                        className="h-4 w-4 text-[#D97706] shrink-0"
+                        className="h-4 w-4 text-[#F4B942] shrink-0"
                         aria-hidden="true"
                       />
                     ) : (
                       <span
-                        className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]"
+                        className="h-2.5 w-2.5 rounded-full bg-[#2D3B4D]"
                         aria-hidden="true"
                       />
                     )}
                   </div>
 
-                  <h3 className="mt-3 font-display text-sm font-bold text-[#0B1F3A]">
+                  <h3 className="mt-3 font-display text-sm font-bold text-[#F5F7FA]">
                     {item.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                  <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
                     {item.detail}
                   </p>
                 </div>
 
-                <p className="mt-4 pt-3 border-t border-black/5 font-mono text-[11px] text-[#64748B] tabular-nums">
+                <p className="mt-4 pt-3 border-t border-[#2D3B4D]/70 font-mono text-[11px] text-[#8A99AD] tabular-nums">
                   {item.timestamp}
                 </p>
               </li>
@@ -595,28 +595,28 @@ export function ShipmentDetailsPage({
 
           {/* Shipment Activity History */}
           <Card padding="none" className="overflow-hidden">
-            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
+            <div className="p-5 border-b border-[#2D3B4D] flex items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
+                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
                   Shipment Activity History
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#8A99AD]">
                   Chronological dispatch logs &amp; toll plaza updates
                 </p>
               </div>
-              <Calendar className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+              <Calendar className="h-4 w-4 text-[#8A99AD]" aria-hidden="true" />
             </div>
 
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#2D3B4D]">
               {shipment.activityHistory.map((event) => (
                 <div key={event.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-[#0B1F3A]">{event.title}</p>
-                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                    <p className="text-sm font-semibold text-[#F5F7FA]">{event.title}</p>
+                    <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
                       {event.description}
                     </p>
                   </div>
-                  <span className="font-mono text-xs text-[#64748B] whitespace-nowrap shrink-0 tabular-nums">
+                  <span className="font-mono text-xs text-[#8A99AD] whitespace-nowrap shrink-0 tabular-nums">
                     {event.time}
                   </span>
                 </div>
@@ -629,66 +629,66 @@ export function ShipmentDetailsPage({
         <div className="lg:col-span-5 space-y-6">
           {/* Assigned Carrier, Driver & Vehicle */}
           <Card padding="lg" className="space-y-5">
-            <div className="pb-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+            <div className="pb-4 border-b border-[#2D3B4D] flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
+                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
                   Carrier &amp; Fleet Assignment
                 </h2>
-                <p className="text-xs text-[#64748B]">Verified dispatch credentials</p>
+                <p className="text-xs text-[#8A99AD]">Verified dispatch credentials</p>
               </div>
-              <ShieldCheck className="h-5 w-5 text-[#0F766E] shrink-0" aria-hidden="true" />
+              <ShieldCheck className="h-5 w-5 text-[#5EEAD4] shrink-0" aria-hidden="true" />
             </div>
 
             <div className="space-y-4 text-sm">
               <div className="flex items-start gap-3">
-                <Building2 className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+                <Building2 className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Assigned Carrier</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">
+                  <p className="text-xs text-[#8A99AD]">Assigned Carrier</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">
                     {shipment.carrier.companyName}
                   </p>
-                  <p className="text-xs text-[#475569] mt-0.5">
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">
                     {shipment.carrier.city} Hub · {shipment.carrier.rating}★ Corridor Rating
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
-                <User className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
+                <User className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Assigned Driver</p>
-                  <p className="font-semibold text-[#0B1F3A] mt-0.5">
+                  <p className="text-xs text-[#8A99AD]">Assigned Driver</p>
+                  <p className="font-semibold text-[#F5F7FA] mt-0.5">
                     {shipment.driver.name}
                   </p>
-                  <p className="font-mono text-xs text-[#475569] mt-0.5 tabular-nums">
+                  <p className="font-mono text-xs text-[#AAB6C5] mt-0.5 tabular-nums">
                     {shipment.driver.phone} · {shipment.driver.license}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
-                <Truck className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
+                <Truck className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Assigned Vehicle</p>
-                  <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5">
+                  <p className="text-xs text-[#8A99AD]">Assigned Vehicle</p>
+                  <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5">
                     {shipment.vehicle.plate}
                   </p>
-                  <p className="text-xs text-[#475569] mt-0.5">{shipment.vehicle.type}</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5">{shipment.vehicle.type}</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
-                <Weight className="h-4 w-4 text-[#0B1F3A] shrink-0 mt-1" aria-hidden="true" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
+                <Weight className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Cargo Dispatch Notes</p>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#8A99AD]">Cargo Dispatch Notes</p>
+                  <p className="text-xs text-[#AAB6C5] mt-0.5 leading-relaxed">
                     {shipment.cargo.notes}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E2E8F0]">
+            <div className="pt-4 border-t border-[#2D3B4D]">
               <Button
                 variant="primary"
                 fullWidth
@@ -705,18 +705,18 @@ export function ShipmentDetailsPage({
 
           {/* Delivery Proof Placeholder */}
           <Card padding="lg" surface={isDelivered ? 'white' : 'grey'}>
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#2D3B4D]">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
+                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
                   Delivery Proof (POD)
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#8A99AD]">
                   Digital bilty &amp; warehouse gate receipt
                 </p>
               </div>
               <FileCheck2
                 className={`h-5 w-5 shrink-0 ${
-                  isDelivered ? 'text-[#0F766E]' : 'text-[#64748B]'
+                  isDelivered ? 'text-[#5EEAD4]' : 'text-[#8A99AD]'
                 }`}
                 aria-hidden="true"
               />
@@ -724,46 +724,46 @@ export function ShipmentDetailsPage({
 
             {isDelivered && shipment.deliveryProof ? (
               <div className="mt-4 space-y-3 text-xs">
-                <div className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 text-[#0F766E] flex items-center gap-2 font-semibold">
+                <div className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 text-[#5EEAD4] flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Signed Proof of Delivery Verified</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div>
-                    <p className="text-[#64748B]">Bilty Reference</p>
-                    <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5">
+                    <p className="text-[#8A99AD]">Bilty Reference</p>
+                    <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5">
                       {shipment.deliveryProof.biltyRef}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Signed At</p>
-                    <p className="font-mono font-semibold text-[#0B1F3A] mt-0.5 tabular-nums">
+                    <p className="text-[#8A99AD]">Signed At</p>
+                    <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5 tabular-nums">
                       {shipment.deliveryProof.signedAt}
                     </p>
                   </div>
                   <div className="col-span-2">
-                    <p className="text-[#64748B]">Received By</p>
-                    <p className="font-semibold text-[#0B1F3A] mt-0.5">
+                    <p className="text-[#8A99AD]">Received By</p>
+                    <p className="font-semibold text-[#F5F7FA] mt-0.5">
                       {shipment.deliveryProof.receivedBy}
                     </p>
                   </div>
                   <div className="col-span-2">
-                    <p className="text-[#64748B]">Inspection Note</p>
-                    <p className="text-[#475569] mt-0.5">{shipment.deliveryProof.condition}</p>
+                    <p className="text-[#8A99AD]">Inspection Note</p>
+                    <p className="text-[#AAB6C5] mt-0.5">{shipment.deliveryProof.condition}</p>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="mt-5 rounded-xl border border-dashed border-[#CBD5E1] bg-white p-6 text-center">
+              <div className="mt-5 rounded-xl border border-dashed border-[#2D3B4D] bg-[#101722] p-6 text-center">
                 <FileCheck2
-                  className="h-8 w-8 text-[#94A3B8] mx-auto mb-2.5"
+                  className="h-8 w-8 text-[#8A99AD] mx-auto mb-2.5"
                   aria-hidden="true"
                 />
-                <p className="text-sm font-semibold text-[#0B1F3A]">
+                <p className="text-sm font-semibold text-[#F5F7FA]">
                   Awaiting Destination Sign-Off
                 </p>
-                <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+                <p className="mt-1 text-xs text-[#8A99AD] leading-relaxed">
                   Signed digital bilty and receiver stamp will appear here once the truck reaches{' '}
                   {shipment.destination.city}.
                 </p>
@@ -779,18 +779,18 @@ export function ShipmentDetailsPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="contact-carrier-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#061224]/60 backdrop-blur-xs animate-pd-enter"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060B12]/75 backdrop-blur-xs animate-pd-enter"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-7 shadow-xl">
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+          <div className="w-full max-w-md rounded-2xl bg-[#1C2A3A] border border-[#2D3B4D] p-6 sm:p-7 shadow-2xl">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#2D3B4D]">
               <div>
                 <h2
                   id="contact-carrier-title"
-                  className="font-display text-lg font-bold text-[#0B1F3A]"
+                  className="font-display text-lg font-bold text-[#F5F7FA]"
                 >
                   Contact {shipment.carrier.companyName}
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#8A99AD] mt-0.5">
                   Consignment {shipment.id} · {shipment.pickupLocation.city} →{' '}
                   {shipment.destination.city}
                 </p>
@@ -799,17 +799,17 @@ export function ShipmentDetailsPage({
                 type="button"
                 onClick={() => setContactOpen(false)}
                 aria-label="Close contact carrier dialog"
-                className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0B1F3A] cursor-pointer"
+                className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-[#AAB6C5] hover:bg-[#172231] hover:text-[#F5F7FA] cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="mt-5 space-y-3">
-              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 flex items-center justify-between gap-3">
+              <div className="rounded-lg bg-[#172231] border border-[#2D3B4D] p-3.5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#64748B]">Carrier Dispatch Desk</p>
-                  <p className="font-mono text-sm font-bold text-[#0B1F3A] tabular-nums">
+                  <p className="text-xs text-[#8A99AD]">Carrier Dispatch Desk</p>
+                  <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums">
                     {shipment.carrier.dispatchPhone}
                   </p>
                 </div>
@@ -823,12 +823,12 @@ export function ShipmentDetailsPage({
                 </Button>
               </div>
 
-              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 flex items-center justify-between gap-3">
+              <div className="rounded-lg bg-[#172231] border border-[#2D3B4D] p-3.5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#8A99AD]">
                     Driver ({shipment.driver.name})
                   </p>
-                  <p className="font-mono text-sm font-bold text-[#0B1F3A] tabular-nums">
+                  <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums">
                     {shipment.driver.phone}
                   </p>
                 </div>
@@ -859,7 +859,7 @@ export function ShipmentDetailsPage({
               {messageSent ? (
                 <div
                   role="status"
-                  className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2"
+                  className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3 text-xs font-medium text-[#5EEAD4] flex items-center gap-2"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Demo message queued for {shipment.carrier.companyName}.</span>
@@ -870,7 +870,7 @@ export function ShipmentDetailsPage({
                 <Button type="button" variant="ghost" onClick={() => setContactOpen(false)}>
                   Close
                 </Button>
-                <Button type="submit" variant="primary" leftIcon={MessageSquare}>
+                <Button type="submit" variant="accent" leftIcon={MessageSquare}>
                   Send Note
                 </Button>
               </div>

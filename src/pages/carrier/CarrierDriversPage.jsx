@@ -51,10 +51,10 @@ export function CarrierDriversPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
             Drivers
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#AAB6C5]">
             HTV-licensed highway drivers assigned to your fleet vehicles.
           </p>
         </div>
@@ -74,7 +74,7 @@ export function CarrierDriversPage() {
       {addedName ? (
         <div
           role="status"
-          className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+          className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="font-medium">
@@ -86,7 +86,7 @@ export function CarrierDriversPage() {
       {showAdd ? (
         <Card padding="lg">
           <form onSubmit={handleAddDriver} noValidate className="space-y-5">
-            <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
+            <h2 className="font-display text-lg font-semibold text-[#F5F7FA]">
               Add Fleet Driver
             </h2>
 
@@ -141,7 +141,7 @@ export function CarrierDriversPage() {
               <Button type="button" variant="ghost" onClick={() => setShowAdd(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="accent">
                 Save Driver
               </Button>
             </div>
@@ -154,36 +154,36 @@ export function CarrierDriversPage() {
           <Card key={driver.id} hoverable padding="md">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-lg bg-[#F1F5F9] text-[#0B1F3A] flex items-center justify-center shrink-0">
+                <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
                   <User className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#0B1F3A]">
+                  <h2 className="font-display text-base font-bold text-[#F5F7FA]">
                     {driver.name}
                   </h2>
-                  <p className="text-xs text-[#64748B]">{driver.city}</p>
+                  <p className="text-xs text-[#8A99AD]">{driver.city}</p>
                 </div>
               </div>
               <span
                 className={[
                   'text-xs font-semibold',
-                  driver.status === 'Available' ? 'text-[#0F766E]' : 'text-[#1D4ED8]',
+                  driver.status === 'Available' ? 'text-[#5EEAD4]' : 'text-[#7DD3FC]',
                 ].join(' ')}
               >
                 {driver.status}
               </span>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-2 text-xs text-[#475569]">
+            <div className="mt-4 pt-4 border-t border-[#2D3B4D] space-y-2 text-xs text-[#AAB6C5]">
               <p className="flex items-center gap-2 font-mono tabular-nums">
-                <Phone className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
                 <span>{driver.phone}</span>
               </p>
               <p className="flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                <Truck className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
                 <span>Assigned: {driver.assignedVehicle}</span>
               </p>
-              <p className="flex items-center gap-2 text-[#0F766E] font-medium">
+              <p className="flex items-center gap-2 text-[#5EEAD4] font-medium">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{driver.licenseType}</span>
               </p>

@@ -1,19 +1,45 @@
-import {useEffect, useState} from 'react';
-import {useOutletContext} from 'react-router-dom';
-import {Building2, CheckCircle2, Mail, MapPin, Phone, Save, Truck, User} from 'lucide-react';
-import {Button, Card, Input, Select} from '../../components/ui/index.js';
+import {useEffect, useRef, useState} from 'react';
+import {useOutletContext, useSearchParams} from 'react-router-dom';
+import {
+  Building2,
+  CheckCircle2,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  Settings,
+  Truck,
+  User,
+} from 'lucide-react';
+import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
 import {TRANSPORT_TYPES} from '../../data/freightData.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
 export function CarrierProfilePage() {
+  const [searchParams] = useSearchParams();
   const {profile, updateProfile} = useOutletContext();
   const [form, setForm] = useState(profile);
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
 
+  const [prefs, setPrefs] = useState({
+    loadMatchAlerts: true,
+    bidStatusUpdates: true,
+    corridorBackhaulAlerts: true,
+  });
+  const [prefsSaved, setPrefsSaved] = useState(false);
+  const settingsRef = useRef(null);
+  const isSettingsFocus = searchParams.get('section') === 'settings';
+
   useEffect(() => {
     setForm(profile);
   }, [profile]);
+
+  useEffect(() => {
+    if (isSettingsFocus && settingsRef.current) {
+      settingsRef.current.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  }, [isSettingsFocus]);
 
   function updateField(field, value) {
     setForm((prev) => ({...prev, [field]: value}));
@@ -45,14 +71,20 @@ export function CarrierProfilePage() {
     setSaved(true);
   }
 
+  function handleSavePreferences(event) {
+    event.preventDefault();
+    setPrefsSaved(true);
+  }
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
           Company Profile
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Manage your transport company details, fleet specialization, and primary terminal.
+        <p className="mt-1 text-sm text-[#AAB6C5]">
+          Manage your transport company details, fleet specialization, primary terminal, and
+          workspace settings.
         </p>
       </div>
 
@@ -61,7 +93,7 @@ export function CarrierProfilePage() {
           {saved ? (
             <div
               role="status"
-              className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+              className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-medium">
@@ -152,13 +184,83 @@ export function CarrierProfilePage() {
             />
           </div>
 
-          <div className="pt-6 border-t border-[#E2E8F0] flex justify-end">
-            <Button type="submit" variant="primary" leftIcon={Save}>
+          <div className="pt-6 border-t border-[#2D3B4D] flex justify-end">
+            <Button type="submit" variant="accent" leftIcon={Save}>
               Save Company Profile
             </Button>
           </div>
         </form>
       </Card>
+
+      {/* Fleet & Notification Settings */}
+      <div ref={settingsRef}>
+        <Card
+          padding="lg"
+          className={isSettingsFocus ? 'border-[#F4B942] ring-1 ring-[#F4B942]/40' : ''}
+        >
+          <div className="flex items-start gap-3 pb-5 border-b border-[#2D3B4D]">
+            <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
+              <Settings className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
+                Fleet &amp; Notification Settings
+              </h2>
+              <p className="text-xs text-[#AAB6C5] mt-0.5">
+                Customize corridor alerts and bid notifications for your dispatch desk.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSavePreferences} className="mt-5 space-y-4">
+            {prefsSaved ? (
+              <div
+                role="status"
+                className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="font-medium">Fleet preferences saved for this session.</span>
+              </div>
+            ) : null}
+
+            <Checkbox
+              id="carrier-pref-loads"
+              label="Highlight new open loads matching my home hub and primary truck type"
+              checked={prefs.loadMatchAlerts}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, loadMatchAlerts: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <Checkbox
+              id="carrier-pref-bids"
+              label="Show shipper bid acceptance and booking updates in the top notification bell"
+              checked={prefs.bidStatusUpdates}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, bidStatusUpdates: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <Checkbox
+              id="carrier-pref-backhaul"
+              label="Suggest return-corridor backhaul loads along M-2 and M-5 routes"
+              checked={prefs.corridorBackhaulAlerts}
+              onChange={(e) => {
+                setPrefs((prev) => ({...prev, corridorBackhaulAlerts: e.target.checked}));
+                setPrefsSaved(false);
+              }}
+            />
+
+            <div className="pt-4 border-t border-[#2D3B4D] flex justify-end">
+              <Button type="submit" variant="primary" leftIcon={Save}>
+                Save Preferences
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
     </div>
   );
 }

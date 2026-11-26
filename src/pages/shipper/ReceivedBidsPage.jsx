@@ -25,10 +25,10 @@ export function ReceivedBidsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
             Received Bids
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#AAB6C5]">
             Compare transparent PKR quotes from verified carriers on your open loads.
           </p>
         </div>
@@ -36,7 +36,7 @@ export function ReceivedBidsPage() {
         <div
           role="group"
           aria-label="Filter bids"
-          className="inline-flex items-center gap-1 p-1 bg-[#E2E8F0]/70 rounded-lg self-start"
+          className="inline-flex items-center gap-1 p-1 bg-[#172231] border border-[#2D3B4D] rounded-lg self-start"
         >
           {['Pending', 'Accepted', 'Declined', 'All'].map((tab) => (
             <button
@@ -46,8 +46,8 @@ export function ReceivedBidsPage() {
               className={[
                 'min-h-[36px] px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer',
                 filter === tab
-                  ? 'bg-white text-[#0B1F3A] shadow-xs'
-                  : 'text-[#475569] hover:text-[#0B1F3A]',
+                  ? 'bg-[#25364A] text-[#F4B942] border border-[#364960]'
+                  : 'text-[#AAB6C5] hover:text-[#F5F7FA]',
               ].join(' ')}
             >
               {tab}
@@ -59,7 +59,7 @@ export function ReceivedBidsPage() {
       {notice ? (
         <div
           role="status"
-          className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#0F766E]"
+          className="rounded-xl bg-[#0F2F2E] border border-[#1E5C58] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#5EEAD4]"
         >
           <span className="inline-flex items-center gap-2 font-medium">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -77,10 +77,10 @@ export function ReceivedBidsPage() {
 
       {filteredBids.length === 0 ? (
         <Card padding="lg" className="text-center">
-          <p className="font-display text-base font-semibold text-[#0B1F3A]">
+          <p className="font-display text-base font-semibold text-[#F5F7FA]">
             No {filter === 'All' ? '' : filter.toLowerCase()} bids available
           </p>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <p className="mt-1 text-sm text-[#8A99AD]">
             Post a new load or switch filters to review previous quotes.
           </p>
           <div className="mt-5 flex justify-center gap-3">
@@ -103,45 +103,45 @@ export function ReceivedBidsPage() {
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="font-mono text-xs text-[#64748B] tabular-nums">
+                    <p className="font-mono text-xs text-[#F4B942] tabular-nums">
                       {bid.loadId} · {bid.route}
                     </p>
-                    <h2 className="mt-1 font-display text-lg font-bold text-[#0B1F3A]">
+                    <h2 className="mt-1 font-display text-lg font-bold text-[#F5F7FA]">
                       {bid.carrierName}
                     </h2>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#0B1F3A] tabular-nums">
-                    <Star className="h-3.5 w-3.5 text-[#F59E0B] fill-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#F5F7FA] tabular-nums">
+                    <Star className="h-3.5 w-3.5 text-[#F4B942] fill-[#F4B942]" aria-hidden="true" />
                     <span>{bid.rating}</span>
                   </span>
                 </div>
 
-                <p className="mt-2 text-xs text-[#475569] flex items-center gap-1.5">
-                  <Truck className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                <p className="mt-2 text-xs text-[#AAB6C5] flex items-center gap-1.5">
+                  <Truck className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
                   <span>
                     {bid.vehicleLabel} · Based in {bid.carrierCity}
                   </span>
                 </p>
 
-                <div className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 gap-4">
+                <div className="mt-4 pt-4 border-t border-[#2D3B4D] grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-[#64748B]">Quoted Rate</p>
-                    <p className="mt-0.5 font-mono text-lg font-bold text-[#0B1F3A] tabular-nums">
+                    <p className="text-xs text-[#8A99AD]">Quoted Rate</p>
+                    <p className="mt-0.5 font-mono text-lg font-bold text-[#F4B942] tabular-nums">
                       PKR {bid.bidAmountPkr.toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#64748B]">Est. Transit</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                    <p className="text-xs text-[#8A99AD]">Est. Transit</p>
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#F5F7FA] tabular-nums">
                       {bid.transitEstimate}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-[#475569]">
+              <div className="pt-4 border-t border-[#2D3B4D] flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-[#AAB6C5]">
                   Status: {bid.status}
                 </span>
 

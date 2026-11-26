@@ -3,23 +3,23 @@ import {CheckCircle2, Clock, Gavel, Truck, XCircle} from 'lucide-react';
 const STATUS_STYLES = {
   'Open for Bids': {
     icon: Gavel,
-    classes: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+    classes: 'bg-[#2B2415] text-[#F4B942] border-[#59461E]',
   },
   'Pending Pickup': {
     icon: Clock,
-    classes: 'bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]',
+    classes: 'bg-[#172231] text-[#AAB6C5] border-[#2D3B4D]',
   },
   'In Transit': {
     icon: Truck,
-    classes: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+    classes: 'bg-[#162B47] text-[#7DD3FC] border-[#254B7A]',
   },
   Delivered: {
     icon: CheckCircle2,
-    classes: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
+    classes: 'bg-[#0F2F2E] text-[#5EEAD4] border-[#1D5B56]',
   },
   Cancelled: {
     icon: XCircle,
-    classes: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+    classes: 'bg-[#31181D] text-[#FCA5A5] border-[#692C35]',
   },
 };
 

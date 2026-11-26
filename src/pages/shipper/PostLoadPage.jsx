@@ -148,10 +148,10 @@ export function PostLoadPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
             Post a Load
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#AAB6C5]">
             Publish a new freight requirement to receive competitive bids from verified Pakistani
             carriers.
           </p>
@@ -161,16 +161,16 @@ export function PostLoadPage() {
       {createdLoad ? (
         <div
           role="status"
-          className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="rounded-xl bg-[#0F2F2E] border border-[#1E5C58] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
-          <div className="flex items-start gap-3 text-sm text-[#0F766E]">
+          <div className="flex items-start gap-3 text-sm text-[#5EEAD4]">
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#0B1F3A]">
+              <p className="font-semibold text-[#F5F7FA]">
                 Load {createdLoad.id} Published ({createdLoad.pickupCity} →{' '}
                 {createdLoad.deliveryCity})
               </p>
-              <p className="mt-0.5 text-[#475569]">
+              <p className="mt-0.5 text-[#AAB6C5]">
                 {createdLoad.cargoWeight} Tons · {createdLoad.cargoCategory} · Budget PKR{' '}
                 {Number(createdLoad.budgetPkr).toLocaleString()}
               </p>
@@ -185,7 +185,7 @@ export function PostLoadPage() {
               View My Loads
             </Button>
             <Button
-              variant="primary"
+              variant="accent"
               size="sm"
               onClick={() => navigate('/dashboard/shipper')}
             >
@@ -200,7 +200,7 @@ export function PostLoadPage() {
           {bannerError ? (
             <div
               role="alert"
-              className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+              className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
             >
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{bannerError}</span>
@@ -307,29 +307,29 @@ export function PostLoadPage() {
 
             {/* Optional Cargo Image Upload UI */}
             <div className="md:col-span-2">
-              <p className="text-sm font-medium text-[#0B1F3A] mb-1.5">
+              <p className="text-sm font-medium text-[#F5F7FA] mb-1.5">
                 Cargo Photo (Optional)
               </p>
 
               {!cargoImage ? (
                 <label
                   htmlFor="cargo-image-upload"
-                  className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#F1F5F9] hover:border-[#94A3B8] p-5 cursor-pointer transition-colors"
+                  className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-dashed border-[#2D3B4D] bg-[#101722] hover:bg-[#172231] hover:border-[#F4B942]/60 p-5 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="h-11 w-11 rounded-lg bg-white border border-[#E2E8F0] text-[#0B1F3A] flex items-center justify-center shrink-0">
+                    <span className="h-11 w-11 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
                       <ImagePlus className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#0B1F3A]">
+                      <p className="text-sm font-semibold text-[#F5F7FA]">
                         Upload cargo or packaging photo
                       </p>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#8A99AD] mt-0.5">
                         JPG, PNG, or WebP · Helps carriers estimate strapping &amp; deck space
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center justify-center min-h-[38px] px-4 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0B1F3A] whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center justify-center min-h-[38px] px-4 rounded-lg bg-[#172231] border border-[#2D3B4D] text-xs font-semibold text-[#F5F7FA] whitespace-nowrap shrink-0">
                     Choose File
                   </span>
                   <input
@@ -341,18 +341,18 @@ export function PostLoadPage() {
                   />
                 </label>
               ) : (
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="rounded-xl border border-[#2D3B4D] bg-[#172231] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
                     <img
                       src={cargoImage.previewUrl}
                       alt="Cargo preview"
-                      className="h-16 w-20 rounded-lg object-cover border border-[#E2E8F0] shrink-0"
+                      className="h-16 w-20 rounded-lg object-cover border border-[#2D3B4D] shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0B1F3A] truncate">
+                      <p className="text-sm font-semibold text-[#F5F7FA] truncate">
                         {cargoImage.name}
                       </p>
-                      <p className="font-mono text-xs text-[#64748B] tabular-nums">
+                      <p className="font-mono text-xs text-[#8A99AD] tabular-nums">
                         {cargoImage.sizeKb} KB · Ready for preview
                       </p>
                     </div>
@@ -371,14 +371,14 @@ export function PostLoadPage() {
               )}
 
               {errors.cargoImage ? (
-                <p className="mt-1.5 text-xs font-medium text-[#DC2626]">
+                <p className="mt-1.5 text-xs font-medium text-[#FCA5A5]">
                   {errors.cargoImage}
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-3">
+          <div className="pt-6 border-t border-[#2D3B4D] flex flex-wrap items-center justify-end gap-3">
             <Button
               type="button"
               variant="ghost"

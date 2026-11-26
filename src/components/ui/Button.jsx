@@ -2,13 +2,13 @@ import {Loader2} from 'lucide-react';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-[#0B1F3A] text-white hover:bg-[#132D52] active:bg-[#061224] border border-transparent shadow-xs',
+    'bg-[#25364A] text-[#F5F7FA] border border-[#364960] hover:bg-[#2E4259] hover:border-[#475F7A] active:bg-[#1C2A3A] shadow-xs',
   accent:
-    'bg-[#F59E0B] text-[#0B1F3A] font-semibold hover:bg-[#FBBF24] active:bg-[#D97706] border border-transparent shadow-xs',
+    'bg-[#F4B942] text-[#101722] font-semibold border border-transparent hover:bg-[#F7C762] active:bg-[#DFA229] shadow-xs',
   secondary:
-    'bg-white text-[#0B1F3A] border border-[#CBD5E1] hover:bg-[#F1F5F9] hover:border-[#94A3B8] active:bg-[#E2E8F0]',
+    'bg-[#172231] text-[#F5F7FA] border border-[#2D3B4D] hover:bg-[#1C2A3A] hover:border-[#3E5168] active:bg-[#111C2A]',
   ghost:
-    'bg-transparent text-[#0B1F3A] border border-transparent hover:bg-[#F1F5F9] active:bg-[#E2E8F0]',
+    'bg-transparent text-[#AAB6C5] border border-transparent hover:bg-[#172231] hover:text-[#F5F7FA] active:bg-[#1C2A3A]',
 };
 
 const SIZE_CLASSES = {

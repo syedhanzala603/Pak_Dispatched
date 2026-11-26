@@ -51,10 +51,10 @@ export function CarrierVehiclesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
             My Vehicles
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[#AAB6C5]">
             Manage your registered trucks, container trailers, and terminal availability.
           </p>
         </div>
@@ -74,7 +74,7 @@ export function CarrierVehiclesPage() {
       {addedPlate ? (
         <div
           role="status"
-          className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+          className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="font-medium">
@@ -86,7 +86,7 @@ export function CarrierVehiclesPage() {
       {showAdd ? (
         <Card padding="lg">
           <form onSubmit={handleAddVehicle} noValidate className="space-y-5">
-            <h2 className="font-display text-lg font-semibold text-[#0B1F3A]">
+            <h2 className="font-display text-lg font-semibold text-[#F5F7FA]">
               Register Fleet Vehicle
             </h2>
 
@@ -147,7 +147,7 @@ export function CarrierVehiclesPage() {
               <Button type="button" variant="ghost" onClick={() => setShowAdd(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="accent">
                 Save Vehicle
               </Button>
             </div>
@@ -160,31 +160,31 @@ export function CarrierVehiclesPage() {
           <Card key={vehicle.id} hoverable padding="md">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <span className="h-10 w-10 rounded-lg bg-[#F1F5F9] text-[#0B1F3A] flex items-center justify-center shrink-0">
+                <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
                   <Truck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-mono text-xs text-[#64748B] tabular-nums">{vehicle.id}</p>
-                  <h2 className="font-display text-lg font-bold text-[#0B1F3A] mt-0.5">
+                  <p className="font-mono text-xs text-[#8A99AD] tabular-nums">{vehicle.id}</p>
+                  <h2 className="font-display text-lg font-bold text-[#F5F7FA] mt-0.5">
                     {vehicle.registration}
                   </h2>
-                  <p className="text-xs text-[#475569] mt-1">{vehicle.truckType}</p>
+                  <p className="text-xs text-[#AAB6C5] mt-1">{vehicle.truckType}</p>
                 </div>
               </div>
 
               <span
                 className={[
                   'text-xs font-semibold',
-                  vehicle.status === 'Available' ? 'text-[#0F766E]' : 'text-[#1D4ED8]',
+                  vehicle.status === 'Available' ? 'text-[#5EEAD4]' : 'text-[#7DD3FC]',
                 ].join(' ')}
               >
                 {vehicle.status}
               </span>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#475569]">
+            <div className="mt-4 pt-4 border-t border-[#2D3B4D] flex items-center justify-between text-xs text-[#AAB6C5]">
               <span>Home Terminal: {vehicle.homeHub}</span>
-              <span className="font-mono font-semibold text-[#0B1F3A] tabular-nums">
+              <span className="font-mono font-semibold text-[#F4B942] tabular-nums">
                 Max {vehicle.capacityTons} Tons
               </span>
             </div>

@@ -38,19 +38,19 @@ export function ForBusinessesPage() {
   const estimatedRate = Math.round((baseRate * distanceFactor) / 500) * 500;
 
   return (
-    <div className="bg-[#F8FAFC]">
+    <div className="bg-[#101722]">
       {/* Hero Banner */}
-      <section className="bg-white border-b border-[#E2E8F0] py-14 lg:py-20">
+      <section className="bg-[#111C2A] border-b border-[#2D3B4D] py-14 lg:py-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-semibold text-[#D97706]">
+              <p className="font-mono text-xs font-semibold text-[#F4B942]">
                 PAK DISPATCHED · ENTERPRISE FREIGHT SOLUTIONS
               </p>
-              <h1 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0B1F3A] leading-tight">
+              <h1 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F7FA] leading-tight">
                 Reliable Highway Freight for Pakistani Businesses
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl">
+              <p className="mt-4 text-base sm:text-lg text-[#AAB6C5] leading-relaxed max-w-2xl">
                 Eliminate brokerage delays and unpredictable rates. Connect your factory,
                 warehouse, or export desk directly to vetted transport companies across
                 Pakistan&apos;s major industrial corridors.
@@ -77,11 +77,11 @@ export function ForBusinessesPage() {
 
             {/* Interactive Corridor Estimate Widget */}
             <div className="lg:col-span-5">
-              <Card padding="lg" surface="grey">
-                <h2 className="font-display text-lg font-bold text-[#0B1F3A]">
+              <Card padding="lg" surface="white">
+                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
                   Quick Corridor Rate Estimator
                 </h2>
-                <p className="mt-1 text-xs text-[#475569]">
+                <p className="mt-1 text-xs text-[#AAB6C5]">
                   Indicative PKR benchmark based on dummy corridor tariffs
                 </p>
 
@@ -109,10 +109,10 @@ export function ForBusinessesPage() {
                   />
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#CBD5E1] flex items-center justify-between gap-4">
+                <div className="mt-6 pt-5 border-t border-[#2D3B4D] flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs text-[#64748B]">Estimated Corridor Rate</p>
-                    <p className="font-mono text-2xl font-bold text-[#0B1F3A] tabular-nums mt-0.5">
+                    <p className="text-xs text-[#8A99AD]">Estimated Corridor Rate</p>
+                    <p className="font-mono text-2xl font-bold text-[#F4B942] tabular-nums mt-0.5">
                       {sameCity
                         ? 'Select 2 cities'
                         : `PKR ${estimatedRate.toLocaleString()}`}
@@ -134,7 +134,7 @@ export function ForBusinessesPage() {
       </section>
 
       {/* Enterprise Capabilities */}
-      <section className="py-16 lg:py-20">
+      <section className="py-16 lg:py-20 bg-[#101722]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             number="01."
@@ -144,53 +144,53 @@ export function ForBusinessesPage() {
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center">
+              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#0B1F3A]">
+              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
                 Screened Fleet Compliance
               </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
                 Every carrier undergoes CNIC, HTV driver license, and vehicle fitness checks
                 before quoting on commercial shipments.
               </p>
             </Card>
 
             <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center">
+              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
                 <Building2 className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#0B1F3A]">
+              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
                 Multi-Hub Coverage
               </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
                 Dispatch seamlessly across Karachi Port, Lahore Sundar, Islamabad I-10,
                 Faisalabad M-3, Multan, and Hyderabad industrial zones.
               </p>
             </Card>
 
             <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center">
+              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
                 <FileCheck2 className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#0B1F3A]">
+              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
                 Structured Delivery Records
               </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
                 Track corridor milestones in one portal with digital bilty references and
                 archived PKR settlement histories.
               </p>
             </Card>
           </div>
 
-          <div className="mt-10 rounded-2xl bg-[#0B1F3A] text-white p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="mt-10 rounded-2xl bg-[#1C2A3A] text-[#F5F7FA] p-8 border border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <CheckCircle2 className="h-6 w-6 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2 className="h-6 w-6 text-[#F4B942] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <h3 className="font-display text-xl font-bold">
                   Ready to dispatch your next shipment?
                 </h3>
-                <p className="mt-1 text-sm text-[#CBD5E1]">
+                <p className="mt-1 text-sm text-[#AAB6C5]">
                   Explore the Shipper Dashboard or inspect a sample tracking timeline.
                 </p>
               </div>

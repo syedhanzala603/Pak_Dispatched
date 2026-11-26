@@ -55,18 +55,18 @@ export function Navbar() {
   const dashboardPath = user ? getDashboardPathForRole(user.accountType) : '/';
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
+    <header className="sticky top-0 z-40 bg-[#111C2A]/95 backdrop-blur-md border-b border-[#2D3B4D]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Brand Logo & Wordmark */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex items-center gap-2.5 text-[#0B1F3A] whitespace-nowrap shrink-0 group"
+          className="inline-flex items-center gap-2.5 text-[#F5F7FA] whitespace-nowrap shrink-0 group"
         >
-          <span className="h-8 w-8 rounded-lg bg-[#0B1F3A] text-[#F59E0B] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
+          <span className="h-8 w-8 rounded-lg bg-[#F4B942] text-[#101722] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
             <Truck className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-display text-lg font-bold tracking-tight text-[#0B1F3A]">
+          <span className="font-display text-lg font-bold tracking-tight text-[#F5F7FA]">
             {BRAND.name}
           </span>
         </Link>
@@ -89,8 +89,8 @@ export function Navbar() {
                     'relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
                     'after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-transform after:duration-150 after:origin-left',
                     active
-                      ? 'text-[#0B1F3A] after:bg-[#F59E0B] after:scale-x-100'
-                      : 'text-[#475569] hover:text-[#0B1F3A] after:bg-[#0B1F3A] after:scale-x-0 hover:after:scale-x-100',
+                      ? 'text-[#F4B942] after:bg-[#F4B942] after:scale-x-100'
+                      : 'text-[#AAB6C5] hover:text-[#F5F7FA] after:bg-[#F4B942] after:scale-x-0 hover:after:scale-x-100',
                   ].join(' ');
                 }}
               >
@@ -106,10 +106,10 @@ export function Navbar() {
             <div className="hidden lg:flex items-center gap-3">
               <Link
                 to={dashboardPath}
-                className="min-h-[40px] px-3 rounded-lg inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3A] hover:bg-[#F1F5F9] transition-colors whitespace-nowrap shrink-0 max-w-[200px]"
+                className="min-h-[40px] px-3 rounded-lg inline-flex items-center gap-2 text-sm font-semibold text-[#F5F7FA] bg-[#172231] border border-[#2D3B4D] hover:border-[#F4B942]/60 hover:bg-[#1C2A3A] transition-colors whitespace-nowrap shrink-0 max-w-[200px]"
                 title="Open Dashboard"
               >
-                <User className="h-4 w-4 text-[#D97706] shrink-0" aria-hidden="true" />
+                <User className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
                 <span className="truncate">{user.name}</span>
               </Link>
               <Button
@@ -143,7 +143,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#0B1F3A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#F5F7FA] hover:bg-[#1C2A3A] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function Navbar() {
       {mobileOpen ? (
         <div
           id="mobile-navigation"
-          className="lg:hidden bg-white border-b border-[#E2E8F0] px-4 py-4 animate-pd-enter"
+          className="lg:hidden bg-[#111C2A] border-b border-[#2D3B4D] px-4 py-4 animate-pd-enter"
         >
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -171,8 +171,8 @@ export function Navbar() {
                   [
                     'min-h-[44px] px-3 rounded-lg flex items-center text-sm font-medium transition-colors',
                     isActive && !item.to.includes('#')
-                      ? 'bg-[#F1F5F9] text-[#0B1F3A] font-semibold'
-                      : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1F3A]',
+                      ? 'bg-[#1C2A3A] text-[#F4B942] font-semibold border border-[#2D3B4D]'
+                      : 'text-[#AAB6C5] hover:bg-[#172231] hover:text-[#F5F7FA]',
                   ].join(' ')
                 }
               >
@@ -182,17 +182,17 @@ export function Navbar() {
           </nav>
 
           {isAuthenticated && user ? (
-            <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3">
+            <div className="mt-4 pt-4 border-t border-[#2D3B4D] space-y-3">
               <Link
                 to={dashboardPath}
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] px-3 rounded-lg bg-[#F1F5F9] flex items-center justify-between text-sm font-semibold text-[#0B1F3A]"
+                className="min-h-[44px] px-3 rounded-lg bg-[#1C2A3A] border border-[#2D3B4D] flex items-center justify-between text-sm font-semibold text-[#F5F7FA]"
               >
                 <span className="inline-flex items-center gap-2 truncate">
-                  <User className="h-4 w-4 text-[#D97706] shrink-0" aria-hidden="true" />
+                  <User className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
                   <span className="truncate">{user.name}</span>
                 </span>
-                <span className="text-xs text-[#475569] shrink-0">Dashboard</span>
+                <span className="text-xs text-[#F4B942] shrink-0">Dashboard</span>
               </Link>
               <Button
                 variant="secondary"
@@ -205,7 +205,7 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <div className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 gap-3">
+            <div className="mt-4 pt-4 border-t border-[#2D3B4D] grid grid-cols-2 gap-3">
               <Button variant="secondary" size="md" fullWidth onClick={handleSignIn}>
                 Sign In
               </Button>
