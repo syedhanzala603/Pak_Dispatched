@@ -1,15 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
-import {
-  Building2,
-  CheckCircle2,
-  Mail,
-  MapPin,
-  Phone,
-  Save,
-  Settings,
-  User,
-} from 'lucide-react';
+import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
@@ -77,34 +68,33 @@ export function ShipperProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
           Business Profile
         </h1>
-        <p className="mt-1 text-sm text-[#AAB6C5]">
+        <p className="mt-1 text-sm text-[#475569]">
           Manage your shipper contact details, default dispatch address, and workspace settings.
         </p>
       </div>
 
       <Card padding="lg">
-        <form onSubmit={handleSave} noValidate className="space-y-6">
+        <form onSubmit={handleSave} noValidate className="space-y-5">
           {saved ? (
             <div
               role="status"
-              className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+              className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="font-medium">
+              <span className="font-semibold text-[#0B192C]">
                 Shipper profile updated in local workspace state.
               </span>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Input
               id="profile-business-name"
               label="Business Name"
               required
-              leftIcon={Building2}
               value={form.businessName}
               onChange={(e) => updateField('businessName', e.target.value)}
               error={errors.businessName}
@@ -114,7 +104,6 @@ export function ShipperProfilePage() {
               id="profile-contact-person"
               label="Contact Person"
               required
-              leftIcon={User}
               value={form.contactPerson}
               onChange={(e) => updateField('contactPerson', e.target.value)}
               error={errors.contactPerson}
@@ -125,7 +114,6 @@ export function ShipperProfilePage() {
               type="email"
               label="Email"
               required
-              leftIcon={Mail}
               value={form.email}
               onChange={(e) => updateField('email', e.target.value)}
               error={errors.email}
@@ -136,7 +124,6 @@ export function ShipperProfilePage() {
               type="tel"
               label="Phone Number"
               required
-              leftIcon={Phone}
               value={form.phone}
               onChange={(e) => updateField('phone', e.target.value)}
               error={errors.phone}
@@ -156,14 +143,13 @@ export function ShipperProfilePage() {
               id="profile-address"
               label="Business Address"
               required
-              leftIcon={MapPin}
               value={form.businessAddress}
               onChange={(e) => updateField('businessAddress', e.target.value)}
               error={errors.businessAddress}
             />
           </div>
 
-          <div className="pt-6 border-t border-[#2D3B4D] flex justify-end">
+          <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
             <Button type="submit" variant="accent" leftIcon={Save}>
               Save Profile Changes
             </Button>
@@ -175,36 +161,33 @@ export function ShipperProfilePage() {
       <div ref={settingsRef}>
         <Card
           padding="lg"
-          className={isSettingsFocus ? 'border-[#F4B942] ring-1 ring-[#F4B942]/40' : ''}
+          className={isSettingsFocus ? 'border-[#E0A82E]' : ''}
         >
-          <div className="flex items-start gap-3 pb-5 border-b border-[#2D3B4D]">
-            <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
-              <Settings className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-                Workspace &amp; Notification Settings
-              </h2>
-              <p className="text-xs text-[#AAB6C5] mt-0.5">
-                Configure dispatch notifications and digital bilty preferences for your team.
-              </p>
-            </div>
+          <div className="pb-4 border-b border-[#E2E8F0]">
+            <h2 className="font-display text-base font-semibold text-[#0B192C]">
+              Workspace &amp; Notification Settings
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Configure dispatch notifications and digital bilty preferences for your team.
+            </p>
           </div>
 
-          <form onSubmit={handleSavePreferences} className="mt-5 space-y-4">
+          <form onSubmit={handleSavePreferences} className="mt-4 space-y-3.5">
             {prefsSaved ? (
               <div
                 role="status"
-                className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+                className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="font-medium">Workspace preferences saved for this session.</span>
+                <span className="font-semibold text-[#0B192C]">
+                  Workspace preferences saved for this session.
+                </span>
               </div>
             ) : null}
 
             <Checkbox
               id="pref-bid-alerts"
-              label="Notify me immediately when a verified carrier submits a bid on an open load"
+              label="Notify me when a carrier submits a bid on an open load"
               checked={prefs.bidAlerts}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, bidAlerts: e.target.checked}));
@@ -232,7 +215,7 @@ export function ShipperProfilePage() {
               }}
             />
 
-            <div className="pt-4 border-t border-[#2D3B4D] flex justify-end">
+            <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
               <Button type="submit" variant="primary" leftIcon={Save}>
                 Save Preferences
               </Button>

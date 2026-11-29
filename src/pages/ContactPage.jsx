@@ -1,13 +1,5 @@
 import {useState} from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Mail,
-  MapPin,
-  Phone,
-  User,
-} from 'lucide-react';
+import {AlertCircle, ArrowRight, CheckCircle2} from 'lucide-react';
 import {Button, Card, Input, Select, Textarea} from '../components/ui/index.js';
 import {SHIPPER_CITIES} from '../data/shipperData.js';
 import {BRAND} from '../styles/tokens.js';
@@ -72,36 +64,37 @@ export function ContactPage() {
   }
 
   return (
-    <section className="py-12 lg:py-20 bg-[#101722]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10">
-          <p className="font-mono text-xs font-semibold text-[#F4B942]">
-            {BRAND.name.toUpperCase()} · REGIONAL SUPPORT
+    <section className="py-12 lg:py-16 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mb-8">
+          <p className="font-display text-xs font-semibold text-[#B47B14]">
+            Regional Dispatch Desks
           </p>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7FA]">
-            Contact Dispatch Operations
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B192C]">
+            Contact Operations
           </h1>
-          <p className="mt-3 text-base text-[#AAB6C5] leading-relaxed">
-            Reach our regional coordinators in Karachi, Lahore, and Islamabad for shipper
-            onboarding, fleet verification, or corridor rate inquiries.
+          <p className="mt-2.5 text-[15px] text-[#475569] leading-relaxed">
+            Submit an inquiry regarding commercial load corridors, independent carrier fleet
+            onboarding, or terminal coverage across Pakistan.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Contact Form */}
-          <Card padding="lg" className="lg:col-span-7">
-            <h2 className="font-display text-xl font-bold text-[#F5F7FA]">
-              Send an Inquiry
+          {/* Clean Corporate Contact Form */}
+          <Card padding="lg" surface="white" className="lg:col-span-7">
+            <h2 className="font-display text-lg font-bold text-[#0B192C]">
+              Inquiry Form
             </h2>
-            <p className="mt-1 text-xs text-[#8A99AD]">
-              Frontend demo form with validation and instant local confirmation
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Frontend demonstration form — submissions are confirmed locally without external
+              transmission.
             </p>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
               {Object.keys(errors).length > 0 ? (
                 <div
                   role="alert"
-                  className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
+                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Please complete all required fields to submit your inquiry.</span>
@@ -111,25 +104,24 @@ export function ContactPage() {
               {submitted ? (
                 <div
                   role="status"
-                  className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-4 flex items-start gap-2.5 text-sm text-[#5EEAD4]"
+                  className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-start gap-2.5 text-xs text-[#0F766E]"
                 >
-                  <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-[#F5F7FA]">Inquiry Logged (Demo)</p>
-                    <p className="mt-0.5 text-xs text-[#AAB6C5]">
-                      Our regional coordinator will follow up via {BRAND.supportEmail}.
+                    <p className="font-semibold text-[#0B192C]">Inquiry Recorded (Demo)</p>
+                    <p className="mt-0.5 text-[#475569]">
+                      Reference contact: {BRAND.supportEmail}
                     </p>
                   </div>
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   id="contact-name"
                   label="Full Name"
                   placeholder="Your name"
                   required
-                  leftIcon={User}
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
                   error={errors.name}
@@ -140,7 +132,6 @@ export function ContactPage() {
                   label="Business Email"
                   placeholder="name@company.pk"
                   required
-                  leftIcon={Mail}
                   value={form.email}
                   onChange={(e) => updateField('email', e.target.value)}
                   error={errors.email}
@@ -151,7 +142,6 @@ export function ContactPage() {
                   label="Phone Number"
                   placeholder="0300-1234567"
                   required
-                  leftIcon={Phone}
                   value={form.phone}
                   onChange={(e) => updateField('phone', e.target.value)}
                   error={errors.phone}
@@ -173,42 +163,37 @@ export function ContactPage() {
                 label="Message"
                 rows={4}
                 required
-                placeholder="Tell us about your shipment routes, monthly tonnage, or fleet capacity..."
+                placeholder="Describe your shipment routes, monthly tonnage, or fleet capacity..."
                 value={form.message}
                 onChange={(e) => updateField('message', e.target.value)}
                 error={errors.message}
               />
 
               <div className="flex justify-end pt-2">
-                <Button type="submit" variant="accent" size="lg" rightIcon={ArrowRight}>
+                <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight}>
                   Submit Inquiry
                 </Button>
               </div>
             </form>
           </Card>
 
-          {/* Regional Hubs */}
-          <div className="lg:col-span-5 space-y-4">
+          {/* Regional Office Directory */}
+          <div className="lg:col-span-5 border border-[#D8E0E8] rounded-[4px] bg-white divide-y divide-[#E2E8F0]">
             {REGIONAL_OFFICES.map((office) => (
-              <Card key={office.city} padding="md">
-                <div className="flex items-start gap-3">
-                  <span className="h-9 w-9 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0 mt-0.5">
-                    <MapPin className="h-4 w-4" aria-hidden="true" />
+              <div key={office.city} className="p-5">
+                <h3 className="font-display text-sm font-bold text-[#0B192C]">
+                  {office.city}
+                </h3>
+                <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                  {office.address}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-bold text-[#0B192C] tabular-nums">
+                    {office.phone}
                   </span>
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#F5F7FA]">
-                      {office.city}
-                    </h3>
-                    <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
-                      {office.address}
-                    </p>
-                    <p className="mt-2 font-mono text-xs font-semibold text-[#F4B942] tabular-nums">
-                      {office.phone}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#8A99AD]">{office.hours}</p>
-                  </div>
+                  <span className="text-[#64748B]">{office.hours}</span>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </div>

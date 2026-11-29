@@ -3,22 +3,22 @@ import {AlertCircle, CheckCircle2, Clock} from 'lucide-react';
 const STATUS_MAP = {
   Active: {
     icon: CheckCircle2,
-    textClass: 'text-[#5EEAD4]',
+    textClass: 'text-[#0F766E]',
     label: 'Active',
   },
   Verified: {
     icon: CheckCircle2,
-    textClass: 'text-[#5EEAD4]',
+    textClass: 'text-[#0F766E]',
     label: 'Verified',
   },
   Scheduled: {
     icon: Clock,
-    textClass: 'text-[#F4B942]',
+    textClass: 'text-[#B45309]',
     label: 'Scheduled',
   },
   Delayed: {
     icon: AlertCircle,
-    textClass: 'text-[#FCA5A5]',
+    textClass: 'text-[#B91C1C]',
     label: 'Delayed',
   },
 };

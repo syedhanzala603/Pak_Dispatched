@@ -1,22 +1,54 @@
 export function SectionHeading({
   number,
+  eyebrow,
   title,
   description,
   align = 'left',
+  tone = 'light',
   className = '',
 }) {
   const alignment = align === 'center' ? 'text-center mx-auto' : 'text-left';
+  const isDark = tone === 'dark';
 
   return (
     <div className={['max-w-2xl', alignment, className].filter(Boolean).join(' ')}>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA] leading-tight">
+      {eyebrow ? (
+        <p
+          className={[
+            'font-display text-xs font-semibold tracking-[0.01em] mb-2',
+            isDark ? 'text-[#E0A82E]' : 'text-[#B47B14]',
+          ].join(' ')}
+        >
+          {eyebrow}
+        </p>
+      ) : null}
+      <h2
+        className={[
+          'font-display text-2xl sm:text-[1.875rem] font-bold tracking-tight leading-snug',
+          isDark ? 'text-white' : 'text-[#0B192C]',
+        ].join(' ')}
+      >
         {number ? (
-          <span className="font-mono text-[#F4B942] mr-2.5 tabular-nums">{number}</span>
+          <span
+            className={[
+              'font-mono text-sm font-semibold mr-2.5 tabular-nums',
+              isDark ? 'text-[#E0A82E]' : 'text-[#B47B14]',
+            ].join(' ')}
+          >
+            {number}
+          </span>
         ) : null}
         <span>{title}</span>
       </h2>
       {description ? (
-        <p className="mt-3 text-base text-[#AAB6C5] leading-relaxed">{description}</p>
+        <p
+          className={[
+            'mt-2.5 text-[15px] leading-relaxed',
+            isDark ? 'text-[#CBD5E1]' : 'text-[#475569]',
+          ].join(' ')}
+        >
+          {description}
+        </p>
       ) : null}
     </div>
   );

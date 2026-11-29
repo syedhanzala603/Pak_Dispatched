@@ -6,6 +6,8 @@ import {
   ShipperDashboardLayout,
 } from './components/layout/index.js';
 import {AuthProvider} from './context/AuthContext.jsx';
+import {ComplaintDetailsPage} from './pages/ComplaintDetailsPage.jsx';
+import {ComplaintsCenterPage} from './pages/ComplaintsCenterPage.jsx';
 import {ContactPage} from './pages/ContactPage.jsx';
 import {ForBusinessesPage} from './pages/ForBusinessesPage.jsx';
 import {HomePage} from './pages/HomePage.jsx';
@@ -102,6 +104,14 @@ export default function App() {
             <Route path="bids" element={<ReceivedBidsPage />} />
             <Route path="active" element={<ActiveShipmentsPage />} />
             <Route path="history" element={<ShipmentHistoryPage />} />
+            <Route
+              path="complaints"
+              element={<ComplaintsCenterPage accountType="shipper" />}
+            />
+            <Route
+              path="complaints/:complaintId"
+              element={<ComplaintDetailsPage accountType="shipper" />}
+            />
             <Route path="profile" element={<ShipperProfilePage />} />
             <Route
               path="shipments/:shipmentId"
@@ -133,6 +143,14 @@ export default function App() {
             <Route path="completed" element={<CarrierCompletedPage />} />
             <Route path="vehicles" element={<CarrierVehiclesPage />} />
             <Route path="drivers" element={<CarrierDriversPage />} />
+            <Route
+              path="complaints"
+              element={<ComplaintsCenterPage accountType="carrier" />}
+            />
+            <Route
+              path="complaints/:complaintId"
+              element={<ComplaintDetailsPage accountType="carrier" />}
+            />
             <Route path="profile" element={<CarrierProfilePage />} />
             <Route
               path="shipments/:shipmentId"

@@ -1,412 +1,644 @@
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
+import {ArrowRight, Check, ChevronDown, MapPin, ShieldCheck, Truck} from 'lucide-react';
+import {Button, SectionHeading} from '../components/ui/index.js';
 import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  ClipboardList,
-  Gavel,
-  Headphones,
-  MapPin,
-  Radar,
-  ShieldCheck,
-  Truck,
-} from 'lucide-react';
-import {Button, Card, SectionHeading} from '../components/ui/index.js';
-import {
+  CARRIER_CAPABILITIES,
+  FEATURED_CORRIDORS,
+  HOMEPAGE_FAQS,
   HOW_IT_WORKS_STEPS,
-  NETWORK_METRICS,
-  SERVICES_LIST,
+  SHIPPER_CAPABILITIES,
+  TRUCK_CATEGORIES,
+  TRUST_PILLARS,
   WHY_CHOOSE_ITEMS,
 } from '../data/freightData.js';
-import {BRAND} from '../styles/tokens.js';
 
-const HERO_TRUCK_IMAGE = '/src/assets/images/pak_freight_corridor_hero_1795688032954.jpg';
-const TERMINAL_IMAGE = '/src/assets/images/pak_logistics_terminal_dispatch_1795688360458.jpg';
-
-const STEP_ICONS = [ClipboardList, Gavel, CheckCircle2, Radar];
-
-const SERVICE_ICONS = {
-  'freight-transportation': Truck,
-  'verified-carriers': ShieldCheck,
-  'shipment-tracking': MapPin,
-  'business-connectivity': Building2,
-};
-
-const WHY_ICONS = {
-  'verified-network': ShieldCheck,
-  'transparent-bidding': Gavel,
-  'shipment-visibility': Radar,
-  'dedicated-support': Headphones,
-};
+const HERO_TRUCK_IMAGE = '/src/assets/images/hero_semi_highway_1795871743303.jpg';
+const SHIPPER_DOCK_IMAGE = '/src/assets/images/corp_warehouse_dock_1795869264662.jpg';
+const CARRIER_YARD_IMAGE = '/src/assets/images/corp_fleet_yard_1795869265328.jpg';
+const CONTAINER_PORT_IMAGE = '/src/assets/images/corp_container_port_1795869265542.jpg';
 
 export function HomePage() {
   const navigate = useNavigate();
   const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [terminalImgFailed, setTerminalImgFailed] = useState(false);
+  const [shipperImgFailed, setShipperImgFailed] = useState(false);
+  const [carrierImgFailed, setCarrierImgFailed] = useState(false);
+  const [portImgFailed, setPortImgFailed] = useState(false);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [openFaqId, setOpenFaqId] = useState(HOMEPAGE_FAQS[0].id);
 
   const activeStep = HOW_IT_WORKS_STEPS[activeStepIndex];
 
   return (
-    <div>
-      {/* 1. Hero Section */}
-      <section className="bg-[#101722] border-b border-[#2D3B4D]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Hero Copy */}
-            <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-xs font-semibold tracking-wide text-[#F4B942]">
-                {BRAND.name} · {BRAND.tagline}
-              </p>
+    <div className="bg-white text-[#0F1E33]">
+      {/* 1. Corporate Hero Section */}
+      <section className="relative bg-[#0B192C] overflow-hidden">
+        <div className="relative">
+          {!heroImgFailed ? (
+            <img
+              src={HERO_TRUCK_IMAGE}
+              alt="Heavy-duty semi-truck hauling commercial freight along a modern highway corridor at dusk"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroImgFailed(true)}
+              className="w-full h-[480px] sm:h-[540px] lg:h-[580px] object-cover object-center"
+            />
+          ) : (
+            <div className="w-full h-[480px] sm:h-[540px] lg:h-[580px] bg-[#0F233C]" />
+          )}
 
-              <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-[#F5F7FA] leading-[1.08]">
-                Pakistan&apos;s Smarter Freight Marketplace
-              </h1>
+          {/* Directional Corporate Navy Scrim for Guaranteed Contrast */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#071220]/95 via-[#0B192C]/80 to-[#0B192C]/35"
+          />
 
-              <p className="mt-5 text-base sm:text-lg text-[#AAB6C5] leading-relaxed max-w-xl">
-                Connect your business directly with verified fleet operators across Pakistan. Post
-                intercity loads, compare transparent PKR bids, and monitor shipments along major
-                national corridors from a single platform.
-              </p>
+          <div className="absolute inset-0 flex items-center">
+            <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-2xl">
+                <p className="font-display text-xs sm:text-[13px] font-semibold tracking-wide text-[#E0A82E]">
+                  Pakistan Digital Freight Marketplace
+                </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Button
-                  variant="accent"
-                  size="lg"
-                  rightIcon={ArrowRight}
-                  onClick={() => navigate('/find-loads')}
-                >
-                  Find Transport
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  leftIcon={Truck}
-                  onClick={() => navigate('/become-carrier')}
-                >
-                  Become a Carrier
-                </Button>
-              </div>
-            </div>
+                <h1 className="mt-3 font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.08]">
+                  Moving Freight. Connecting Businesses.
+                </h1>
 
-            {/* Hero Freight Truck Visual */}
-            <div className="lg:col-span-6">
-              <div className="relative h-72 sm:h-96 lg:h-full min-h-[340px] rounded-2xl overflow-hidden bg-[#111C2A] border border-[#2D3B4D] shadow-xl">
-                {!heroImgFailed ? (
-                  <img
-                    src={HERO_TRUCK_IMAGE}
-                    alt="Commercial freight convoy operating along Pakistan's motorway corridor"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#101722] via-[#172231] to-[#1C2A3A] flex flex-col items-center justify-center p-8 text-center text-[#F5F7FA]">
-                    <Truck className="h-12 w-12 text-[#F4B942] mb-3" aria-hidden="true" />
-                    <p className="font-display text-lg font-semibold">{BRAND.name}</p>
-                    <p className="text-sm text-[#AAB6C5] mt-1">{BRAND.tagline}</p>
-                  </div>
-                )}
+                <p className="mt-4 text-[15px] sm:text-lg text-[#E2E8F0] leading-relaxed max-w-xl">
+                  Pak Dispatched connects commercial shippers and independent transport companies
+                  across Pakistan—giving manufacturers direct capacity and carriers consistent
+                  intercity freight without broker opacity.
+                </p>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101722]/90 via-[#101722]/25 to-transparent pointer-events-none" />
-
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-[#F5F7FA]">
-                  <p className="font-mono text-xs text-[#F4B942] tabular-nums">
-                    KARACHI PORT · MULTAN · LAHORE · ISLAMABAD · PESHAWAR
-                  </p>
-                  <p className="mt-1 font-display text-base sm:text-lg font-semibold">
-                    Verified Commercial Fleet Coverage Across M-5, M-2 &amp; N-55
-                  </p>
+                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                  <Button
+                    variant="accent"
+                    size="lg"
+                    rightIcon={ArrowRight}
+                    onClick={() => navigate('/find-loads')}
+                  >
+                    Find Transport
+                  </Button>
+                  <Button
+                    variant="darkSecondary"
+                    size="lg"
+                    onClick={() => navigate('/become-carrier')}
+                  >
+                    Join as a Carrier
+                  </Button>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Trust Statistics Strip */}
-          <div className="mt-12 pt-8 border-t border-[#2D3B4D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {NETWORK_METRICS.map((metric) => (
-              <div key={metric.id}>
-                <p className="font-display text-2xl sm:text-3xl font-bold text-[#F4B942] tabular-nums">
-                  {metric.value}
+        {/* 2. Clean Trust & Marketplace Model Strip */}
+        <div className="bg-[#0B192C] border-t border-[#223650]">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 divide-y sm:divide-y-0 lg:divide-x divide-[#223650]">
+            {TRUST_PILLARS.map((item, idx) => (
+              <div
+                key={item.id}
+                className={idx > 0 ? 'pt-5 sm:pt-0 lg:px-6 first:lg:pl-0' : 'lg:pr-6'}
+              >
+                <p className="font-display text-xs font-semibold text-[#E0A82E]">
+                  {item.kicker}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[#F5F7FA]">{metric.label}</p>
-                <p className="mt-0.5 text-xs text-[#AAB6C5]">{metric.detail}</p>
+                <p className="mt-1 font-display text-base font-bold text-white">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">{item.detail}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 2. How It Works Section */}
-      <section id="how-it-works" className="py-16 lg:py-24 bg-[#172231] border-b border-[#2D3B4D]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      {/* 3. How It Works Section */}
+      <section id="how-it-works" className="py-16 lg:py-20 bg-white border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <SectionHeading
-              number="01."
-              title="How It Works"
-              description="Four structured steps from load posting to verified warehouse delivery—designed for procurement teams, factory dispatchers, and fleet owners."
+              eyebrow="How It Works"
+              title="Structured Freight Coordination from Quote to Delivery"
+              description="Pak Dispatched does not own trucks. Instead, our marketplace coordinates every booking stage between commercial loaders and independent fleet owners."
             />
-            <p className="text-xs font-medium text-[#AAB6C5]">
-              Select any step below to preview a sample dispatch milestone
-            </p>
+            <Button
+              variant="secondary"
+              size="md"
+              rightIcon={ArrowRight}
+              onClick={() => navigate('/sign-up')}
+            >
+              Open Demo Workspace
+            </Button>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-9 grid grid-cols-1 md:grid-cols-4 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8]">
             {HOW_IT_WORKS_STEPS.map((item, index) => {
-              const Icon = STEP_ICONS[index] || ClipboardList;
               const isSelected = activeStepIndex === index;
-
               return (
-                <Card
+                <button
                   key={item.step}
-                  hoverable
+                  type="button"
                   onClick={() => setActiveStepIndex(index)}
+                  aria-pressed={isSelected}
                   className={[
-                    'flex flex-col justify-between transition-all duration-150',
+                    'text-left p-6 transition-colors cursor-pointer flex flex-col justify-between gap-4 border-t-[3px]',
                     isSelected
-                      ? 'border-[#F4B942] ring-1 ring-[#F4B942]'
-                      : 'border-[#2D3B4D]',
+                      ? 'bg-[#F4F6F8] border-t-[#E0A82E]'
+                      : 'bg-white border-t-transparent hover:bg-[#F4F6F8]/60',
                   ].join(' ')}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-sm font-semibold text-[#F4B942] tabular-nums">
-                        {item.step}.
-                      </span>
-                      <span
-                        className={[
-                          'h-9 w-9 rounded-lg flex items-center justify-center transition-colors',
-                          isSelected
-                            ? 'bg-[#F4B942] text-[#101722]'
-                            : 'bg-[#172231] text-[#F4B942] border border-[#2D3B4D]',
-                        ].join(' ')}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <h3 className="mt-5 font-display text-lg font-semibold text-[#F5F7FA]">
+                    <p
+                      className={[
+                        'font-display text-xs font-semibold tabular-nums',
+                        isSelected ? 'text-[#B47B14]' : 'text-[#64748B]',
+                      ].join(' ')}
+                    >
+                      Step {item.step}
+                    </p>
+                    <h3 className="mt-2 font-display text-base font-bold text-[#0B192C]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">{item.summary}</p>
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                      {item.summary}
+                    </p>
                   </div>
-
-                  <div className="mt-6 pt-4 border-t border-[#2D3B4D] flex items-center justify-between text-xs font-medium">
-                    <span className={isSelected ? 'text-[#F4B942] font-semibold' : 'text-[#8A99AD]'}>
-                      {isSelected ? 'Active Preview' : 'Preview Step'}
-                    </span>
-                    <ArrowRight
-                      className={`h-3.5 w-3.5 transition-transform ${
-                        isSelected ? 'text-[#F4B942] translate-x-0.5' : 'text-[#8A99AD]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Card>
+                </button>
               );
             })}
           </div>
 
-          {/* Interactive Step Preview Strip */}
-          <Card surface="navy" className="mt-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <p className="font-mono text-xs font-medium text-[#F4B942] tabular-nums">
-                  STEP {activeStep.step} WORKFLOW PREVIEW
-                </p>
-                <h3 className="mt-1 font-display text-lg font-semibold text-[#F5F7FA]">
-                  {activeStep.previewTitle}
-                </h3>
-                <p className="mt-1 text-sm text-[#AAB6C5]">{activeStep.previewMeta}</p>
+          {/* Interactive Dispatch Preview Strip */}
+          <div className="mt-4 rounded-[4px] bg-[#0B192C] text-white px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p className="font-display text-xs font-semibold text-[#E0A82E] tabular-nums">
+                Workflow Stage {activeStep.step} Output
+              </p>
+              <p className="mt-1 font-display text-base font-bold text-white">
+                {activeStep.previewTitle}
+              </p>
+              <p className="mt-0.5 text-xs text-[#CBD5E1]">
+                {activeStep.previewMeta} · {activeStep.previewNote}
+              </p>
+            </div>
+            <Button
+              variant="accent"
+              size="sm"
+              rightIcon={ArrowRight}
+              onClick={() => navigate('/find-loads')}
+            >
+              Browse Live Load Board
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* 4A. Dedicated Section for Shippers / Loaders */}
+      <section className="py-16 lg:py-20 bg-[#F4F6F8] border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <SectionHeading
+                eyebrow="For Shippers & Loaders"
+                title="Move Commercial Cargo Without Managing Informal Brokers"
+                description="Whether dispatching factory output from Karachi SITE, textile bales from Faisalabad, or FMCG pallets out of Lahore, publish structured load tenders and select competitive carrier quotes."
+              />
+
+              <div className="border-t border-[#D8E0E8] divide-y divide-[#D8E0E8]">
+                {SHIPPER_CAPABILITIES.map((cap) => (
+                  <div key={cap.title} className="py-4 flex items-start gap-3">
+                    <span className="mt-1 h-5 w-5 rounded-[3px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-[#0B192C]">
+                        {cap.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                        {cap.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <p className="text-xs font-medium text-[#AAB6C5]">{activeStep.previewNote}</p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
-                  variant="accent"
-                  size="sm"
+                  variant="primary"
+                  size="lg"
                   rightIcon={ArrowRight}
-                  onClick={() => navigate('/find-loads')}
+                  onClick={() => navigate('/sign-up?type=shipper')}
                 >
-                  Try Load Board
+                  Shipper Registration
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => navigate('/for-businesses')}
+                >
+                  Explore Shipper Solutions
                 </Button>
               </div>
             </div>
-          </Card>
-        </div>
-      </section>
 
-      {/* 3. Services Section */}
-      <section className="py-16 lg:py-24 bg-[#101722] border-b border-[#2D3B4D]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            number="02."
-            title="Core Freight Services"
-            description="Built for Pakistani supply chains—combining dependable highway haulage, vetted transport fleets, and end-to-end commercial visibility."
-          />
-
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {SERVICES_LIST.map((service) => {
-              const Icon = SERVICE_ICONS[service.id] || Truck;
-              const colSpan = service.featured ? 'lg:col-span-7' : 'lg:col-span-5';
-
-              return (
-                <Card
-                  key={service.id}
-                  hoverable
-                  surface={service.featured ? 'white' : 'grey'}
-                  padding="lg"
-                  className={`${colSpan} flex flex-col justify-between`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-medium text-[#F4B942]">{service.subtitle}</p>
-                        <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#F5F7FA] tracking-tight">
-                          {service.title}
-                        </h3>
-                      </div>
-                      <span className="h-11 w-11 rounded-xl bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <p className="mt-4 text-sm sm:text-base text-[#AAB6C5] leading-relaxed">
-                      {service.description}
+            <div className="lg:col-span-6">
+              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-white">
+                {!shipperImgFailed ? (
+                  <img
+                    src={SHIPPER_DOCK_IMAGE}
+                    alt="Commercial distribution warehouse bays with trucks loading palletized freight"
+                    referrerPolicy="no-referrer"
+                    onError={() => setShipperImgFailed(true)}
+                    className="w-full h-[340px] sm:h-[400px] object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-[340px] sm:h-[400px] bg-[#E9EEF2] flex flex-col items-center justify-center p-6 text-center">
+                    <Truck className="h-8 w-8 text-[#0B192C] mb-2" aria-hidden="true" />
+                    <p className="text-sm font-semibold text-[#0B192C]">
+                      Commercial Loading Terminal Operations
                     </p>
                   </div>
-
-                  <div className="mt-6 pt-4 border-t border-[#2D3B4D] flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono text-xs text-[#8A99AD]">{service.meta}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          service.id === 'business-connectivity'
-                            ? '/for-businesses'
-                            : '/find-loads'
-                        )
-                      }
-                      className="text-xs font-semibold text-[#F4B942] hover:text-[#F7C968] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <span>Explore Service</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                </Card>
-              );
-            })}
+                )}
+                <div className="px-5 py-3.5 bg-white border-t border-[#D8E0E8] flex items-center justify-between gap-4 text-xs text-[#475569]">
+                  <span className="font-semibold text-[#0B192C]">Shipper Dispatch Portal</span>
+                  <span>Load Posting · PKR Quote Review · Bilty Records</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Why Choose Pak Dispatched Section */}
-      <section className="py-16 lg:py-24 bg-[#172231] border-b border-[#2D3B4D]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Editorial Terminal Photo Column */}
-            <div className="lg:col-span-5 flex flex-col">
-              <div className="relative h-72 sm:h-96 lg:flex-1 min-h-[320px] rounded-2xl overflow-hidden bg-[#111C2A] border border-[#2D3B4D] shadow-xl">
-                {!terminalImgFailed ? (
+      {/* 4B. Dedicated Section for Carriers / Transporters */}
+      <section className="py-16 lg:py-20 bg-white border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-[#F4F6F8]">
+                {!carrierImgFailed ? (
                   <img
-                    src={TERMINAL_IMAGE}
-                    alt="Pak Dispatched freight loading bay with container trucks and dispatch coordinator"
+                    src={CARRIER_YARD_IMAGE}
+                    alt="Independent transport tractors and trailers staged in a commercial freight yard"
                     referrerPolicy="no-referrer"
-                    onError={() => setTerminalImgFailed(true)}
-                    className="w-full h-full object-cover"
+                    onError={() => setCarrierImgFailed(true)}
+                    className="w-full h-[340px] sm:h-[400px] object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#101722] to-[#1C2A3A] flex flex-col items-center justify-center p-8 text-center text-[#F5F7FA]">
-                    <ShieldCheck className="h-12 w-12 text-[#F4B942] mb-3" aria-hidden="true" />
-                    <p className="font-display text-lg font-semibold">Verified Dispatch Hubs</p>
-                    <p className="text-sm text-[#AAB6C5] mt-1">
-                      14 Industrial Terminals Across Pakistan
+                  <div className="w-full h-[340px] sm:h-[400px] bg-[#E9EEF2] flex flex-col items-center justify-center p-6 text-center">
+                    <Truck className="h-8 w-8 text-[#0B192C] mb-2" aria-hidden="true" />
+                    <p className="text-sm font-semibold text-[#0B192C]">
+                      Independent Carrier &amp; Fleet Operations
                     </p>
                   </div>
                 )}
+                <div className="px-5 py-3.5 bg-[#F4F6F8] border-t border-[#D8E0E8] flex items-center justify-between gap-4 text-xs text-[#475569]">
+                  <span className="font-semibold text-[#0B192C]">Carrier TMS Workspace</span>
+                  <span>Load Board · Bidding · Fleet &amp; Driver Roster</span>
+                </div>
+              </div>
+            </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101722]/90 via-[#101722]/30 to-transparent pointer-events-none" />
+            <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
+              <SectionHeading
+                eyebrow="For Carriers & Transporters"
+                title="Keep Your Trucks Loaded Across High-Demand Corridors"
+                description="Built for independent transport companies, fleet owners, and corridor operators. Find verified commercial loads, quote your PKR rate directly, and eliminate empty return runs."
+              />
 
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-[#F5F7FA]">
-                  <p className="font-mono text-xs text-[#F4B942] tabular-nums">
-                    AVERAGE BID TURNAROUND: 22 MINUTES
+              <div className="border-t border-[#D8E0E8] divide-y divide-[#D8E0E8]">
+                {CARRIER_CAPABILITIES.map((cap) => (
+                  <div key={cap.title} className="py-4 flex items-start gap-3">
+                    <span className="mt-1 h-5 w-5 rounded-[3px] bg-[#E0A82E] text-[#0B192C] flex items-center justify-center shrink-0">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-[#0B192C]">
+                        {cap.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                        {cap.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button
+                  variant="accent"
+                  size="lg"
+                  rightIcon={ArrowRight}
+                  onClick={() => navigate('/become-carrier')}
+                >
+                  Join as a Carrier
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => navigate('/find-loads')}
+                >
+                  View Available Loads
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Freight Services & Transportation Categories */}
+      <section className="py-16 lg:py-20 bg-[#0B192C] text-white border-b border-[#223650]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+            <SectionHeading
+              tone="dark"
+              eyebrow="Equipment & Freight Categories"
+              title="Transportation Capacity Matched to Cargo Specifications"
+              description="Carriers on Pak Dispatched operate six primary commercial vehicle classes across Pakistan's industrial and agricultural corridors."
+            />
+            <Button
+              variant="accent"
+              size="md"
+              rightIcon={ArrowRight}
+              onClick={() => navigate('/find-loads')}
+            >
+              Search Loads by Truck Type
+            </Button>
+          </div>
+
+          {/* Crisp Structured 6-Cell Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#223650] border border-[#223650] rounded-[4px] overflow-hidden">
+            {TRUCK_CATEGORIES.map((truck, index) => (
+              <div
+                key={truck.id}
+                className="p-6 bg-[#0F233C] flex flex-col justify-between gap-4 hover:bg-[#132B49] transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs font-semibold text-[#E0A82E] tabular-nums">
+                      0{index + 1}
+                    </span>
+                    <span className="font-mono text-xs text-[#CBD5E1] tabular-nums">
+                      {truck.capacity}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-lg font-bold text-white">
+                    {truck.name}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#CBD5E1] leading-relaxed">
+                    {truck.useCase}
                   </p>
-                  <p className="mt-1 font-display text-lg font-semibold">
-                    Zero Brokerage Surprises on National Corridors
+                </div>
+
+                <div className="pt-3 border-t border-[#223650]">
+                  <p className="text-xs font-semibold text-[#94A3B8]">
+                    Typical Corridors
+                  </p>
+                  <p className="mt-1 text-xs text-[#E2E8F0]">{truck.corridors}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Pakistan Logistics Network / Major Routes */}
+      <section className="py-16 lg:py-20 bg-white border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8">
+            <div className="lg:col-span-7">
+              <SectionHeading
+                eyebrow="Pakistan Logistics Network"
+                title="Core Intercity Corridors & Indicative Reference Lanes"
+                description="Linking Karachi maritime ports and southern industrial zones with central Punjab manufacturing belts and northern dry ports."
+              />
+            </div>
+            <div className="lg:col-span-5 flex lg:justify-end items-center gap-3">
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/for-businesses')}
+              >
+                Estimate Lane Rate
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                rightIcon={ArrowRight}
+                onClick={() => navigate('/find-loads')}
+              >
+                Open Load Board
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-4 rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-[#0B192C] flex flex-col">
+              {!portImgFailed ? (
+                <img
+                  src={CONTAINER_PORT_IMAGE}
+                  alt="Container freight terminal and gantry cranes at Karachi port hub"
+                  referrerPolicy="no-referrer"
+                  onError={() => setPortImgFailed(true)}
+                  className="w-full h-56 lg:h-64 object-cover"
+                />
+              ) : (
+                <div className="w-full h-56 lg:h-64 bg-[#10243E] flex items-center justify-center">
+                  <MapPin className="h-8 w-8 text-[#E0A82E]" aria-hidden="true" />
+                </div>
+              )}
+              <div className="p-5 flex-1 flex flex-col justify-between text-white">
+                <div>
+                  <p className="font-display text-xs font-semibold text-[#E0A82E]">
+                    Port-to-Dry-Port Coordination
+                  </p>
+                  <p className="mt-2 font-display text-base font-bold text-white">
+                    Karachi · Faisalabad · Multan · Lahore · Islamabad · Hyderabad
+                  </p>
+                  <p className="mt-2 text-xs text-[#CBD5E1] leading-relaxed">
+                    Direct highway connectivity along M-5, M-4, M-3, M-2, and N-5 corridors for
+                    import clearance, export containers, and domestic distribution.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* 4 Differentiator Pillars */}
-            <div className="lg:col-span-7 flex flex-col justify-center">
-              <SectionHeading
-                number="03."
-                title="Why Choose Pak Dispatched"
-                description="Built to replace fragmented phone calls and informal brokers with verifiable fleet compliance and clear commercial accountability."
-              />
-
-              <div className="mt-8 divide-y divide-[#2D3B4D] border border-[#2D3B4D] bg-[#1C2A3A] rounded-xl px-6">
-                {WHY_CHOOSE_ITEMS.map((item) => {
-                  const Icon = WHY_ICONS[item.id] || ShieldCheck;
-                  return (
-                    <div key={item.id} className="py-5 flex items-start gap-4">
-                      <span className="h-10 w-10 rounded-lg bg-[#111C2A] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0 mt-0.5">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <h3 className="font-display text-base sm:text-lg font-semibold text-[#F5F7FA]">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 text-sm text-[#AAB6C5] leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#D8E0E8] bg-[#F4F6F8] text-xs font-bold text-[#0B192C]">
+                      <th className="py-3 px-4 whitespace-nowrap">Major Route</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Highway Spine</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Equipment</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">Distance</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Est. Transit</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">Sample Benchmark</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                    {FEATURED_CORRIDORS.map((item) => (
+                      <tr key={item.id} className="hover:bg-[#F4F6F8]/70 transition-colors">
+                        <td className="py-3.5 px-4 font-bold text-[#0B192C] whitespace-nowrap">
+                          {item.route}
+                        </td>
+                        <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">
+                          {item.highway}
+                        </td>
+                        <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">
+                          {item.vehicleClass}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono text-[#0F1E33] whitespace-nowrap tabular-nums">
+                          {item.distanceKm.toLocaleString()} km
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-[#475569] whitespace-nowrap tabular-nums">
+                          {item.transitWindow}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono font-bold text-[#0B192C] whitespace-nowrap tabular-nums">
+                          {item.baseRatePkr}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-3 bg-[#F4F6F8] border-t border-[#D8E0E8] text-[11px] text-[#64748B]">
+                Note: Route distances, transit durations, and PKR figures shown above are sample
+                corridor benchmarks for this frontend demonstration.
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Call to Action Section */}
-      <section className="py-16 lg:py-20 bg-[#101722]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-[#1C2A3A] text-[#F5F7FA] p-8 sm:p-12 lg:p-14 border border-[#2D3B4D] shadow-lg">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
-                <p className="font-mono text-xs font-medium text-[#F4B942]">
-                  READY FOR DISPATCH · NATIONWIDE COVERAGE
-                </p>
-                <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7FA] leading-tight">
-                  Move Commercial Freight Across Pakistan With Confidence
-                </h2>
-                <p className="mt-4 text-base text-[#AAB6C5] leading-relaxed max-w-2xl">
-                  Whether you are shipping factory inventory from Karachi to Lahore or operating
-                  verified trucks along the M-2 and M-5 corridors, start matching loads today.
-                </p>
+      {/* 7. Why Choose Pak Dispatched */}
+      <section className="py-16 lg:py-20 bg-[#F4F6F8] border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-5">
+              <SectionHeading
+                eyebrow="Why Pak Dispatched"
+                title="Built as a Neutral Freight Brokerage Layer"
+                description="Commercial logistics in Pakistan often relies on fragmented phone chains and opaque pricing. Pak Dispatched organizes both sides of the haul onto one verifiable record."
+              />
+              <div className="mt-6 p-5 rounded-[4px] bg-white border border-[#D8E0E8] flex items-start gap-3">
+                <ShieldCheck className="h-5 w-5 text-[#B47B14] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-bold text-[#0B192C]">
+                    Independent Carrier &amp; Shipper Alignment
+                  </p>
+                  <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                    Because we operate zero company-owned trucks, every load posting receives
+                    fair market visibility across participating carriers.
+                  </p>
+                </div>
               </div>
+            </div>
 
-              <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center lg:justify-end gap-4">
-                <Button
-                  variant="accent"
-                  size="lg"
-                  rightIcon={ArrowRight}
-                  onClick={() => navigate('/find-loads')}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white">
+              {WHY_CHOOSE_ITEMS.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="p-6 border-b border-[#E2E8F0] sm:border-r border-r-[#E2E8F0] flex flex-col gap-2"
                 >
-                  Find Transport
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  leftIcon={Truck}
-                  onClick={() => navigate('/become-carrier')}
-                >
-                  Become a Carrier
+                  <span className="font-mono text-xs font-bold text-[#B47B14] tabular-nums">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-[#0B192C]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Frequently Asked Questions */}
+      <section className="py-16 lg:py-20 bg-white border-b border-[#D8E0E8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-4">
+              <SectionHeading
+                eyebrow="FAQ"
+                title="Marketplace & Dispatch Questions"
+                description="Key details on how shippers and independent carriers coordinate shipments on Pak Dispatched."
+              />
+              <div className="mt-6">
+                <Button variant="secondary" size="md" onClick={() => navigate('/contact')}>
+                  Contact Dispatch Desk
                 </Button>
               </div>
+            </div>
+
+            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-[4px] divide-y divide-[#E2E8F0] bg-white">
+              {HOMEPAGE_FAQS.map((faq) => {
+                const isOpen = openFaqId === faq.id;
+                return (
+                  <div key={faq.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F4F6F8] transition-colors cursor-pointer"
+                    >
+                      <span className="font-display text-sm sm:text-base font-bold text-[#0B192C]">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={[
+                          'h-4 w-4 text-[#475569] shrink-0 transition-transform duration-150',
+                          isOpen ? 'rotate-180 text-[#0B192C]' : '',
+                        ].join(' ')}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen ? (
+                      <div className="px-6 pb-5 pt-1 text-sm text-[#475569] leading-relaxed bg-[#F4F6F8]/50">
+                        {faq.answer}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Corporate Closing CTA */}
+      <section className="py-14 bg-[#F4F6F8]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[4px] bg-[#0B192C] text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-display text-xs font-semibold text-[#E0A82E]">
+                Ready to Dispatch
+              </p>
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                Start Coordinating Loads Across Pakistan
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
+                Register a demo Shipper or Carrier account to publish loads, submit PKR quotes,
+                track five-stage corridor milestones, and manage fleet records.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button
+                variant="accent"
+                size="lg"
+                rightIcon={ArrowRight}
+                onClick={() => navigate('/find-loads')}
+              >
+                Find Transport
+              </Button>
+              <Button
+                variant="darkSecondary"
+                size="lg"
+                onClick={() => navigate('/become-carrier')}
+              >
+                Join as a Carrier
+              </Button>
             </div>
           </div>
         </div>

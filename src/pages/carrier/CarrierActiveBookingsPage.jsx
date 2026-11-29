@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
-import {CheckCircle2, Clock, MapPin, Truck, User} from 'lucide-react';
+import {CheckCircle2, Clock, MapPin} from 'lucide-react';
 import {Button, Card} from '../../components/ui/index.js';
 
 export function CarrierActiveBookingsPage() {
@@ -18,21 +18,21 @@ export function CarrierActiveBookingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
           Active Bookings
         </h1>
-        <p className="mt-1 text-sm text-[#AAB6C5]">
-          Manage confirmed shipments currently assigned to your fleet and drivers.
+        <p className="mt-1 text-sm text-[#475569]">
+          Manage confirmed shipments assigned to your fleet and drivers.
         </p>
       </div>
 
       {completedNotice ? (
         <div
           role="status"
-          className="rounded-xl bg-[#0F2F2E] border border-[#1E5C58] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#5EEAD4]"
+          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#0F766E]"
         >
-          <span className="inline-flex items-center gap-2 font-medium">
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 font-semibold text-[#0B192C]">
+            <CheckCircle2 className="h-4 w-4 text-[#0F766E] shrink-0" aria-hidden="true" />
             <span>{completedNotice}</span>
           </span>
           <Button
@@ -47,10 +47,10 @@ export function CarrierActiveBookingsPage() {
 
       {activeBookings.length === 0 ? (
         <Card padding="lg" className="text-center">
-          <p className="font-display text-base font-semibold text-[#F5F7FA]">
+          <p className="font-display text-base font-semibold text-[#0B192C]">
             No active bookings on the road
           </p>
-          <p className="mt-1 text-sm text-[#8A99AD]">
+          <p className="mt-1 text-sm text-[#64748B]">
             Browse open shipper loads and submit bids to book new corridor trips.
           </p>
           <div className="mt-5">
@@ -63,24 +63,24 @@ export function CarrierActiveBookingsPage() {
           </div>
         </Card>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {activeBookings.map((booking) => (
-            <Card key={booking.id} padding="lg">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#2D3B4D]">
+            <Card key={booking.id} padding="md">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div>
-                  <p className="font-mono text-xs text-[#F4B942] tabular-nums">
+                  <p className="font-mono text-xs font-semibold text-[#B47B14] tabular-nums">
                     {booking.id} · {booking.loadId} · {booking.shipperName}
                   </p>
-                  <h2 className="mt-1.5 font-display text-xl font-bold text-[#F5F7FA]">
+                  <h2 className="mt-1 font-display text-lg font-bold text-[#0B192C]">
                     {booking.route}
                   </h2>
-                  <p className="mt-1 text-xs text-[#AAB6C5]">{booking.cargoSummary}</p>
+                  <p className="mt-0.5 text-xs text-[#475569]">{booking.cargoSummary}</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 shrink-0">
-                  <div className="text-left md:text-right">
-                    <p className="text-xs text-[#8A99AD]">Agreed Rate</p>
-                    <p className="font-mono text-lg font-bold text-[#F4B942] tabular-nums">
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <div className="text-left md:text-right mr-1">
+                    <p className="text-xs text-[#64748B]">Agreed Rate</p>
+                    <p className="font-mono text-base font-bold text-[#0B192C] tabular-nums">
                       PKR {booking.agreedPricePkr.toLocaleString()}
                     </p>
                   </div>
@@ -104,39 +104,35 @@ export function CarrierActiveBookingsPage() {
                 </div>
               </div>
 
-              <div className="mt-5">
-                <div className="flex items-center justify-between text-xs font-medium text-[#AAB6C5] mb-2">
-                  <span className="inline-flex items-center gap-1.5 text-[#F5F7FA]">
-                    <MapPin className="h-3.5 w-3.5 text-[#F4B942]" aria-hidden="true" />
+              <div className="mt-4">
+                <div className="flex items-center justify-between text-xs font-medium text-[#475569] mb-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-[#0F1E33]">
+                    <MapPin className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                     <span>Checkpoint: {booking.checkpoint}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[#F4B942] tabular-nums">
-                    <Clock className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#0B192C] tabular-nums">
+                    <Clock className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                     <span>ETA: {booking.eta}</span>
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-[#101722] border border-[#2D3B4D] overflow-hidden">
+                <div className="h-2 w-full rounded-[3px] bg-[#EEF2F6] border border-[#D8E0E8] overflow-hidden">
                   <div
-                    className="h-full bg-[#F4B942] rounded-full"
+                    className="h-full bg-[#0B192C]"
                     style={{width: `${booking.progressPercent}%`}}
                   />
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#2D3B4D] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="flex items-center gap-2 text-[#AAB6C5]">
-                  <User className="h-4 w-4 text-[#F4B942]" aria-hidden="true" />
-                  <span>
-                    Driver: <strong className="text-[#F5F7FA]">{booking.driverName}</strong>
-                  </span>
+              <dl className="mt-4 pt-3.5 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <dt className="text-[#64748B]">Assigned Driver</dt>
+                  <dd className="mt-0.5 font-semibold text-[#0B192C]">{booking.driverName}</dd>
                 </div>
-                <div className="flex items-center gap-2 text-[#AAB6C5]">
-                  <Truck className="h-4 w-4 text-[#F4B942]" aria-hidden="true" />
-                  <span>
-                    Vehicle: <strong className="text-[#F5F7FA]">{booking.vehiclePlate}</strong>
-                  </span>
+                <div>
+                  <dt className="text-[#64748B]">Assigned Vehicle</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-[#0F1E33]">{booking.vehiclePlate}</dd>
                 </div>
-              </div>
+              </dl>
             </Card>
           ))}
         </div>

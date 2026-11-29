@@ -1,33 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand Colors: Dark Navy Freight Theme */
-  --color-navy-950: #0B111B;
-  --color-navy-900: #101722;
-  --color-navy-850: #111C2A;
-  --color-navy-800: #172231;
-  --color-navy-700: #1C2A3A;
-  --color-navy-600: #25364A;
+  /* Corporate Freight Brokerage Palette (Deep Navy, Crisp White, Light Grey, Muted Yellow) */
+  --color-navy-950: #071220;
+  --color-navy-900: #0B192C;
+  --color-navy-850: #0F233C;
+  --color-navy-800: #152D4B;
+  --color-navy-700: #1E3A5F;
+  --color-navy-600: #2B4B75;
 
-  --color-amber-600: #DFA229;
-  --color-amber-500: #F4B942;
-  --color-amber-400: #F7C762;
+  --color-amber-600: #C9931E;
+  --color-amber-500: #E0A82E;
+  --color-amber-400: #EBBA4D;
 
-  --color-surface-main: #101722;
-  --color-surface-secondary: #172231;
-  --color-surface-card: #1C2A3A;
-  --color-surface-navbar: #111C2A;
-  --color-border-hairline: #2D3B4D;
-  --color-border-strong: #3E5168;
+  --color-surface-main: #FFFFFF;
+  --color-surface-secondary: #F4F6F8;
+  --color-surface-subtle: #EEF2F6;
+  --color-border-hairline: #D8E0E8;
+  --color-border-strong: #CBD5E1;
 
-  --color-ink-primary: #F5F7FA;
-  --color-ink-secondary: #AAB6C5;
-  --color-ink-muted: #8A99AD;
+  --color-ink-primary: #0F1E33;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748B;
 
   /* Typography */
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
 
   /* Motion */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -35,8 +36,8 @@
 
 @layer base {
   html {
-    color-scheme: dark;
-    font-family: var(--font-sans);
+    color-scheme: light;
+    font-family: var(--font-body);
     color: var(--color-ink-primary);
     background-color: var(--color-surface-main);
     scroll-behavior: smooth;
@@ -44,12 +45,33 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
+  body {
+    font-family: var(--font-body);
+    line-height: 1.6;
+    letter-spacing: -0.006em;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display, .font-heading {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
 
   h1, h2 {
     text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  table,
+  th,
+  td {
+    font-family: var(--font-body);
   }
 
   a:focus-visible,
@@ -65,7 +87,7 @@
 @keyframes pd-fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -74,7 +96,7 @@
 }
 
 .animate-pd-enter {
-  animation: pd-fade-up 220ms var(--ease-settle) both;
+  animation: pd-fade-up 180ms var(--ease-settle) both;
 }
 
 .tabular-nums {

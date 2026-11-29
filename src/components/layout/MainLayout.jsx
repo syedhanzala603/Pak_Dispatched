@@ -18,7 +18,7 @@ export function MainLayout() {
   }, [pathname, hash]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101722] text-[#F5F7FA]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0F1E33]">
       <Navbar />
       <main key={pathname} className="flex-1 animate-pd-enter">
         <Outlet />

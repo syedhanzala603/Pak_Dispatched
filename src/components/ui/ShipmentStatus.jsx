@@ -3,23 +3,23 @@ import {CheckCircle2, Clock, Gavel, Truck, XCircle} from 'lucide-react';
 const STATUS_STYLES = {
   'Open for Bids': {
     icon: Gavel,
-    classes: 'bg-[#2B2415] text-[#F4B942] border-[#59461E]',
+    classes: 'text-[#B45309]',
   },
   'Pending Pickup': {
     icon: Clock,
-    classes: 'bg-[#172231] text-[#AAB6C5] border-[#2D3B4D]',
+    classes: 'text-[#475569]',
   },
   'In Transit': {
     icon: Truck,
-    classes: 'bg-[#162B47] text-[#7DD3FC] border-[#254B7A]',
+    classes: 'text-[#0369A1]',
   },
   Delivered: {
     icon: CheckCircle2,
-    classes: 'bg-[#0F2F2E] text-[#5EEAD4] border-[#1D5B56]',
+    classes: 'text-[#0F766E]',
   },
   Cancelled: {
     icon: XCircle,
-    classes: 'bg-[#31181D] text-[#FCA5A5] border-[#692C35]',
+    classes: 'text-[#B91C1C]',
   },
 };
 
@@ -30,7 +30,7 @@ export function ShipmentStatus({status = 'Open for Bids', className = ''}) {
   return (
     <span
       className={[
-        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0',
+        'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0',
         config.classes,
         className,
       ]

@@ -2,19 +2,23 @@ import {Loader2} from 'lucide-react';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-[#25364A] text-[#F5F7FA] border border-[#364960] hover:bg-[#2E4259] hover:border-[#475F7A] active:bg-[#1C2A3A] shadow-xs',
+    'bg-[#0B192C] text-white border border-[#0B192C] hover:bg-[#152D4B] hover:border-[#152D4B] active:bg-[#071220]',
   accent:
-    'bg-[#F4B942] text-[#101722] font-semibold border border-transparent hover:bg-[#F7C762] active:bg-[#DFA229] shadow-xs',
+    'bg-[#E0A82E] text-[#0B192C] font-semibold border border-[#E0A82E] hover:bg-[#EBBA4D] hover:border-[#EBBA4D] active:bg-[#C9931E]',
   secondary:
-    'bg-[#172231] text-[#F5F7FA] border border-[#2D3B4D] hover:bg-[#1C2A3A] hover:border-[#3E5168] active:bg-[#111C2A]',
+    'bg-white text-[#0F1E33] border border-[#CBD5E1] hover:bg-[#F4F6F8] hover:border-[#94A3B8] active:bg-[#E9EEF2]',
+  darkSecondary:
+    'bg-[#10243E]/90 text-white border border-[#334F74] hover:bg-[#173254] hover:border-[#4D709E] active:bg-[#0B192C]',
   ghost:
-    'bg-transparent text-[#AAB6C5] border border-transparent hover:bg-[#172231] hover:text-[#F5F7FA] active:bg-[#1C2A3A]',
+    'bg-transparent text-[#475569] border border-transparent hover:bg-[#F4F6F8] hover:text-[#0F1E33] active:bg-[#E9EEF2]',
+  ghostDark:
+    'bg-transparent text-[#CBD5E1] border border-transparent hover:bg-[#152D4B] hover:text-white active:bg-[#0F233C]',
 };
 
 const SIZE_CLASSES = {
-  sm: 'min-h-[40px] px-4 py-2 text-xs gap-1.5',
-  md: 'min-h-[44px] px-5 py-2.5 text-sm gap-2',
-  lg: 'min-h-[48px] px-6 py-3 text-base gap-2.5',
+  sm: 'min-h-[36px] px-3.5 py-1.5 text-xs gap-1.5',
+  md: 'min-h-[40px] px-4 py-2 text-sm gap-2',
+  lg: 'min-h-[44px] px-5 py-2.5 text-sm gap-2',
 };
 
 export function Button({
@@ -39,8 +43,8 @@ export function Button({
       disabled={isDisabled}
       onClick={onClick}
       className={[
-        'inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap shrink-0',
-        'transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        'inline-flex items-center justify-center rounded-[4px] font-medium whitespace-nowrap shrink-0',
+        'transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-55',
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
         SIZE_CLASSES[size] || SIZE_CLASSES.md,

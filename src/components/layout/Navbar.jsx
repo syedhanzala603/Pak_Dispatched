@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom';
-import {ArrowRight, LogOut, Menu, Truck, User, X} from 'lucide-react';
+import {LogOut, Menu, Truck, User, X} from 'lucide-react';
 import {getDashboardPathForRole, useAuth} from '../../context/AuthContext.jsx';
 import {BRAND, NAV_LINKS} from '../../styles/tokens.js';
 import {Button} from '../ui/Button.jsx';
@@ -55,24 +55,24 @@ export function Navbar() {
   const dashboardPath = user ? getDashboardPathForRole(user.accountType) : '/';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#111C2A]/95 backdrop-blur-md border-b border-[#2D3B4D]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand Logo & Wordmark */}
+    <header className="sticky top-0 z-40 bg-white border-b border-[#D8E0E8]">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        {/* Left: Corporate Wordmark */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex items-center gap-2.5 text-[#F5F7FA] whitespace-nowrap shrink-0 group"
+          className="inline-flex items-center gap-2.5 text-[#0B192C] whitespace-nowrap shrink-0"
         >
-          <span className="h-8 w-8 rounded-lg bg-[#F4B942] text-[#101722] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
+          <span className="h-8 w-8 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center">
             <Truck className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-display text-lg font-bold tracking-tight text-[#F5F7FA]">
+          <span className="font-display text-[17px] font-bold tracking-tight text-[#0B192C]">
             {BRAND.name}
           </span>
         </Link>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6">
+        {/* Center: Clean Corporate Navigation Links */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
           {NAV_LINKS.map((item) => {
             const isHashLink = item.to.includes('#');
             return (
@@ -86,11 +86,10 @@ export function Navbar() {
                     ? location.pathname === '/' && location.hash === '#how-it-works'
                     : isActive && !(item.to === '/' && location.hash === '#how-it-works');
                   return [
-                    'relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
-                    'after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-transform after:duration-150 after:origin-left',
+                    'py-1 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 border-b-2',
                     active
-                      ? 'text-[#F4B942] after:bg-[#F4B942] after:scale-x-100'
-                      : 'text-[#AAB6C5] hover:text-[#F5F7FA] after:bg-[#F4B942] after:scale-x-0 hover:after:scale-x-100',
+                      ? 'text-[#0B192C] border-[#E0A82E]'
+                      : 'text-[#475569] border-transparent hover:text-[#0B192C]',
                   ].join(' ');
                 }}
               >
@@ -100,16 +99,16 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Auth-aware actions & mobile menu button */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right: Auth / Portal Actions */}
+        <div className="flex items-center gap-2.5 shrink-0">
           {isAuthenticated && user ? (
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-2.5">
               <Link
                 to={dashboardPath}
-                className="min-h-[40px] px-3 rounded-lg inline-flex items-center gap-2 text-sm font-semibold text-[#F5F7FA] bg-[#172231] border border-[#2D3B4D] hover:border-[#F4B942]/60 hover:bg-[#1C2A3A] transition-colors whitespace-nowrap shrink-0 max-w-[200px]"
+                className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] transition-colors whitespace-nowrap shrink-0 max-w-[190px]"
                 title="Open Dashboard"
               >
-                <User className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
+                <User className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                 <span className="truncate">{user.name}</span>
               </Link>
               <Button
@@ -122,16 +121,11 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-2.5">
               <Button variant="ghost" size="sm" onClick={handleSignIn}>
                 Sign In
               </Button>
-              <Button
-                variant="accent"
-                size="sm"
-                rightIcon={ArrowRight}
-                onClick={handleGetStarted}
-              >
+              <Button variant="accent" size="sm" onClick={handleGetStarted}>
                 Get Started
               </Button>
             </div>
@@ -143,7 +137,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#F5F7FA] hover:bg-[#1C2A3A] transition-colors cursor-pointer"
+            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -158,7 +152,7 @@ export function Navbar() {
       {mobileOpen ? (
         <div
           id="mobile-navigation"
-          className="lg:hidden bg-[#111C2A] border-b border-[#2D3B4D] px-4 py-4 animate-pd-enter"
+          className="lg:hidden bg-white border-b border-[#D8E0E8] px-4 py-4 animate-pd-enter"
         >
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -169,10 +163,10 @@ export function Navbar() {
                 onClick={(e) => handleNavClick(item, e)}
                 className={({isActive}) =>
                   [
-                    'min-h-[44px] px-3 rounded-lg flex items-center text-sm font-medium transition-colors',
+                    'min-h-[42px] px-3 rounded-[4px] flex items-center text-sm font-semibold transition-colors',
                     isActive && !item.to.includes('#')
-                      ? 'bg-[#1C2A3A] text-[#F4B942] font-semibold border border-[#2D3B4D]'
-                      : 'text-[#AAB6C5] hover:bg-[#172231] hover:text-[#F5F7FA]',
+                      ? 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]'
+                      : 'text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C]',
                   ].join(' ')
                 }
               >
@@ -182,17 +176,17 @@ export function Navbar() {
           </nav>
 
           {isAuthenticated && user ? (
-            <div className="mt-4 pt-4 border-t border-[#2D3B4D] space-y-3">
+            <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-2.5">
               <Link
                 to={dashboardPath}
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] px-3 rounded-lg bg-[#1C2A3A] border border-[#2D3B4D] flex items-center justify-between text-sm font-semibold text-[#F5F7FA]"
+                className="min-h-[42px] px-3 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
               >
                 <span className="inline-flex items-center gap-2 truncate">
-                  <User className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
+                  <User className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
                   <span className="truncate">{user.name}</span>
                 </span>
-                <span className="text-xs text-[#F4B942] shrink-0">Dashboard</span>
+                <span className="text-xs text-[#0B192C] shrink-0">Dashboard</span>
               </Link>
               <Button
                 variant="secondary"
@@ -205,17 +199,11 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <div className="mt-4 pt-4 border-t border-[#2D3B4D] grid grid-cols-2 gap-3">
+            <div className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 gap-3">
               <Button variant="secondary" size="md" fullWidth onClick={handleSignIn}>
                 Sign In
               </Button>
-              <Button
-                variant="accent"
-                size="md"
-                fullWidth
-                rightIcon={ArrowRight}
-                onClick={handleGetStarted}
-              >
+              <Button variant="accent" size="md" fullWidth onClick={handleGetStarted}>
                 Get Started
               </Button>
             </div>

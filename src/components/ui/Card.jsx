@@ -10,25 +10,28 @@ export function Card({
   const paddingClasses = {
     none: 'p-0',
     sm: 'p-4',
-    md: 'p-6',
-    lg: 'p-8',
+    md: 'p-5',
+    lg: 'p-6',
   };
 
   const surfaceClasses = {
-    white: 'bg-[#1C2A3A] text-[#F5F7FA] border border-[#2D3B4D] shadow-sm',
-    grey: 'bg-[#172231] text-[#F5F7FA] border border-[#2D3B4D]',
-    navy: 'bg-[#111C2A] text-[#F5F7FA] border border-[#2D3B4D]',
+    white: 'bg-white text-[#0F1E33] border border-[#D8E0E8]',
+    grey: 'bg-[#F4F6F8] text-[#0F1E33] border border-[#D8E0E8]',
+    navy: 'bg-[#0B192C] text-white border border-[#223650]',
   };
+
+  const hoverBorder =
+    surface === 'navy' ? 'hover:border-[#3A5A84]' : 'hover:border-[#94A3B8]';
 
   return (
     <div
       onClick={onClick}
       className={[
-        'rounded-xl',
+        'rounded-[4px]',
         surfaceClasses[surface] || surfaceClasses.white,
         paddingClasses[padding] || paddingClasses.md,
         hoverable
-          ? 'transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#3E5168] hover:shadow-md'
+          ? `transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${hoverBorder}`
           : '',
         onClick ? 'cursor-pointer' : '',
         className,
@@ -42,11 +45,12 @@ export function Card({
   );
 }
 
-export function CardHeader({children, className = ''}) {
+export function CardHeader({children, tone = 'light', className = ''}) {
   return (
     <div
       className={[
-        'pb-4 mb-4 border-b border-[#2D3B4D] flex items-start justify-between gap-4',
+        'pb-3.5 mb-4 border-b flex items-start justify-between gap-4',
+        tone === 'dark' ? 'border-[#223650]' : 'border-[#E2E8F0]',
         className,
       ]
         .filter(Boolean)
@@ -57,11 +61,12 @@ export function CardHeader({children, className = ''}) {
   );
 }
 
-export function CardTitle({children, className = ''}) {
+export function CardTitle({children, tone = 'light', className = ''}) {
   return (
     <h3
       className={[
-        'font-display text-lg font-semibold tracking-tight text-[#F5F7FA]',
+        'font-display text-base font-semibold tracking-tight',
+        tone === 'dark' ? 'text-white' : 'text-[#0F1E33]',
         className,
       ]
         .filter(Boolean)
@@ -72,9 +77,17 @@ export function CardTitle({children, className = ''}) {
   );
 }
 
-export function CardDescription({children, className = ''}) {
+export function CardDescription({children, tone = 'light', className = ''}) {
   return (
-    <p className={['text-sm text-[#AAB6C5] leading-relaxed', className].filter(Boolean).join(' ')}>
+    <p
+      className={[
+        'text-sm leading-relaxed',
+        tone === 'dark' ? 'text-[#CBD5E1]' : 'text-[#475569]',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {children}
     </p>
   );
@@ -86,11 +99,12 @@ export function CardBody({children, className = ''}) {
   );
 }
 
-export function CardFooter({children, className = ''}) {
+export function CardFooter({children, tone = 'light', className = ''}) {
   return (
     <div
       className={[
-        'pt-4 mt-5 border-t border-[#2D3B4D] flex items-center justify-between gap-4',
+        'pt-3.5 mt-4 border-t flex items-center justify-between gap-4',
+        tone === 'dark' ? 'border-[#223650]' : 'border-[#E2E8F0]',
         className,
       ]
         .filter(Boolean)

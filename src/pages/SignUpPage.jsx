@@ -8,13 +8,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Lock,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
   Truck,
-  User,
 } from 'lucide-react';
 import {Button, Card, Input, Select} from '../components/ui/index.js';
 import {getDashboardPathForRole, useAuth} from '../context/AuthContext.jsx';
@@ -211,71 +205,71 @@ export function SignUpPage({defaultAccountType = ''}) {
   const activeData = accountType === 'shipper' ? shipperForm : carrierForm;
 
   return (
-    <section className="py-12 lg:py-20 bg-[#101722]">
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <section className="py-12 lg:py-16 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
+      <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
-            <p className="font-mono text-xs font-medium text-[#F4B942]">
-              {BRAND.name.toUpperCase()} · ACCOUNT REGISTRATION
+            <p className="font-display text-xs font-semibold text-[#B47B14]">
+              {BRAND.name} · Account Onboarding
             </p>
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7FA]">
+            <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B192C]">
               {step === 1
                 ? 'Choose Your Account Type'
                 : accountType === 'shipper'
-                ? 'Register as a Shipper / Business'
-                : 'Register as a Carrier / Transport Company'}
+                ? 'Register as a Shipper / Loader'
+                : 'Register as a Carrier / Transporter'}
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-[#AAB6C5]">
+            <p className="mt-1.5 text-sm text-[#475569]">
               {step === 1
-                ? 'Select how your organization will use Pak Dispatched to tailor your onboarding.'
-                : 'Complete your organization details below to create your demo account.'}
+                ? 'Select how your organization will use Pak Dispatched to configure your workspace.'
+                : 'Complete your organization details below to create your browser demo account.'}
             </p>
           </div>
 
-          <p className="font-mono text-xs text-[#F4B942] whitespace-nowrap shrink-0 tabular-nums">
+          <p className="font-mono text-xs font-bold text-[#0B192C] whitespace-nowrap shrink-0 tabular-nums">
             Step {step} of 2
           </p>
         </div>
 
         {step === 1 ? (
-          <Card padding="lg">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card padding="lg" surface="white">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <button
                 type="button"
                 onClick={() => handleSelectType('shipper')}
                 aria-pressed={accountType === 'shipper'}
                 className={[
-                  'text-left p-6 rounded-xl border transition-all duration-150 cursor-pointer flex flex-col justify-between gap-6',
+                  'text-left p-5 rounded-[4px] border-2 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-5',
                   accountType === 'shipper'
-                    ? 'bg-[#172231] border-[#F4B942] ring-1 ring-[#F4B942]'
-                    : 'bg-[#111C2A] border-[#2D3B4D] hover:border-[#4A5E78]',
+                    ? 'bg-[#F4F6F8] border-[#0B192C]'
+                    : 'bg-white border-[#D8E0E8] hover:border-[#94A3B8]',
                 ].join(' ')}
               >
                 <div>
                   <div className="flex items-center justify-between gap-4">
                     <span
                       className={[
-                        'h-11 w-11 rounded-xl flex items-center justify-center transition-colors',
+                        'h-10 w-10 rounded-[4px] flex items-center justify-center transition-colors',
                         accountType === 'shipper'
-                          ? 'bg-[#F4B942] text-[#101722]'
-                          : 'bg-[#1C2A3A] text-[#F4B942] border border-[#2D3B4D]',
+                          ? 'bg-[#0B192C] text-[#E0A82E]'
+                          : 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]',
                       ].join(' ')}
                     >
                       <Building2 className="h-5 w-5" aria-hidden="true" />
                     </span>
                     {accountType === 'shipper' ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#F4B942]" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 text-[#0B192C]" aria-hidden="true" />
                     ) : null}
                   </div>
-                  <h2 className="mt-5 font-display text-xl font-bold text-[#F5F7FA]">
+                  <h2 className="mt-4 font-display text-lg font-bold text-[#0B192C]">
                     Shipper / Business
                   </h2>
-                  <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
+                  <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
                     For manufacturers, textile exporters, distributors, and wholesalers posting
                     commercial freight loads across Pakistan.
                   </p>
                 </div>
-                <p className="text-xs font-medium text-[#8A99AD]">
+                <p className="text-xs font-semibold text-[#64748B]">
                   Post loads · Compare PKR bids · Track corridor deliveries
                 </p>
               </button>
@@ -285,48 +279,48 @@ export function SignUpPage({defaultAccountType = ''}) {
                 onClick={() => handleSelectType('carrier')}
                 aria-pressed={accountType === 'carrier'}
                 className={[
-                  'text-left p-6 rounded-xl border transition-all duration-150 cursor-pointer flex flex-col justify-between gap-6',
+                  'text-left p-5 rounded-[4px] border-2 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-5',
                   accountType === 'carrier'
-                    ? 'bg-[#172231] border-[#F4B942] ring-1 ring-[#F4B942]'
-                    : 'bg-[#111C2A] border-[#2D3B4D] hover:border-[#4A5E78]',
+                    ? 'bg-[#F4F6F8] border-[#0B192C]'
+                    : 'bg-white border-[#D8E0E8] hover:border-[#94A3B8]',
                 ].join(' ')}
               >
                 <div>
                   <div className="flex items-center justify-between gap-4">
                     <span
                       className={[
-                        'h-11 w-11 rounded-xl flex items-center justify-center transition-colors',
+                        'h-10 w-10 rounded-[4px] flex items-center justify-center transition-colors',
                         accountType === 'carrier'
-                          ? 'bg-[#F4B942] text-[#101722]'
-                          : 'bg-[#1C2A3A] text-[#F4B942] border border-[#2D3B4D]',
+                          ? 'bg-[#0B192C] text-[#E0A82E]'
+                          : 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]',
                       ].join(' ')}
                     >
                       <Truck className="h-5 w-5" aria-hidden="true" />
                     </span>
                     {accountType === 'carrier' ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#F4B942]" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 text-[#0B192C]" aria-hidden="true" />
                     ) : null}
                   </div>
-                  <h2 className="mt-5 font-display text-xl font-bold text-[#F5F7FA]">
+                  <h2 className="mt-4 font-display text-lg font-bold text-[#0B192C]">
                     Carrier / Transport Company
                   </h2>
-                  <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
+                  <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
                     For fleet operators, logistics contractors, and truck owners bidding on
-                    verified intercity cargo shipments.
+                    intercity cargo shipments.
                   </p>
                 </div>
-                <p className="text-xs font-medium text-[#8A99AD]">
-                  Browse verified loads · Submit bids · Reduce empty returns
+                <p className="text-xs font-semibold text-[#64748B]">
+                  Browse open loads · Submit bids · Manage fleet bookings
                 </p>
               </button>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-sm text-[#AAB6C5]">
+            <div className="mt-7 pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-sm text-[#475569]">
                 Already have an account?{' '}
                 <Link
                   to="/sign-in"
-                  className="font-semibold text-[#F4B942] hover:text-[#F7C968] transition-colors"
+                  className="font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
                 >
                   Sign In
                 </Link>
@@ -343,31 +337,31 @@ export function SignUpPage({defaultAccountType = ''}) {
             </div>
           </Card>
         ) : (
-          <Card padding="lg">
-            <div className="pb-6 mb-6 border-b border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <Card padding="lg" surface="white">
+            <div className="pb-5 mb-6 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
                   {accountType === 'shipper' ? (
-                    <Building2 className="h-5 w-5" aria-hidden="true" />
+                    <Building2 className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Truck className="h-5 w-5" aria-hidden="true" />
+                    <Truck className="h-4 w-4" aria-hidden="true" />
                   )}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-[#F5F7FA]">
+                  <p className="text-sm font-bold text-[#0B192C]">
                     {accountType === 'shipper'
                       ? 'Shipper / Business Registration'
                       : 'Carrier / Transport Company Registration'}
                   </p>
-                  <p className="text-xs text-[#8A99AD]">
-                    Demo credentials will be saved to your browser for future sign-in
+                  <p className="text-xs text-[#64748B]">
+                    Demo credentials will be saved locally in your browser for future sign-in
                   </p>
                 </div>
               </div>
 
               <Button
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 leftIcon={ArrowLeft}
                 onClick={() => {
@@ -380,11 +374,11 @@ export function SignUpPage({defaultAccountType = ''}) {
               </Button>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
               {bannerError ? (
                 <div
                   role="alert"
-                  className="rounded-lg bg-[#31181D] border border-[#6E2C36] p-3.5 flex items-start gap-2.5 text-sm text-[#FCA5A5]"
+                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{bannerError}</span>
@@ -394,24 +388,23 @@ export function SignUpPage({defaultAccountType = ''}) {
               {successMessage ? (
                 <div
                   role="status"
-                  className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-4 flex items-start gap-2.5 text-sm text-[#5EEAD4]"
+                  className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-3 flex items-start gap-2.5 text-sm text-[#0F766E]"
                 >
-                  <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-[#F5F7FA]">Registration Complete</p>
+                    <p className="font-semibold text-[#0B192C]">Registration Complete</p>
                     <p className="mt-0.5">{successMessage}</p>
                   </div>
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {accountType === 'shipper' ? (
                   <Input
                     id="shipper-business-name"
                     label="Business Name"
                     placeholder="e.g., Crescent Textile Mills (Pvt) Ltd"
                     required
-                    leftIcon={Building2}
                     value={shipperForm.businessName}
                     onChange={(e) => updateField('businessName', e.target.value)}
                     error={errors.businessName}
@@ -422,7 +415,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                     label="Company Name"
                     placeholder="e.g., Khyber Freight & Logistics"
                     required
-                    leftIcon={Truck}
                     value={carrierForm.companyName}
                     onChange={(e) => updateField('companyName', e.target.value)}
                     error={errors.companyName}
@@ -434,7 +426,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                   label="Contact Person"
                   placeholder="Full name of authorized representative"
                   required
-                  leftIcon={User}
                   value={activeData.contactPerson}
                   onChange={(e) => updateField('contactPerson', e.target.value)}
                   error={errors.contactPerson}
@@ -443,10 +434,9 @@ export function SignUpPage({defaultAccountType = ''}) {
                 <Input
                   id="account-email"
                   type="email"
-                  label="Email"
+                  label="Business Email"
                   placeholder="operations@company.pk"
                   required
-                  leftIcon={Mail}
                   value={activeData.email}
                   onChange={(e) => updateField('email', e.target.value)}
                   error={errors.email}
@@ -459,7 +449,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                   label="Phone Number"
                   placeholder="0300-1234567"
                   required
-                  leftIcon={Phone}
                   value={activeData.phone}
                   onChange={(e) => updateField('phone', e.target.value)}
                   error={errors.phone}
@@ -482,7 +471,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                   label="Business Address"
                   placeholder="Plot / Street, Industrial Area or Dry Port"
                   required
-                  leftIcon={MapPin}
                   value={activeData.businessAddress}
                   onChange={(e) => updateField('businessAddress', e.target.value)}
                   error={errors.businessAddress}
@@ -509,7 +497,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                       label="Number of Vehicles"
                       placeholder="e.g., 12"
                       required
-                      leftIcon={Truck}
                       value={carrierForm.vehicleCount}
                       onChange={(e) => updateField('vehicleCount', e.target.value)}
                       error={errors.vehicleCount}
@@ -524,7 +511,6 @@ export function SignUpPage({defaultAccountType = ''}) {
                     label="Password"
                     placeholder="Minimum 8 characters"
                     required
-                    leftIcon={Lock}
                     hint="Use at least 8 characters for your demo account."
                     value={activeData.password}
                     onChange={(e) => updateField('password', e.target.value)}
@@ -535,7 +521,7 @@ export function SignUpPage({defaultAccountType = ''}) {
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="min-h-[36px] min-w-[36px] rounded-md inline-flex items-center justify-center text-[#8A99AD] hover:text-[#F5F7FA] hover:bg-[#172231] transition-colors cursor-pointer"
+                        className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -548,18 +534,15 @@ export function SignUpPage({defaultAccountType = ''}) {
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <p className="text-xs text-[#AAB6C5] inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#5EEAD4] shrink-0" aria-hidden="true" />
-                  <span>
-                    Already registered?{' '}
-                    <Link
-                      to="/sign-in"
-                      className="font-semibold text-[#F4B942] hover:text-[#F7C968]"
-                    >
-                      Sign In
-                    </Link>
-                  </span>
+              <div className="pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-xs text-[#475569]">
+                  Already registered?{' '}
+                  <Link
+                    to="/sign-in"
+                    className="font-bold text-[#0B192C] hover:text-[#B47B14]"
+                  >
+                    Sign In
+                  </Link>
                 </p>
 
                 <Button

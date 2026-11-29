@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useOutletContext} from 'react-router-dom';
-import {CheckCircle2, Phone, Plus, ShieldCheck, Truck, User} from 'lucide-react';
+import {CheckCircle2, Plus, User} from 'lucide-react';
 import {Button, Card, Input, Select} from '../../components/ui/index.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
@@ -51,10 +51,10 @@ export function CarrierDriversPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
             Drivers
           </h1>
-          <p className="mt-1 text-sm text-[#AAB6C5]">
+          <p className="mt-1 text-sm text-[#475569]">
             HTV-licensed highway drivers assigned to your fleet vehicles.
           </p>
         </div>
@@ -74,19 +74,19 @@ export function CarrierDriversPage() {
       {addedName ? (
         <div
           role="status"
-          className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="font-medium">
-            Driver {addedName} added to your verified roster.
+          <span className="font-semibold text-[#0B192C]">
+            Driver {addedName} added to your driver roster.
           </span>
         </div>
       ) : null}
 
       {showAdd ? (
         <Card padding="lg">
-          <form onSubmit={handleAddDriver} noValidate className="space-y-5">
-            <h2 className="font-display text-lg font-semibold text-[#F5F7FA]">
+          <form onSubmit={handleAddDriver} noValidate className="space-y-4">
+            <h2 className="font-display text-base font-bold text-[#0B192C]">
               Add Fleet Driver
             </h2>
 
@@ -137,7 +137,7 @@ export function CarrierDriversPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3 pt-1">
               <Button type="button" variant="ghost" onClick={() => setShowAdd(false)}>
                 Cancel
               </Button>
@@ -149,45 +149,45 @@ export function CarrierDriversPage() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {drivers.map((driver) => (
           <Card key={driver.id} hoverable padding="md">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
-                  <User className="h-5 w-5" aria-hidden="true" />
+                <span className="h-9 w-9 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                  <User className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#F5F7FA]">
+                  <h2 className="font-display text-base font-bold text-[#0B192C]">
                     {driver.name}
                   </h2>
-                  <p className="text-xs text-[#8A99AD]">{driver.city}</p>
+                  <p className="text-xs text-[#64748B]">{driver.city}</p>
                 </div>
               </div>
               <span
                 className={[
                   'text-xs font-semibold',
-                  driver.status === 'Available' ? 'text-[#5EEAD4]' : 'text-[#7DD3FC]',
+                  driver.status === 'Available' ? 'text-[#0F766E]' : 'text-[#0369A1]',
                 ].join(' ')}
               >
                 {driver.status}
               </span>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[#2D3B4D] space-y-2 text-xs text-[#AAB6C5]">
-              <p className="flex items-center gap-2 font-mono tabular-nums">
-                <Phone className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
-                <span>{driver.phone}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 text-[#8A99AD]" aria-hidden="true" />
-                <span>Assigned: {driver.assignedVehicle}</span>
-              </p>
-              <p className="flex items-center gap-2 text-[#5EEAD4] font-medium">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{driver.licenseType}</span>
-              </p>
-            </div>
+            <dl className="mt-4 pt-3.5 border-t border-[#E2E8F0] space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#64748B]">Contact</dt>
+                <dd className="font-mono text-[#0F1E33] tabular-nums">{driver.phone}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#64748B]">Vehicle</dt>
+                <dd className="font-mono text-[#475569]">{driver.assignedVehicle}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[#64748B]">License</dt>
+                <dd className="text-[#0F766E] font-semibold">{driver.licenseType}</dd>
+              </div>
+            </dl>
           </Card>
         ))}
       </div>

@@ -1,127 +1,143 @@
 import {Link} from 'react-router-dom';
-import {Mail, MapPin, Phone, Truck} from 'lucide-react';
+import {Truck} from 'lucide-react';
+import {FEATURED_CORRIDORS} from '../../data/freightData.js';
 import {BRAND, NAV_LINKS} from '../../styles/tokens.js';
 
-const HUB_CITIES = [
-  'Karachi Port & SITE',
-  'Lahore Sundar Terminal',
-  'Islamabad I-10 Dry Port',
-  'Faisalabad M-3 Hub',
-  'Multan Logistics Park',
+const TERMINAL_LOCATIONS = [
+  {city: 'Karachi Operations Desk', detail: 'Suite 402, Trade Centre, SITE Industrial Area'},
+  {city: 'Lahore Dispatch Office', detail: 'Plot 19, Sundar Logistics Park, Raiwind Road'},
+  {city: 'Islamabad Terminal', detail: 'Dry Port Road, Sector I-10/3'},
+  {city: 'Faisalabad & Multan', detail: 'M-3 Industrial Zone & M-5 Freight Park'},
 ];
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#0B111B] text-[#F5F7FA] border-t border-[#2D3B4D]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-          {/* Brand Column */}
-          <div className="lg:col-span-5">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-[#F5F7FA]">
-              <span className="h-9 w-9 rounded-lg bg-[#F4B942] text-[#101722] flex items-center justify-center">
-                <Truck className="h-5 w-5" aria-hidden="true" />
+    <footer className="bg-[#0B192C] text-white border-t border-[#223650]">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+          {/* Company Info */}
+          <div className="lg:col-span-4 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-white">
+              <span className="h-8 w-8 rounded-[4px] bg-[#E0A82E] text-[#0B192C] flex items-center justify-center">
+                <Truck className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="font-display text-xl font-bold tracking-tight">
+              <span className="font-display text-lg font-bold tracking-tight">
                 {BRAND.name}
               </span>
             </Link>
-            <p className="mt-4 text-sm text-[#AAB6C5] leading-relaxed max-w-sm">
-              {BRAND.tagline}. Structured road freight marketplace linking verified shippers and
-              fleet operators across Pakistan.
+
+            <p className="text-sm text-[#CBD5E1] leading-relaxed max-w-sm">
+              Digital freight marketplace connecting commercial shippers and independent road
+              carriers across Pakistan without owning a truck fleet.
             </p>
-            <div className="mt-6 flex flex-col gap-2.5 text-sm text-[#AAB6C5]">
-              <a
-                href={`mailto:${BRAND.supportEmail}`}
-                className="inline-flex items-center gap-2 hover:text-[#F4B942] transition-colors w-fit"
-              >
-                <Mail className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
-                <span>{BRAND.supportEmail}</span>
-              </a>
-              <span className="inline-flex items-center gap-2 tabular-nums">
-                <Phone className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
-                <span>{BRAND.supportPhone}</span>
-              </span>
+
+            <div className="pt-1 space-y-1 text-xs text-[#CBD5E1]">
+              <p>
+                Dispatch Desk:{' '}
+                <a
+                  href={`mailto:${BRAND.supportEmail}`}
+                  className="text-white hover:text-[#E0A82E] transition-colors"
+                >
+                  {BRAND.supportEmail}
+                </a>
+              </p>
+              <p className="tabular-nums">
+                Operations Line: <span className="text-white">{BRAND.supportPhone}</span>
+              </p>
             </div>
           </div>
 
-          {/* Navigation Column */}
-          <div className="lg:col-span-3">
-            <h3 className="font-display text-sm font-semibold text-[#F5F7FA] tracking-wide">
+          {/* Marketplace Navigation */}
+          <div className="lg:col-span-2">
+            <h3 className="font-display text-xs font-semibold tracking-wide text-white">
               Marketplace
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3.5 space-y-2.5">
+              <li>
+                <Link to="/" className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors">
+                  Home
+                </Link>
+              </li>
               {NAV_LINKS.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="text-sm text-[#AAB6C5] hover:text-[#F4B942] transition-colors"
+                    className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link
-                  to="/track"
-                  className="text-sm text-[#AAB6C5] hover:text-[#F4B942] transition-colors"
-                >
-                  Track Shipment
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/become-carrier"
-                  className="text-sm text-[#AAB6C5] hover:text-[#F4B942] transition-colors"
-                >
-                  Become a Carrier
-                </Link>
-              </li>
+            </ul>
+          </div>
+
+          {/* Account Access & Core Lanes */}
+          <div className="lg:col-span-3">
+            <h3 className="font-display text-xs font-semibold tracking-wide text-white">
+              Portals &amp; Lanes
+            </h3>
+            <ul className="mt-3.5 space-y-2.5">
               <li>
                 <Link
                   to="/sign-in"
-                  className="text-sm text-[#AAB6C5] hover:text-[#F4B942] transition-colors"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
                   Sign In
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/sign-up"
-                  className="text-sm text-[#AAB6C5] hover:text-[#F4B942] transition-colors"
+                  to="/sign-up?type=shipper"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Create Account
+                  Register as Shipper
                 </Link>
+              </li>
+              <li>
+                <Link
+                  to="/become-carrier"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
+                >
+                  Join as a Carrier
+                </Link>
+              </li>
+              <li className="pt-2">
+                <p className="font-display text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  Major Routes
+                </p>
+                {FEATURED_CORRIDORS.slice(0, 3).map((corridor) => (
+                  <p key={corridor.id} className="text-xs text-[#CBD5E1] leading-relaxed">
+                    {corridor.route}
+                  </p>
+                ))}
               </li>
             </ul>
           </div>
 
-          {/* Regional Hubs Column */}
-          <div className="lg:col-span-4">
-            <h3 className="font-display text-sm font-semibold text-[#F5F7FA] tracking-wide">
-              Primary Freight Terminals
+          {/* Regional Desks */}
+          <div className="lg:col-span-3">
+            <h3 className="font-display text-xs font-semibold tracking-wide text-white">
+              Regional Coverage
             </h3>
-            <ul className="mt-4 space-y-2.5">
-              {HUB_CITIES.map((hub) => (
-                <li
-                  key={hub}
-                  className="text-sm text-[#AAB6C5] flex items-center gap-2"
-                >
-                  <MapPin className="h-3.5 w-3.5 text-[#F4B942] shrink-0" aria-hidden="true" />
-                  <span>{hub}</span>
+            <ul className="mt-3.5 space-y-2.5">
+              {TERMINAL_LOCATIONS.map((item) => (
+                <li key={item.city}>
+                  <p className="text-xs font-semibold text-white">{item.city}</p>
+                  <p className="text-xs text-[#94A3B8] leading-snug">{item.detail}</p>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        {/* Quiet Copyright Bar */}
-        <div className="mt-12 pt-6 border-t border-[#2D3B4D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#8A99AD]">
+        {/* Legal / Demo Bar */}
+        <div className="mt-10 pt-6 border-t border-[#223650] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#94A3B8]">
           <p>
             © {currentYear} {BRAND.name}. All rights reserved.
           </p>
-          <p>{BRAND.tagline}</p>
+          <p>Frontend freight marketplace preview powered by local browser storage.</p>
         </div>
       </div>
     </footer>

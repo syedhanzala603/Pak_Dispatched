@@ -1,15 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {
-  ArrowRight,
-  Calendar,
-  MapPin,
-  Package,
-  RotateCcw,
-  Search,
-  Truck,
-  Weight,
-} from 'lucide-react';
+import {ArrowRight, RotateCcw, Search} from 'lucide-react';
 import {Button, Card, CardGridSkeleton, Select} from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
 import {INITIAL_MARKETPLACE_LOADS} from '../data/carrierData.js';
@@ -42,7 +33,7 @@ export function PublicFindLoadsPage() {
     timerRef.current = window.setTimeout(() => {
       setApplied(nextFilters);
       setIsSearching(false);
-    }, 220);
+    }, 180);
   }
 
   function handleSearch(event) {
@@ -77,35 +68,35 @@ export function PublicFindLoadsPage() {
   );
 
   return (
-    <section className="py-12 lg:py-16 bg-[#101722]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+    <section className="py-10 lg:py-14 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <p className="font-mono text-xs font-semibold text-[#F4B942]">
-              PAK DISPATCHED · LIVE LOAD BOARD PREVIEW
+            <p className="font-display text-xs font-semibold text-[#B47B14]">
+              Freight Load Board
             </p>
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7FA]">
+            <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B192C]">
               Available Freight Loads Across Pakistan
             </h1>
-            <p className="mt-2 text-base text-[#AAB6C5] max-w-2xl">
-              Explore commercial truckload requests across Karachi, Lahore, Islamabad,
-              Faisalabad, Multan, and Hyderabad. Sign in as a carrier to submit bids or
-              post a load as a shipper.
+            <p className="mt-1.5 text-sm text-[#475569] max-w-2xl">
+              Review active commercial truckload postings across Karachi, Lahore, Islamabad,
+              Faisalabad, Multan, and Hyderabad.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {isShipper ? (
               <>
                 <Button
                   variant="secondary"
+                  size="sm"
                   onClick={() => navigate('/dashboard/shipper')}
                 >
                   Shipper Dashboard
                 </Button>
                 <Button
                   variant="accent"
+                  size="sm"
                   rightIcon={ArrowRight}
                   onClick={() => navigate('/dashboard/shipper/post-load')}
                 >
@@ -115,6 +106,7 @@ export function PublicFindLoadsPage() {
             ) : (
               <Button
                 variant="accent"
+                size="sm"
                 rightIcon={ArrowRight}
                 onClick={() => navigate('/dashboard/carrier/find-loads')}
               >
@@ -124,8 +116,8 @@ export function PublicFindLoadsPage() {
           </div>
         </div>
 
-        {/* Search & Filter Controls */}
-        <Card padding="md">
+        {/* Filter Bar */}
+        <Card padding="md" surface="white">
           <form
             onSubmit={handleSearch}
             className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
@@ -169,7 +161,7 @@ export function PublicFindLoadsPage() {
                   type="button"
                   onClick={handleReset}
                   aria-label="Reset load filters"
-                  className="min-h-[44px] min-w-[44px] rounded-lg border border-[#2D3B4D] bg-[#172231] hover:bg-[#25364A] inline-flex items-center justify-center text-[#AAB6C5] hover:text-[#F5F7FA] cursor-pointer shrink-0 transition-colors"
+                  className="min-h-[40px] min-w-[40px] rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] cursor-pointer shrink-0 transition-colors"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -182,63 +174,66 @@ export function PublicFindLoadsPage() {
         {isSearching ? (
           <CardGridSkeleton count={4} />
         ) : filteredLoads.length === 0 ? (
-          <Card padding="lg" className="text-center">
-            <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
+          <Card padding="lg" surface="white" className="text-center">
+            <h2 className="font-display text-base font-bold text-[#0B192C]">
               No loads match your current filters
             </h2>
-            <p className="mt-1 text-sm text-[#AAB6C5]">
+            <p className="mt-1 text-sm text-[#475569]">
               Reset your city, truck type, or category filter to view all open corridors.
             </p>
-            <div className="mt-5">
+            <div className="mt-4">
               <Button variant="primary" size="sm" onClick={handleReset}>
                 Show All Loads
               </Button>
             </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredLoads.map((load) => (
-              <Card key={load.id} hoverable padding="md" className="flex flex-col justify-between">
+              <Card key={load.id} hoverable padding="md" surface="white" className="flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2D3B4D] text-xs">
-                    <span className="font-mono font-semibold text-[#AAB6C5] tabular-nums">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] text-xs">
+                    <span className="font-mono font-semibold text-[#475569] tabular-nums">
                       {load.id} · {load.shipper.businessName}
                     </span>
-                    <span className="font-medium text-[#F4B942]">Open for Bids</span>
+                    <span className="font-semibold text-[#B45309]">Open for Bids</span>
                   </div>
 
-                  <h2 className="mt-4 font-display text-xl font-bold text-[#F5F7FA] flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-[#F4B942] shrink-0" aria-hidden="true" />
-                    <span>
-                      {load.pickupCity} → {load.deliveryCity}
-                    </span>
+                  <h2 className="mt-3.5 font-display text-lg font-bold text-[#0B192C]">
+                    {load.pickupCity} → {load.deliveryCity}
                   </h2>
-                  <p className="mt-1 text-xs text-[#8A99AD]">{load.highway}</p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">{load.highway}</p>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                    <div className="flex items-center gap-2 text-[#AAB6C5]">
-                      <Package className="h-3.5 w-3.5 text-[#8A99AD] shrink-0" aria-hidden="true" />
-                      <span>{load.cargoCategory}</span>
+                  <dl className="mt-4 grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
+                    <div>
+                      <dt className="text-[#64748B]">Cargo Category</dt>
+                      <dd className="font-semibold text-[#0F1E33] mt-0.5">{load.cargoCategory}</dd>
                     </div>
-                    <div className="flex items-center gap-2 text-[#F5F7FA] font-mono font-semibold tabular-nums">
-                      <Weight className="h-3.5 w-3.5 text-[#8A99AD] shrink-0" aria-hidden="true" />
-                      <span>{load.cargoWeight} Tons</span>
+                    <div>
+                      <dt className="text-[#64748B]">Cargo Weight</dt>
+                      <dd className="font-mono font-bold text-[#0F1E33] mt-0.5 tabular-nums">
+                        {load.cargoWeight} Tons
+                      </dd>
                     </div>
-                    <div className="flex items-center gap-2 text-[#AAB6C5] col-span-2">
-                      <Truck className="h-3.5 w-3.5 text-[#8A99AD] shrink-0" aria-hidden="true" />
-                      <span>{load.truckType}</span>
+                    <div>
+                      <dt className="text-[#64748B]">Equipment</dt>
+                      <dd className="font-medium text-[#475569] mt-0.5 truncate">
+                        {load.truckType}
+                      </dd>
                     </div>
-                    <div className="flex items-center gap-2 text-[#AAB6C5] font-mono tabular-nums">
-                      <Calendar className="h-3.5 w-3.5 text-[#8A99AD] shrink-0" aria-hidden="true" />
-                      <span>Pickup: {load.pickupDate}</span>
+                    <div>
+                      <dt className="text-[#64748B]">Scheduled Pickup</dt>
+                      <dd className="font-mono text-[#475569] mt-0.5 tabular-nums">
+                        {load.pickupDate}
+                      </dd>
                     </div>
-                  </div>
+                  </dl>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#2D3B4D] flex items-center justify-between gap-4">
+                <div className="mt-5 pt-3.5 border-t border-[#E2E8F0] flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs text-[#8A99AD]">Target Budget</p>
-                    <p className="font-mono text-lg font-bold text-[#F5F7FA] tabular-nums">
+                    <p className="text-xs text-[#64748B]">Target Budget</p>
+                    <p className="font-mono text-base font-bold text-[#0B192C] tabular-nums">
                       PKR {load.budgetPkr.toLocaleString()}
                     </p>
                   </div>

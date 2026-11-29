@@ -5,6 +5,7 @@ import {
   Gavel,
   History,
   LayoutDashboard,
+  MessageSquareWarning,
   PackagePlus,
   Truck,
   User,
@@ -16,6 +17,12 @@ import {
   INITIAL_SHIPPER_PROFILE,
 } from '../../data/shipperData.js';
 import {useAuth} from '../../context/AuthContext.jsx';
+import {
+  formatComplaintTimestamp,
+  loadUserComplaints,
+  saveUserComplaint,
+  updateUserComplaint,
+} from '../../utils/complaintsStorage.js';
 import {DashboardShell} from './DashboardShell.jsx';
 
 const ROUTE_TITLES = {
@@ -25,8 +32,16 @@ const ROUTE_TITLES = {
   '/dashboard/shipper/bids': 'Received Bids',
   '/dashboard/shipper/active': 'Active Shipments',
   '/dashboard/shipper/history': 'Shipment History',
+  '/dashboard/shipper/complaints': 'Complaints & Support',
   '/dashboard/shipper/profile': 'Profile',
 };
+
+const OPEN_COMPLAINT_STATUSES = new Set([
+  'Submitted',
+  'Under Review',
+  'In Progress',
+  'Waiting for User',
+]);
 
 export function ShipperDashboardLayout() {
   const location = useLocation();
@@ -60,6 +75,29 @@ export function ShipperDashboardLayout() {
   const [loads, setLoads] = useState(INITIAL_LOADS);
   const [bids, setBids] = useState(INITIAL_BIDS);
   const [activities, setActivities] = useState(INITIAL_ACTIVITY);
+  const [complaints, setComplaints] = useState(() =>
+    loadUserComplaints({
+      userId: user?.id,
+      accountType: 'shipper',
+      userName: user?.contactPerson || user?.name,
+      organizationName: user?.companyName,
+    })
+  );
+
+  useEffect(() => {
+    if (!user?.id) {
+      setComplaints([]);
+      return;
+    }
+    setComplaints(
+      loadUserComplaints({
+        userId: user.id,
+        accountType: 'shipper',
+        userName: user.contactPerson || user.name,
+        organizationName: user.companyName,
+      })
+    );
+  }, [user?.id, user?.name, user?.contactPerson, user?.companyName]);
 
   function addLoad(newLoadPayload) {
     const nextNum = 9409 + loads.length;
@@ -174,6 +212,137 @@ export function ShipperDashboardLayout() {
     updateSessionProfile(updated);
   }
 
+  function addComplaint({
+    category,
+    subject,
+    description,
+    relatedShipmentId,
+    priority,
+    attachment,
+  }) {
+    const numericIds = complaints
+      .map((c) => Number(String(c.id || '').replace(/\D+/g, '')))
+      .filter((n) => !Number.isNaN(n));
+    const nextNum = Math.max(1410, ...numericIds) + 1;
+    const now = formatComplaintTimestamp();
+    const newComplaint = {
+      id: `CMP-${nextNum}`,
+      userId: user?.id,
+      accountType: 'shipper',
+      submittedBy: profile.contactPerson || user?.name || 'Shipper User',
+      organizationName: profile.businessName || user?.companyName || 'Shipper Business',
+      category,
+      subject,
+      description,
+      relatedShipmentId: relatedShipmentId || '',
+      priority,
+      status: 'Submitted',
+      submittedAt: now,
+      attachment: attachment || null,
+      timeline: [
+        {
+          status: 'Submitted',
+          time: now,
+          note: 'Complaint submitted via Pak Dispatched Support Center (Demo).',
+        },
+      ],
+      replies: [
+        {
+          id: `REP-S-${Date.now()}`,
+          senderType: 'support',
+          senderName: 'Support Desk (Demo)',
+          time: now,
+          message:
+            'Thank you for logging this ticket in our frontend demo support center. Your complaint has been saved to your browser session with status "Submitted".',
+        },
+      ],
+    };
+
+    const nextList = saveUserComplaint(newComplaint);
+    setComplaints(nextList);
+    return newComplaint;
+  }
+
+  function replyToComplaint(complaintId, message) {
+    const now = formatComplaintTimestamp();
+    const senderName = profile.contactPerson || user?.name || 'Shipper User';
+    const nextList = updateUserComplaint({
+      userId: user?.id,
+      accountType: 'shipper',
+      complaintId,
+      updater: (item) => {
+        const shouldAdvance =
+          item.status === 'Waiting for User' || item.status === 'Submitted';
+        const nextStatus =
+          item.status === 'Waiting for User'
+            ? 'In Progress'
+            : item.status === 'Submitted'
+            ? 'Under Review'
+            : item.status;
+
+        const nextTimeline = shouldAdvance
+          ? [
+              ...(item.timeline || []),
+              {
+                status: nextStatus,
+                time: now,
+                note: 'Follow-up details received from shipper account.',
+              },
+            ]
+          : item.timeline || [];
+
+        const nextReplies = [
+          ...(item.replies || []),
+          {
+            id: `REP-U-${Date.now()}`,
+            senderType: 'user',
+            senderName,
+            time: now,
+            message,
+          },
+          {
+            id: `REP-D-${Date.now() + 1}`,
+            senderType: 'support',
+            senderName: 'Support Coordinator (Demo)',
+            time: now,
+            message:
+              'Demo update: Your follow-up message has been attached to this ticket record in browser storage.',
+          },
+        ];
+
+        return {
+          ...item,
+          status: nextStatus,
+          timeline: nextTimeline,
+          replies: nextReplies,
+        };
+      },
+    });
+    setComplaints(nextList);
+  }
+
+  function updateComplaintStatus(complaintId, nextStatus, note) {
+    const now = formatComplaintTimestamp();
+    const nextList = updateUserComplaint({
+      userId: user?.id,
+      accountType: 'shipper',
+      complaintId,
+      updater: (item) => ({
+        ...item,
+        status: nextStatus,
+        timeline: [
+          ...(item.timeline || []),
+          {
+            status: nextStatus,
+            time: now,
+            note: note || `Status updated to ${nextStatus}.`,
+          },
+        ],
+      }),
+    });
+    setComplaints(nextList);
+  }
+
   function handleLogout() {
     logout();
     navigate('/', {replace: true});
@@ -188,12 +357,17 @@ export function ShipperDashboardLayout() {
 
   const currentPageTitle = location.pathname.includes('/shipments/')
     ? 'Shipment Tracking'
+    : location.pathname.includes('/complaints/')
+    ? 'Complaint Details'
     : location.pathname === '/dashboard/shipper/profile' &&
       location.search.includes('section=settings')
     ? 'Settings'
     : ROUTE_TITLES[location.pathname] || 'Overview';
 
   const pendingBidsCount = bids.filter((b) => b.status === 'Pending').length;
+  const openComplaintsCount = complaints.filter((c) =>
+    OPEN_COMPLAINT_STATUSES.has(c.status)
+  ).length;
 
   const sidebarSections = [
     {
@@ -215,6 +389,12 @@ export function ShipperDashboardLayout() {
       items: [
         {label: 'Active Shipments', to: '/dashboard/shipper/active', icon: Truck},
         {label: 'Shipment History', to: '/dashboard/shipper/history', icon: History},
+        {
+          label: 'Complaints & Support',
+          to: '/dashboard/shipper/complaints',
+          icon: MessageSquareWarning,
+          badgeCount: openComplaintsCount,
+        },
         {label: 'Profile', to: '/dashboard/shipper/profile', icon: User},
       ],
     },
@@ -252,12 +432,16 @@ export function ShipperDashboardLayout() {
         loads,
         bids,
         activities,
+        complaints,
         addLoad,
         removeLoad,
         acceptBid,
         declineBid,
         markShipmentDelivered,
         updateProfile,
+        addComplaint,
+        replyToComplaint,
+        updateComplaintStatus,
       }}
     />
   );

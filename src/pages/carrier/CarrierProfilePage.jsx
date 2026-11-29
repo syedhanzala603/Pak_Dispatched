@@ -1,16 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
-import {
-  Building2,
-  CheckCircle2,
-  Mail,
-  MapPin,
-  Phone,
-  Save,
-  Settings,
-  Truck,
-  User,
-} from 'lucide-react';
+import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
 import {TRANSPORT_TYPES} from '../../data/freightData.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
@@ -79,35 +69,34 @@ export function CarrierProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
           Company Profile
         </h1>
-        <p className="mt-1 text-sm text-[#AAB6C5]">
+        <p className="mt-1 text-sm text-[#475569]">
           Manage your transport company details, fleet specialization, primary terminal, and
           workspace settings.
         </p>
       </div>
 
       <Card padding="lg">
-        <form onSubmit={handleSave} noValidate className="space-y-6">
+        <form onSubmit={handleSave} noValidate className="space-y-5">
           {saved ? (
             <div
               role="status"
-              className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+              className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="font-medium">
+              <span className="font-semibold text-[#0B192C]">
                 Carrier company profile updated in local workspace state.
               </span>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Input
               id="carrier-profile-company"
               label="Company Name"
               required
-              leftIcon={Building2}
               value={form.companyName}
               onChange={(e) => updateField('companyName', e.target.value)}
               error={errors.companyName}
@@ -117,7 +106,6 @@ export function CarrierProfilePage() {
               id="carrier-profile-contact"
               label="Contact Person"
               required
-              leftIcon={User}
               value={form.contactPerson}
               onChange={(e) => updateField('contactPerson', e.target.value)}
               error={errors.contactPerson}
@@ -128,7 +116,6 @@ export function CarrierProfilePage() {
               type="email"
               label="Email"
               required
-              leftIcon={Mail}
               value={form.email}
               onChange={(e) => updateField('email', e.target.value)}
               error={errors.email}
@@ -139,7 +126,6 @@ export function CarrierProfilePage() {
               type="tel"
               label="Phone Number"
               required
-              leftIcon={Phone}
               value={form.phone}
               onChange={(e) => updateField('phone', e.target.value)}
               error={errors.phone}
@@ -159,7 +145,6 @@ export function CarrierProfilePage() {
               id="carrier-profile-address"
               label="Terminal / Office Address"
               required
-              leftIcon={MapPin}
               value={form.businessAddress}
               onChange={(e) => updateField('businessAddress', e.target.value)}
               error={errors.businessAddress}
@@ -178,13 +163,12 @@ export function CarrierProfilePage() {
               type="number"
               min="1"
               label="Number of Vehicles"
-              leftIcon={Truck}
               value={form.vehicleCount}
               onChange={(e) => updateField('vehicleCount', e.target.value)}
             />
           </div>
 
-          <div className="pt-6 border-t border-[#2D3B4D] flex justify-end">
+          <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
             <Button type="submit" variant="accent" leftIcon={Save}>
               Save Company Profile
             </Button>
@@ -196,30 +180,27 @@ export function CarrierProfilePage() {
       <div ref={settingsRef}>
         <Card
           padding="lg"
-          className={isSettingsFocus ? 'border-[#F4B942] ring-1 ring-[#F4B942]/40' : ''}
+          className={isSettingsFocus ? 'border-[#E0A82E]' : ''}
         >
-          <div className="flex items-start gap-3 pb-5 border-b border-[#2D3B4D]">
-            <span className="h-10 w-10 rounded-lg bg-[#172231] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center shrink-0">
-              <Settings className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-                Fleet &amp; Notification Settings
-              </h2>
-              <p className="text-xs text-[#AAB6C5] mt-0.5">
-                Customize corridor alerts and bid notifications for your dispatch desk.
-              </p>
-            </div>
+          <div className="pb-4 border-b border-[#E2E8F0]">
+            <h2 className="font-display text-base font-semibold text-[#0B192C]">
+              Fleet &amp; Notification Settings
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Customize corridor alerts and bid notifications for your dispatch desk.
+            </p>
           </div>
 
-          <form onSubmit={handleSavePreferences} className="mt-5 space-y-4">
+          <form onSubmit={handleSavePreferences} className="mt-4 space-y-3.5">
             {prefsSaved ? (
               <div
                 role="status"
-                className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 flex items-center gap-2.5 text-sm text-[#5EEAD4]"
+                className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="font-medium">Fleet preferences saved for this session.</span>
+                <span className="font-semibold text-[#0B192C]">
+                  Fleet preferences saved for this session.
+                </span>
               </div>
             ) : null}
 
@@ -253,7 +234,7 @@ export function CarrierProfilePage() {
               }}
             />
 
-            <div className="pt-4 border-t border-[#2D3B4D] flex justify-end">
+            <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
               <Button type="submit" variant="primary" leftIcon={Save}>
                 Save Preferences
               </Button>

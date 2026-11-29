@@ -2,7 +2,6 @@ import {useEffect, useState} from 'react';
 import {Link, useOutletContext, useParams} from 'react-router-dom';
 import {
   ArrowLeft,
-  Building2,
   Calendar,
   Check,
   CheckCircle2,
@@ -10,12 +9,8 @@ import {
   FileCheck2,
   MapPin,
   MessageSquare,
-  Package,
   Phone,
-  ShieldCheck,
   Truck,
-  User,
-  Weight,
   X,
 } from 'lucide-react';
 import {CorridorMapPlaceholder} from '../components/shipment/CorridorMapPlaceholder.jsx';
@@ -146,7 +141,7 @@ function buildDynamicShipment(shipmentId, outlet) {
     driver: {
       name: driverName,
       phone: driverPhone,
-      license: isOpen ? 'HTV Verified on Dispatch' : 'HTV-PK-55419',
+      license: isOpen ? 'HTV Assigned on Dispatch' : 'HTV-PK-55419',
     },
     vehicle: {
       plate: vehiclePlate,
@@ -211,8 +206,8 @@ function buildDynamicShipment(shipmentId, outlet) {
         description: isDelivered
           ? 'Digital bilty signed and archived in shipment history.'
           : isOpen
-          ? 'Open for verified carrier quotes.'
-          : 'Highway transit active with verified carrier.',
+          ? 'Open for carrier freight quotes.'
+          : 'Highway transit active with assigned carrier.',
       },
     ],
     deliveryProof: isDelivered
@@ -315,7 +310,7 @@ export function ShipmentDetailsPage({
                 ? `Delivery Confirmed at ${item.destination.city}`
                 : `Milestone ${nextStep} Completed`,
               description: isNowDelivered
-                ? 'Signed digital bilty logged and warehouse receipt verified.'
+                ? 'Signed digital bilty logged and warehouse receipt recorded.'
                 : 'Updated shipment milestone in local React state.',
             },
             ...item.activityHistory,
@@ -354,530 +349,521 @@ export function ShipmentDetailsPage({
     <div
       className={
         standalone
-          ? 'max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6'
-          : 'space-y-6'
+          ? 'bg-[#F4F6F8] min-h-[calc(100vh-4rem)] py-8'
+          : ''
       }
     >
-      {/* Top Bar: Back Link + Sample Shipment Switcher + Contact Carrier */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Link
-            to={backTo}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#F5F7FA] hover:text-[#F4B942] transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{backLabel}</span>
-          </Link>
-
-          <span className="text-[#2D3B4D] hidden sm:inline" aria-hidden="true">
-            |
-          </span>
-
-          {/* Quick Demo Consignment Switcher */}
-          <div
-            role="group"
-            aria-label="Switch sample shipment"
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#172231] border border-[#2D3B4D]"
-          >
-            {shipments.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectShipment(item.id)}
-                className={[
-                  'min-h-[34px] px-3 rounded-md font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
-                  selectedId === item.id
-                    ? 'bg-[#25364A] text-[#F4B942] border border-[#364960]'
-                    : 'text-[#AAB6C5] hover:text-[#F5F7FA]',
-                ].join(' ')}
-              >
-                {item.id}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {!isDelivered ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={CheckCircle2}
-              onClick={handleAdvanceDemoStatus}
+      <div
+        className={
+          standalone
+            ? 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6'
+            : 'space-y-6'
+        }
+      >
+        {/* Top Bar: Back Link + Sample Shipment Switcher + Contact Carrier */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              to={backTo}
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
             >
-              Simulate Delivery
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>{backLabel}</span>
+            </Link>
+
+            <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">
+              |
+            </span>
+
+            {/* Quick Demo Consignment Switcher */}
+            <div
+              role="group"
+              aria-label="Switch sample shipment"
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[4px] bg-white border border-[#D8E0E8]"
+            >
+              {shipments.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectShipment(item.id)}
+                  className={[
+                    'min-h-[32px] px-2.5 rounded-[3px] font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
+                    selectedId === item.id
+                      ? 'bg-[#0B192C] text-[#E0A82E]'
+                      : 'text-[#475569] hover:text-[#0B192C] hover:bg-[#F4F6F8]',
+                  ].join(' ')}
+                >
+                  {item.id}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {!isDelivered ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={CheckCircle2}
+                onClick={handleAdvanceDemoStatus}
+              >
+                Simulate Delivery
+              </Button>
+            ) : null}
+            <Button
+              variant="accent"
+              size="md"
+              leftIcon={Phone}
+              onClick={() => {
+                setMessageSent(false);
+                setContactOpen(true);
+              }}
+            >
+              Contact Carrier
             </Button>
-          ) : null}
-          <Button
-            variant="accent"
-            size="md"
-            leftIcon={Phone}
-            onClick={() => {
-              setMessageSent(false);
-              setContactOpen(true);
-            }}
-          >
-            Contact Carrier
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Summary Header Card */}
-      <Card padding="lg">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#2D3B4D]">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-sm font-bold text-[#F4B942] tabular-nums">
-                {shipment.id}
-              </span>
-              <span className="text-xs text-[#8A99AD] font-mono">
-                Load Ref: {shipment.loadRef}
-              </span>
-              <ShipmentStatus status={shipment.status} />
-            </div>
-
-            <h1 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F7FA]">
-              {shipment.pickupLocation.city} → {shipment.destination.city}
-            </h1>
-            <p className="mt-1 text-sm text-[#AAB6C5]">{shipment.corridor}</p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:text-right shrink-0">
-            <div>
-              <p className="text-xs text-[#8A99AD]">Booking Amount</p>
-              <p className="mt-1 font-mono text-xl font-bold text-[#F4B942] tabular-nums">
-                PKR {shipment.bookingAmountPkr.toLocaleString()}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#8A99AD]">Pickup Date</p>
-              <p className="mt-1 font-mono text-sm font-semibold text-[#F5F7FA] tabular-nums">
-                {shipment.pickupDate}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#8A99AD]">Expected Delivery</p>
-              <p className="mt-1 font-mono text-sm font-semibold text-[#F5F7FA] tabular-nums">
-                {shipment.expectedDeliveryDate}
-              </p>
-            </div>
           </div>
         </div>
 
-        {/* Route & Cargo Snapshot Grid */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-          <div className="flex items-start gap-3">
-            <MapPin className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
+        {/* Main Summary Header Panel */}
+        <Card padding="lg" surface="white">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-[#E2E8F0]">
             <div>
-              <p className="text-xs text-[#8A99AD]">Pickup Location</p>
-              <p className="font-semibold text-[#F5F7FA] mt-0.5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                  {shipment.id}
+                </span>
+                <span className="text-xs text-[#64748B] font-mono">
+                  Load Ref: {shipment.loadRef}
+                </span>
+                <ShipmentStatus status={shipment.status} />
+              </div>
+
+              <h1 className="mt-2 font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#0B192C]">
+                {shipment.pickupLocation.city} → {shipment.destination.city}
+              </h1>
+              <p className="mt-1 text-sm text-[#475569]">{shipment.corridor}</p>
+            </div>
+
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:text-right shrink-0">
+              <div>
+                <dt className="text-xs text-[#64748B]">Booking Amount</dt>
+                <dd className="mt-1 font-mono text-lg font-bold text-[#0B192C] tabular-nums">
+                  PKR {shipment.bookingAmountPkr.toLocaleString()}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#64748B]">Pickup Date</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums">
+                  {shipment.pickupDate}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#64748B]">Expected Delivery</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums">
+                  {shipment.expectedDeliveryDate}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Route & Cargo Snapshot Grid */}
+          <dl className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div>
+              <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
+                <span>Pickup Location</span>
+              </dt>
+              <dd className="font-bold text-[#0B192C] mt-1">
                 {shipment.pickupLocation.city}
-              </p>
-              <p className="text-xs text-[#AAB6C5] mt-0.5">
+              </dd>
+              <dd className="text-xs text-[#475569] mt-0.5">
                 {shipment.pickupLocation.address}
-              </p>
+              </dd>
             </div>
-          </div>
 
-          <div className="flex items-start gap-3">
-            <MapPin className="h-4 w-4 text-[#5EEAD4] shrink-0 mt-1" aria-hidden="true" />
             <div>
-              <p className="text-xs text-[#8A99AD]">Destination</p>
-              <p className="font-semibold text-[#F5F7FA] mt-0.5">
+              <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <span>Destination</span>
+              </dt>
+              <dd className="font-bold text-[#0B192C] mt-1">
                 {shipment.destination.city}
-              </p>
-              <p className="text-xs text-[#AAB6C5] mt-0.5">
+              </dd>
+              <dd className="text-xs text-[#475569] mt-0.5">
                 {shipment.destination.address}
-              </p>
+              </dd>
             </div>
-          </div>
 
-          <div className="flex items-start gap-3">
-            <Package className="h-4 w-4 text-[#8A99AD] shrink-0 mt-1" aria-hidden="true" />
             <div>
-              <p className="text-xs text-[#8A99AD]">Cargo Information</p>
-              <p className="font-semibold text-[#F5F7FA] mt-0.5">
+              <dt className="text-xs font-semibold text-[#64748B]">Cargo Information</dt>
+              <dd className="font-bold text-[#0B192C] mt-1">
                 {shipment.cargo.category} ·{' '}
                 <span className="font-mono tabular-nums">
                   {shipment.cargo.weightTons} Tons
                 </span>
+              </dd>
+              <dd className="text-xs text-[#475569] mt-0.5">{shipment.cargo.packaging}</dd>
+            </div>
+          </dl>
+        </Card>
+
+        {/* 5-Step Shipment Progress Timeline */}
+        <Card padding="lg" surface="white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[#E2E8F0]">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#0B192C]">
+                Shipment Progress Timeline
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Milestones from booking confirmation to warehouse delivery
               </p>
-              <p className="text-xs text-[#AAB6C5] mt-0.5">{shipment.cargo.packaging}</p>
             </div>
+            <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
+              Stage {shipment.currentStep} of 5
+            </span>
           </div>
-        </div>
-      </Card>
 
-      {/* 5-Step Shipment Progress Timeline */}
-      <Card padding="lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[#2D3B4D]">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-              Shipment Progress Timeline
-            </h2>
-            <p className="text-xs text-[#8A99AD]">
-              Verified milestones from booking confirmation to warehouse delivery
-            </p>
-          </div>
-          <span className="font-mono text-xs font-semibold text-[#F4B942] tabular-nums">
-            Stage {shipment.currentStep} of 5
-          </span>
-        </div>
+          <ol className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {shipment.timeline.map((item) => {
+              const isCompleted = item.step < shipment.currentStep || isDelivered;
+              const isCurrent = item.step === shipment.currentStep && !isDelivered;
 
-        <ol className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-          {shipment.timeline.map((item) => {
-            const isCompleted = item.step < shipment.currentStep || isDelivered;
-            const isCurrent = item.step === shipment.currentStep && !isDelivered;
-
-            return (
-              <li
-                key={item.step}
-                className={[
-                  'rounded-xl border p-4 flex flex-col justify-between transition-colors',
-                  isCompleted
-                    ? 'bg-[#0F2F2E]/70 border-[#1E5C58]'
-                    : isCurrent
-                    ? 'bg-[#2B2415] border-[#F4B942]'
-                    : 'bg-[#172231] border-[#2D3B4D]',
-                ].join(' ')}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#F5F7FA] tabular-nums">
-                      0{item.step}
-                    </span>
-                    {isCompleted ? (
-                      <CheckCircle2
-                        className="h-4 w-4 text-[#5EEAD4] shrink-0"
-                        aria-hidden="true"
-                      />
-                    ) : isCurrent ? (
-                      <Truck
-                        className="h-4 w-4 text-[#F4B942] shrink-0"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <span
-                        className="h-2.5 w-2.5 rounded-full bg-[#2D3B4D]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-
-                  <h3 className="mt-3 font-display text-sm font-bold text-[#F5F7FA]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
-
-                <p className="mt-4 pt-3 border-t border-[#2D3B4D]/70 font-mono text-[11px] text-[#8A99AD] tabular-nums">
-                  {item.timestamp}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
-      </Card>
-
-      {/* Main 12-Col Grid: Map + Activity History vs Assigned Carrier/Driver/Vehicle + POD */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left 7 Columns: Corridor Map + Shipment Activity History */}
-        <div className="lg:col-span-7 space-y-6">
-          <CorridorMapPlaceholder
-            pickupCity={shipment.pickupLocation.city}
-            destinationCity={shipment.destination.city}
-            corridorLabel={shipment.corridor}
-            currentCheckpoint={shipment.currentCheckpoint}
-            isDelivered={isDelivered}
-          />
-
-          {/* Shipment Activity History */}
-          <Card padding="none" className="overflow-hidden">
-            <div className="p-5 border-b border-[#2D3B4D] flex items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-                  Shipment Activity History
-                </h2>
-                <p className="text-xs text-[#8A99AD]">
-                  Chronological dispatch logs &amp; toll plaza updates
-                </p>
-              </div>
-              <Calendar className="h-4 w-4 text-[#8A99AD]" aria-hidden="true" />
-            </div>
-
-            <div className="divide-y divide-[#2D3B4D]">
-              {shipment.activityHistory.map((event) => (
-                <div key={event.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              return (
+                <li
+                  key={item.step}
+                  className={[
+                    'rounded-[4px] border p-3.5 flex flex-col justify-between transition-colors',
+                    isCompleted
+                      ? 'bg-[#F0FDFA] border-[#99F6E4]'
+                      : isCurrent
+                      ? 'bg-[#FEF9EC] border-[#E0A82E]'
+                      : 'bg-[#F4F6F8] border-[#D8E0E8]',
+                  ].join(' ')}
+                >
                   <div>
-                    <p className="text-sm font-semibold text-[#F5F7FA]">{event.title}</p>
-                    <p className="mt-1 text-xs text-[#AAB6C5] leading-relaxed">
-                      {event.description}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
+                        0{item.step}
+                      </span>
+                      {isCompleted ? (
+                        <CheckCircle2
+                          className="h-4 w-4 text-[#0F766E] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : isCurrent ? (
+                        <Truck
+                          className="h-4 w-4 text-[#B45309] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span
+                          className="h-2 w-2 rounded-full bg-[#CBD5E1]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+
+                    <h3 className="mt-2.5 font-display text-sm font-bold text-[#0B192C]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                      {item.detail}
                     </p>
                   </div>
-                  <span className="font-mono text-xs text-[#8A99AD] whitespace-nowrap shrink-0 tabular-nums">
-                    {event.time}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
 
-        {/* Right 5 Columns: Carrier, Driver, Vehicle + Delivery Proof Placeholder */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Assigned Carrier, Driver & Vehicle */}
-          <Card padding="lg" className="space-y-5">
-            <div className="pb-4 border-b border-[#2D3B4D] flex items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
+                  <p className="mt-3 pt-2.5 border-t border-[#E2E8F0] font-mono text-[11px] text-[#64748B] tabular-nums">
+                    {item.timestamp}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </Card>
+
+        {/* Main 12-Col Grid: Map + Activity History vs Assigned Carrier/Driver/Vehicle + POD */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-6">
+            <CorridorMapPlaceholder
+              pickupCity={shipment.pickupLocation.city}
+              destinationCity={shipment.destination.city}
+              corridorLabel={shipment.corridor}
+              currentCheckpoint={shipment.currentCheckpoint}
+              isDelivered={isDelivered}
+            />
+
+            {/* Shipment Activity History */}
+            <Card padding="none" surface="white" className="overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F4F6F8] flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#0B192C]">
+                    Shipment Activity History
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    Chronological dispatch logs &amp; toll plaza updates
+                  </p>
+                </div>
+                <Calendar className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+              </div>
+
+              <div className="divide-y divide-[#E2E8F0]">
+                {shipment.activityHistory.map((event) => (
+                  <div
+                    key={event.id}
+                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[#0B192C]">{event.title}</p>
+                      <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                        {event.description}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs text-[#64748B] whitespace-nowrap shrink-0 tabular-nums">
+                      {event.time}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          {/* Right 5 Columns: Carrier, Driver, Vehicle + Delivery Proof Placeholder */}
+          <div className="lg:col-span-5 space-y-6">
+            <Card padding="lg" surface="white" className="space-y-4">
+              <div className="pb-4 border-b border-[#E2E8F0]">
+                <h2 className="font-display text-base font-bold text-[#0B192C]">
                   Carrier &amp; Fleet Assignment
                 </h2>
-                <p className="text-xs text-[#8A99AD]">Verified dispatch credentials</p>
+                <p className="text-xs text-[#64748B]">Assigned dispatch record</p>
               </div>
-              <ShieldCheck className="h-5 w-5 text-[#5EEAD4] shrink-0" aria-hidden="true" />
-            </div>
 
-            <div className="space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <Building2 className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
+              <dl className="space-y-3.5 text-sm">
                 <div>
-                  <p className="text-xs text-[#8A99AD]">Assigned Carrier</p>
-                  <p className="font-semibold text-[#F5F7FA] mt-0.5">
+                  <dt className="text-xs text-[#64748B]">Assigned Carrier</dt>
+                  <dd className="font-bold text-[#0B192C] mt-0.5">
                     {shipment.carrier.companyName}
-                  </p>
-                  <p className="text-xs text-[#AAB6C5] mt-0.5">
+                  </dd>
+                  <dd className="text-xs text-[#475569] mt-0.5">
                     {shipment.carrier.city} Hub · {shipment.carrier.rating}★ Corridor Rating
-                  </p>
+                  </dd>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
-                <User className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
-                <div>
-                  <p className="text-xs text-[#8A99AD]">Assigned Driver</p>
-                  <p className="font-semibold text-[#F5F7FA] mt-0.5">
+                <div className="pt-3.5 border-t border-[#E2E8F0]">
+                  <dt className="text-xs text-[#64748B]">Assigned Driver</dt>
+                  <dd className="font-bold text-[#0B192C] mt-0.5">
                     {shipment.driver.name}
-                  </p>
-                  <p className="font-mono text-xs text-[#AAB6C5] mt-0.5 tabular-nums">
+                  </dd>
+                  <dd className="font-mono text-xs text-[#475569] mt-0.5 tabular-nums">
                     {shipment.driver.phone} · {shipment.driver.license}
-                  </p>
+                  </dd>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
-                <Truck className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
-                <div>
-                  <p className="text-xs text-[#8A99AD]">Assigned Vehicle</p>
-                  <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5">
+                <div className="pt-3.5 border-t border-[#E2E8F0]">
+                  <dt className="text-xs text-[#64748B]">Assigned Vehicle</dt>
+                  <dd className="font-mono font-bold text-[#0B192C] mt-0.5">
                     {shipment.vehicle.plate}
-                  </p>
-                  <p className="text-xs text-[#AAB6C5] mt-0.5">{shipment.vehicle.type}</p>
+                  </dd>
+                  <dd className="text-xs text-[#475569] mt-0.5">{shipment.vehicle.type}</dd>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3 pt-4 border-t border-[#2D3B4D]">
-                <Weight className="h-4 w-4 text-[#F4B942] shrink-0 mt-1" aria-hidden="true" />
-                <div>
-                  <p className="text-xs text-[#8A99AD]">Cargo Dispatch Notes</p>
-                  <p className="text-xs text-[#AAB6C5] mt-0.5 leading-relaxed">
+                <div className="pt-3.5 border-t border-[#E2E8F0]">
+                  <dt className="text-xs text-[#64748B]">Cargo Dispatch Notes</dt>
+                  <dd className="text-xs text-[#475569] mt-0.5 leading-relaxed">
                     {shipment.cargo.notes}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="pt-3.5 border-t border-[#E2E8F0]">
+                <Button
+                  variant="primary"
+                  fullWidth
+                  leftIcon={Phone}
+                  onClick={() => {
+                    setMessageSent(false);
+                    setContactOpen(true);
+                  }}
+                >
+                  Contact Carrier
+                </Button>
+              </div>
+            </Card>
+
+            {/* Delivery Proof Placeholder */}
+            <Card padding="lg" surface="white">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#0B192C]">
+                    Delivery Proof (POD)
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    Digital bilty &amp; warehouse gate receipt
                   </p>
                 </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-[#2D3B4D]">
-              <Button
-                variant="primary"
-                fullWidth
-                leftIcon={Phone}
-                onClick={() => {
-                  setMessageSent(false);
-                  setContactOpen(true);
-                }}
-              >
-                Contact Carrier
-              </Button>
-            </div>
-          </Card>
-
-          {/* Delivery Proof Placeholder */}
-          <Card padding="lg" surface={isDelivered ? 'white' : 'grey'}>
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#2D3B4D]">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-                  Delivery Proof (POD)
-                </h2>
-                <p className="text-xs text-[#8A99AD]">
-                  Digital bilty &amp; warehouse gate receipt
-                </p>
-              </div>
-              <FileCheck2
-                className={`h-5 w-5 shrink-0 ${
-                  isDelivered ? 'text-[#5EEAD4]' : 'text-[#8A99AD]'
-                }`}
-                aria-hidden="true"
-              />
-            </div>
-
-            {isDelivered && shipment.deliveryProof ? (
-              <div className="mt-4 space-y-3 text-xs">
-                <div className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3.5 text-[#5EEAD4] flex items-center gap-2 font-semibold">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Signed Proof of Delivery Verified</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div>
-                    <p className="text-[#8A99AD]">Bilty Reference</p>
-                    <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5">
-                      {shipment.deliveryProof.biltyRef}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[#8A99AD]">Signed At</p>
-                    <p className="font-mono font-semibold text-[#F5F7FA] mt-0.5 tabular-nums">
-                      {shipment.deliveryProof.signedAt}
-                    </p>
-                  </div>
-                  <div className="col-span-2">
-                    <p className="text-[#8A99AD]">Received By</p>
-                    <p className="font-semibold text-[#F5F7FA] mt-0.5">
-                      {shipment.deliveryProof.receivedBy}
-                    </p>
-                  </div>
-                  <div className="col-span-2">
-                    <p className="text-[#8A99AD]">Inspection Note</p>
-                    <p className="text-[#AAB6C5] mt-0.5">{shipment.deliveryProof.condition}</p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-5 rounded-xl border border-dashed border-[#2D3B4D] bg-[#101722] p-6 text-center">
                 <FileCheck2
-                  className="h-8 w-8 text-[#8A99AD] mx-auto mb-2.5"
+                  className={`h-5 w-5 shrink-0 ${
+                    isDelivered ? 'text-[#0F766E]' : 'text-[#64748B]'
+                  }`}
                   aria-hidden="true"
                 />
-                <p className="text-sm font-semibold text-[#F5F7FA]">
-                  Awaiting Destination Sign-Off
-                </p>
-                <p className="mt-1 text-xs text-[#8A99AD] leading-relaxed">
-                  Signed digital bilty and receiver stamp will appear here once the truck reaches{' '}
-                  {shipment.destination.city}.
-                </p>
               </div>
-            )}
-          </Card>
-        </div>
-      </div>
 
-      {/* Contact Carrier Demo Modal */}
-      {contactOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="contact-carrier-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060B12]/75 backdrop-blur-xs animate-pd-enter"
-        >
-          <div className="w-full max-w-md rounded-2xl bg-[#1C2A3A] border border-[#2D3B4D] p-6 sm:p-7 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#2D3B4D]">
-              <div>
-                <h2
-                  id="contact-carrier-title"
-                  className="font-display text-lg font-bold text-[#F5F7FA]"
-                >
-                  Contact {shipment.carrier.companyName}
-                </h2>
-                <p className="text-xs text-[#8A99AD] mt-0.5">
-                  Consignment {shipment.id} · {shipment.pickupLocation.city} →{' '}
-                  {shipment.destination.city}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setContactOpen(false)}
-                aria-label="Close contact carrier dialog"
-                className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-[#AAB6C5] hover:bg-[#172231] hover:text-[#F5F7FA] cursor-pointer"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+              {isDelivered && shipment.deliveryProof ? (
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 text-[#0F766E] flex items-center gap-2 font-bold">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Signed Proof of Delivery Logged</span>
+                  </div>
 
-            <div className="mt-5 space-y-3">
-              <div className="rounded-lg bg-[#172231] border border-[#2D3B4D] p-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-[#8A99AD]">Carrier Dispatch Desk</p>
-                  <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums">
-                    {shipment.carrier.dispatchPhone}
+                  <dl className="grid grid-cols-2 gap-3 pt-2">
+                    <div>
+                      <dt className="text-[#64748B]">Bilty Reference</dt>
+                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5">
+                        {shipment.deliveryProof.biltyRef}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#64748B]">Signed At</dt>
+                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5 tabular-nums">
+                        {shipment.deliveryProof.signedAt}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-[#64748B]">Received By</dt>
+                      <dd className="font-bold text-[#0B192C] mt-0.5">
+                        {shipment.deliveryProof.receivedBy}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-[#64748B]">Inspection Note</dt>
+                      <dd className="text-[#475569] mt-0.5">{shipment.deliveryProof.condition}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ) : (
+                <div className="mt-4 rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center">
+                  <FileCheck2
+                    className="h-7 w-7 text-[#64748B] mx-auto mb-2"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm font-bold text-[#0B192C]">
+                    Awaiting Destination Sign-Off
+                  </p>
+                  <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+                    Signed digital bilty and receiver stamp will appear here once the truck reaches{' '}
+                    {shipment.destination.city}.
                   </p>
                 </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  leftIcon={copiedPhone === shipment.carrier.dispatchPhone ? Check : Copy}
-                  onClick={() => handleCopyPhone(shipment.carrier.dispatchPhone)}
-                >
-                  {copiedPhone === shipment.carrier.dispatchPhone ? 'Copied' : 'Copy'}
-                </Button>
-              </div>
-
-              <div className="rounded-lg bg-[#172231] border border-[#2D3B4D] p-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-[#8A99AD]">
-                    Driver ({shipment.driver.name})
-                  </p>
-                  <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums">
-                    {shipment.driver.phone}
-                  </p>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  leftIcon={copiedPhone === shipment.driver.phone ? Check : Copy}
-                  onClick={() => handleCopyPhone(shipment.driver.phone)}
-                >
-                  {copiedPhone === shipment.driver.phone ? 'Copied' : 'Copy'}
-                </Button>
-              </div>
-            </div>
-
-            <form onSubmit={handleSendCarrierMessage} className="mt-5 space-y-4">
-              <Textarea
-                id="carrier-dispatch-note"
-                label="Quick Dispatch Note (Demo)"
-                rows={3}
-                placeholder="Share gate entry code, warehouse supervisor phone, or unloading slot..."
-                value={carrierMessage}
-                onChange={(e) => {
-                  setCarrierMessage(e.target.value);
-                  if (messageSent) setMessageSent(false);
-                }}
-              />
-
-              {messageSent ? (
-                <div
-                  role="status"
-                  className="rounded-lg bg-[#0F2F2E] border border-[#1E5C58] p-3 text-xs font-medium text-[#5EEAD4] flex items-center gap-2"
-                >
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Demo message queued for {shipment.carrier.companyName}.</span>
-                </div>
-              ) : null}
-
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <Button type="button" variant="ghost" onClick={() => setContactOpen(false)}>
-                  Close
-                </Button>
-                <Button type="submit" variant="accent" leftIcon={MessageSquare}>
-                  Send Note
-                </Button>
-              </div>
-            </form>
+              )}
+            </Card>
           </div>
         </div>
-      ) : null}
+
+        {/* Contact Carrier Demo Modal */}
+        {contactOpen ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-carrier-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071220]/70 animate-pd-enter"
+          >
+            <div className="w-full max-w-md rounded-[4px] bg-white border border-[#D8E0E8] p-6 shadow-2xl">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+                <div>
+                  <h2
+                    id="contact-carrier-title"
+                    className="font-display text-lg font-bold text-[#0B192C]"
+                  >
+                    Contact {shipment.carrier.companyName}
+                  </h2>
+                  <p className="text-xs text-[#64748B] mt-0.5">
+                    Consignment {shipment.id} · {shipment.pickupLocation.city} →{' '}
+                    {shipment.destination.city}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(false)}
+                  aria-label="Close contact carrier dialog"
+                  className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-[#64748B]">Carrier Dispatch Desk</p>
+                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                      {shipment.carrier.dispatchPhone}
+                    </p>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={copiedPhone === shipment.carrier.dispatchPhone ? Check : Copy}
+                    onClick={() => handleCopyPhone(shipment.carrier.dispatchPhone)}
+                  >
+                    {copiedPhone === shipment.carrier.dispatchPhone ? 'Copied' : 'Copy'}
+                  </Button>
+                </div>
+
+                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-[#64748B]">
+                      Driver ({shipment.driver.name})
+                    </p>
+                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                      {shipment.driver.phone}
+                    </p>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={copiedPhone === shipment.driver.phone ? Check : Copy}
+                    onClick={() => handleCopyPhone(shipment.driver.phone)}
+                  >
+                    {copiedPhone === shipment.driver.phone ? 'Copied' : 'Copy'}
+                  </Button>
+                </div>
+              </div>
+
+              <form onSubmit={handleSendCarrierMessage} className="mt-4 space-y-4">
+                <Textarea
+                  id="carrier-dispatch-note"
+                  label="Quick Dispatch Note (Demo)"
+                  rows={3}
+                  placeholder="Share gate entry code, warehouse supervisor phone, or unloading slot..."
+                  value={carrierMessage}
+                  onChange={(e) => {
+                    setCarrierMessage(e.target.value);
+                    if (messageSent) setMessageSent(false);
+                  }}
+                />
+
+                {messageSent ? (
+                  <div
+                    role="status"
+                    className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Demo message queued for {shipment.carrier.companyName}.</span>
+                  </div>
+                ) : null}
+
+                <div className="flex items-center justify-end gap-3 pt-1">
+                  <Button type="button" variant="ghost" onClick={() => setContactOpen(false)}>
+                    Close
+                  </Button>
+                  <Button type="submit" variant="accent" leftIcon={MessageSquare}>
+                    Send Note
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

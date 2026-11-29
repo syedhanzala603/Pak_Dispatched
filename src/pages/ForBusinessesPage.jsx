@@ -1,15 +1,10 @@
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  FileCheck2,
-  ShieldCheck,
-  Truck,
-} from 'lucide-react';
+import {ArrowRight} from 'lucide-react';
 import {Button, Card, SectionHeading, Select} from '../components/ui/index.js';
 import {SHIPPER_CITIES, TRUCK_REQUIREMENTS} from '../data/shipperData.js';
+
+const FLEET_YARD_IMAGE = '/src/assets/images/corp_fleet_yard_1795869265328.jpg';
 
 const BASE_ESTIMATES = {
   'Shehzore / 14ft Box Truck (Up to 2.5 Tons)': 42000,
@@ -20,11 +15,30 @@ const BASE_ESTIMATES = {
   'Refrigerated (Reefer) Truck': 160000,
 };
 
+const BUSINESS_CAPABILITIES = [
+  {
+    title: 'Standardized Load Specifications',
+    description:
+      'Publish origin, destination, cargo weight, truck class, and target budget consistently across manufacturing and warehouse teams.',
+  },
+  {
+    title: 'Multi-Corridor Coverage',
+    description:
+      'Coordinate consignments across Karachi Port, Lahore Sundar, Islamabad I-10, Faisalabad M-3, Multan, and Hyderabad.',
+  },
+  {
+    title: 'Archived Consignment Records',
+    description:
+      'Maintain organized shipment histories, carrier assignments, agreed PKR amounts, and sample proof-of-delivery timelines.',
+  },
+];
+
 export function ForBusinessesPage() {
   const navigate = useNavigate();
   const [origin, setOrigin] = useState('Karachi');
   const [destination, setDestination] = useState('Lahore');
   const [truckType, setTruckType] = useState('40ft High-Cube Trailer (Up to 32 Tons)');
+  const [imgFailed, setImgFailed] = useState(false);
 
   const sameCity = Boolean(origin && destination && origin === destination);
   const baseRate = BASE_ESTIMATES[truckType] || 120000;
@@ -38,51 +52,67 @@ export function ForBusinessesPage() {
   const estimatedRate = Math.round((baseRate * distanceFactor) / 500) * 500;
 
   return (
-    <div className="bg-[#101722]">
-      {/* Hero Banner */}
-      <section className="bg-[#111C2A] border-b border-[#2D3B4D] py-14 lg:py-20">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-semibold text-[#F4B942]">
-                PAK DISPATCHED · ENTERPRISE FREIGHT SOLUTIONS
-              </p>
-              <h1 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F7FA] leading-tight">
-                Reliable Highway Freight for Pakistani Businesses
-              </h1>
-              <p className="mt-4 text-base sm:text-lg text-[#AAB6C5] leading-relaxed max-w-2xl">
-                Eliminate brokerage delays and unpredictable rates. Connect your factory,
-                warehouse, or export desk directly to vetted transport companies across
-                Pakistan&apos;s major industrial corridors.
-              </p>
+    <div className="bg-white text-[#0F1E33]">
+      {/* Corporate Header & Rate Estimator */}
+      <section className="bg-[#F4F6F8] border-b border-[#D8E0E8] py-12 lg:py-16">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <p className="font-display text-xs font-semibold text-[#B47B14]">
+                  Commercial Freight Solutions
+                </p>
+                <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B192C] leading-tight">
+                  Intercity Truckload Management for Pakistani Businesses
+                </h1>
+                <p className="mt-3 text-[15px] sm:text-base text-[#475569] leading-relaxed max-w-2xl">
+                  Designed for manufacturers, textile exporters, and wholesale distributors to
+                  post freight requirements, compare independent carrier PKR quotes, and maintain
+                  clear dispatch records.
+                </p>
+              </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <Button
                   variant="accent"
                   size="lg"
                   rightIcon={ArrowRight}
                   onClick={() => navigate('/sign-up?type=shipper')}
                 >
-                  Create Business Account
+                  Create Shipper Account
                 </Button>
                 <Button
                   variant="secondary"
                   size="lg"
                   onClick={() => navigate('/dashboard/shipper')}
                 >
-                  Preview Shipper Dashboard
+                  Open Shipper Portal
                 </Button>
+              </div>
+
+              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-white h-56 sm:h-64">
+                {!imgFailed ? (
+                  <img
+                    src={FLEET_YARD_IMAGE}
+                    alt="Commercial box trucks and flatbed trailers staged at a regional fleet terminal"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-[#E9EEF2]" />
+                )}
               </div>
             </div>
 
-            {/* Interactive Corridor Estimate Widget */}
+            {/* Interactive Corridor Estimate Panel */}
             <div className="lg:col-span-5">
               <Card padding="lg" surface="white">
-                <h2 className="font-display text-lg font-bold text-[#F5F7FA]">
-                  Quick Corridor Rate Estimator
+                <h2 className="font-display text-lg font-bold text-[#0B192C]">
+                  Corridor Reference Estimator
                 </h2>
-                <p className="mt-1 text-xs text-[#AAB6C5]">
-                  Indicative PKR benchmark based on dummy corridor tariffs
+                <p className="mt-1 text-xs text-[#475569]">
+                  Indicative PKR benchmark calculated from sample corridor tariff schedules.
                 </p>
 
                 <div className="mt-5 space-y-4">
@@ -109,10 +139,10 @@ export function ForBusinessesPage() {
                   />
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#2D3B4D] flex items-center justify-between gap-4">
+                <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs text-[#8A99AD]">Estimated Corridor Rate</p>
-                    <p className="font-mono text-2xl font-bold text-[#F4B942] tabular-nums mt-0.5">
+                    <p className="text-xs text-[#64748B]">Indicative Corridor Rate</p>
+                    <p className="font-mono text-xl font-bold text-[#0B192C] tabular-nums mt-0.5">
                       {sameCity
                         ? 'Select 2 cities'
                         : `PKR ${estimatedRate.toLocaleString()}`}
@@ -124,7 +154,7 @@ export function ForBusinessesPage() {
                     disabled={sameCity}
                     onClick={() => navigate('/dashboard/shipper/post-load')}
                   >
-                    Post This Load
+                    Post Load
                   </Button>
                 </div>
               </Card>
@@ -134,74 +164,46 @@ export function ForBusinessesPage() {
       </section>
 
       {/* Enterprise Capabilities */}
-      <section className="py-16 lg:py-20 bg-[#101722]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-14 lg:py-16 bg-white">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <SectionHeading
-            number="01."
+            eyebrow="Workflow Architecture"
             title="Built for Supply Chain & Procurement Teams"
-            description="Standardized dispatch workflows from initial quote comparison to digital bilty confirmation."
+            description="Clear operational steps from load creation to archived consignment records."
           />
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
-                Screened Fleet Compliance
-              </h3>
-              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
-                Every carrier undergoes CNIC, HTV driver license, and vehicle fitness checks
-                before quoting on commercial shipments.
-              </p>
-            </Card>
-
-            <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
-                Multi-Hub Coverage
-              </h3>
-              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
-                Dispatch seamlessly across Karachi Port, Lahore Sundar, Islamabad I-10,
-                Faisalabad M-3, Multan, and Hyderabad industrial zones.
-              </p>
-            </Card>
-
-            <Card padding="lg">
-              <span className="h-10 w-10 rounded-lg bg-[#101722] border border-[#2D3B4D] text-[#F4B942] flex items-center justify-center">
-                <FileCheck2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#F5F7FA]">
-                Structured Delivery Records
-              </h3>
-              <p className="mt-2 text-sm text-[#AAB6C5] leading-relaxed">
-                Track corridor milestones in one portal with digital bilty references and
-                archived PKR settlement histories.
-              </p>
-            </Card>
-          </div>
-
-          <div className="mt-10 rounded-2xl bg-[#1C2A3A] text-[#F5F7FA] p-8 border border-[#2D3B4D] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <CheckCircle2 className="h-6 w-6 text-[#F4B942] shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <h3 className="font-display text-xl font-bold">
-                  Ready to dispatch your next shipment?
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#D8E0E8] rounded-[4px] bg-white divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8]">
+            {BUSINESS_CAPABILITIES.map((item, idx) => (
+              <div key={item.title} className="p-6">
+                <p className="font-mono text-xs font-bold text-[#B47B14] tabular-nums">
+                  0{idx + 1}
+                </p>
+                <h3 className="mt-2 font-display text-base font-bold text-[#0B192C]">
+                  {item.title}
                 </h3>
-                <p className="mt-1 text-sm text-[#AAB6C5]">
-                  Explore the Shipper Dashboard or inspect a sample tracking timeline.
+                <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                  {item.description}
                 </p>
               </div>
+            ))}
+          </div>
+
+          <div className="rounded-[4px] bg-[#0B192C] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="font-display text-lg font-bold text-white">
+                Preview Dispatch &amp; Tracking Workflows
+              </h3>
+              <p className="mt-0.5 text-sm text-[#CBD5E1]">
+                Inspect a sample shipment timeline or enter the Shipper Portal.
+              </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Button variant="secondary" onClick={() => navigate('/track')}>
-                Track Sample Shipment
+              <Button variant="darkSecondary" onClick={() => navigate('/track')}>
+                Sample Tracking View
               </Button>
               <Button
                 variant="accent"
-                leftIcon={Truck}
+                rightIcon={ArrowRight}
                 onClick={() => navigate('/dashboard/shipper')}
               >
                 Open Shipper Portal
