@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
 import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
+import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
 import {TRANSPORT_TYPES} from '../../data/freightData.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
@@ -13,16 +14,25 @@ export function CarrierProfilePage() {
   const [saved, setSaved] = useState(false);
 
   const [prefs, setPrefs] = useState({
-    loadMatchAlerts: true,
-    bidStatusUpdates: true,
-    corridorBackhaulAlerts: true,
+    loadMatchAlerts: profile?.preferences?.loadMatchAlerts ?? true,
+    bidStatusUpdates: profile?.preferences?.bidStatusUpdates ?? true,
+    corridorBackhaulAlerts: profile?.preferences?.corridorBackhaulAlerts ?? true,
   });
   const [prefsSaved, setPrefsSaved] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
   const settingsRef = useRef(null);
   const isSettingsFocus = searchParams.get('section') === 'settings';
 
   useEffect(() => {
     setForm(profile);
+    if (profile?.preferences) {
+      setPrefs({
+        loadMatchAlerts: profile.preferences.loadMatchAlerts ?? true,
+        bidStatusUpdates: profile.preferences.bidStatusUpdates ?? true,
+        corridorBackhaulAlerts: profile.preferences.corridorBackhaulAlerts ?? true,
+      });
+    }
   }, [profile]);
 
   useEffect(() => {
@@ -37,7 +47,7 @@ export function CarrierProfilePage() {
     if (saved) setSaved(false);
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
     const nextErrors = {};
     if (!form.companyName.trim()) nextErrors.companyName = 'Enter company name.';
@@ -57,13 +67,24 @@ export function CarrierProfilePage() {
       return;
     }
 
-    updateProfile(form);
-    setSaved(true);
+    setSavingProfile(true);
+    try {
+      await updateProfile(form);
+      setSaved(true);
+    } finally {
+      setSavingProfile(false);
+    }
   }
 
-  function handleSavePreferences(event) {
+  async function handleSavePreferences(event) {
     event.preventDefault();
-    setPrefsSaved(true);
+    setSavingPrefs(true);
+    try {
+      await updateProfile({preferences: prefs});
+      setPrefsSaved(true);
+    } finally {
+      setSavingPrefs(false);
+    }
   }
 
   return (
@@ -87,7 +108,7 @@ export function CarrierProfilePage() {
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-[#0B192C]">
-                Carrier company profile updated in local workspace state.
+                Carrier company profile saved to your account.
               </span>
             </div>
           ) : null}
@@ -169,12 +190,15 @@ export function CarrierProfilePage() {
           </div>
 
           <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
-            <Button type="submit" variant="accent" leftIcon={Save}>
-              Save Company Profile
+            <Button type="submit" variant="accent" disabled={savingProfile} leftIcon={Save}>
+              {savingProfile ? 'Saving...' : 'Save Company Profile'}
             </Button>
           </div>
         </form>
       </Card>
+
+      {/* Company Verification & NTN Compliance */}
+      <CompanyVerificationPanel roleLabel="Carrier" />
 
       {/* Fleet & Notification Settings */}
       <div ref={settingsRef}>
@@ -199,7 +223,7 @@ export function CarrierProfilePage() {
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-[#0B192C]">
-                  Fleet preferences saved for this session.
+                  Fleet preferences saved to your account.
                 </span>
               </div>
             ) : null}
@@ -235,8 +259,8 @@ export function CarrierProfilePage() {
             />
 
             <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
-              <Button type="submit" variant="primary" leftIcon={Save}>
-                Save Preferences
+              <Button type="submit" variant="primary" disabled={savingPrefs} leftIcon={Save}>
+                {savingPrefs ? 'Saving...' : 'Save Preferences'}
               </Button>
             </div>
           </form>

@@ -1,38 +1,9 @@
-import {createContext, useContext, useState} from 'react';
-
-const USERS_STORAGE_KEY = 'pak_dispatched_users';
-const SESSION_STORAGE_KEY = 'pak_dispatched_session';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { apiFetch, setSessionToken } from '../lib/api.ts';
+import { auth, googleAuthProvider } from '../lib/firebase.ts';
 
 const AuthContext = createContext(null);
-
-function safeReadJson(key, fallback) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw);
-  } catch {
-    return fallback;
-  }
-}
-
-function safeWriteJson(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota errors in restricted sandboxes
-  }
-}
-
-function normalizePhone(value) {
-  const digits = String(value || '').replace(/[\s\-+()]/g, '');
-  if (digits.startsWith('92') && digits.length >= 12) {
-    return `0${digits.slice(2)}`;
-  }
-  if (digits.startsWith('3') && digits.length === 10) {
-    return `0${digits}`;
-  }
-  return digits;
-}
 
 export function canAccessPath(accountType, pathname) {
   if (!accountType || !pathname) return false;
@@ -49,142 +20,218 @@ export function getDashboardPathForRole(accountType) {
   return accountType === 'carrier' ? '/dashboard/carrier' : '/dashboard/shipper';
 }
 
-export function AuthProvider({children}) {
-  const [user, setUser] = useState(() => {
-    const savedSession = safeReadJson(SESSION_STORAGE_KEY, null);
-    if (
-      savedSession &&
-      (savedSession.accountType === 'shipper' || savedSession.accountType === 'carrier')
-    ) {
-      return savedSession;
-    }
-    return null;
-  });
-
-  function getSavedUsers() {
-    const list = safeReadJson(USERS_STORAGE_KEY, []);
-    return Array.isArray(list) ? list : [];
+export function getPostLoginPath(user) {
+  if (!user) return '/sign-in';
+  if (user.isAdmin && !user.onboarded) return '/admin';
+  if (!user.onboarded) return '/sign-up';
+  if (!user.isAdmin && user.verificationStatus !== 'Verified') {
+    return '/verification-status';
   }
+  if (user.isAdmin) return '/admin';
+  return getDashboardPathForRole(user.accountType);
+}
 
-  function register(userPayload) {
-    const users = getSavedUsers();
-    const normalizedEmail = userPayload.email.trim().toLowerCase();
-    const normalizedPhone = normalizePhone(userPayload.phone);
+export function AuthProvider({ children }) {
+  const [firebaseUser, setFirebaseUser] = useState(null);
+  const [localAuthenticated, setLocalAuthenticated] = useState(false);
+  const localAuthRef = useRef(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
 
-    const duplicate = users.find(
-      (u) =>
-        u.email.toLowerCase() === normalizedEmail ||
-        normalizePhone(u.phone) === normalizedPhone
-    );
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      setFirebaseUser(fbUser);
+      if (!fbUser) {
+        if (!localAuthRef.current) {
+          setUser(null);
+        }
+        setLoading(false);
+        return;
+      }
 
-    if (duplicate) {
-      return {
-        ok: false,
-        error:
-          'An account with this email or phone number already exists. Please sign in instead.',
-      };
-    }
-
-    const newUser = {
-      id: `USR-${Date.now()}`,
-      accountType: userPayload.accountType === 'carrier' ? 'carrier' : 'shipper',
-      name: userPayload.contactPerson.trim(),
-      contactPerson: userPayload.contactPerson.trim(),
-      companyName: userPayload.companyName.trim(),
-      email: normalizedEmail,
-      phone: userPayload.phone.trim(),
-      city: userPayload.city,
-      businessAddress: userPayload.businessAddress.trim(),
-      transportType: userPayload.transportType || '',
-      vehicleCount: userPayload.vehicleCount || '',
-      password: userPayload.password,
-    };
-
-    const nextUsers = [...users, newUser];
-    safeWriteJson(USERS_STORAGE_KEY, nextUsers);
-
-    const sessionUser = {...newUser};
-    delete sessionUser.password;
-    safeWriteJson(SESSION_STORAGE_KEY, sessionUser);
-    setUser(sessionUser);
-
-    return {ok: true, user: sessionUser};
-  }
-
-  function login(identifier, password) {
-    const users = getSavedUsers();
-    const trimmedId = String(identifier || '').trim().toLowerCase();
-    const normalizedInputPhone = normalizePhone(identifier);
-
-    const matchedUser = users.find((u) => {
-      const emailMatch = u.email.toLowerCase() === trimmedId;
-      const phoneMatch =
-        normalizedInputPhone.length >= 10 &&
-        normalizePhone(u.phone) === normalizedInputPhone;
-      return emailMatch || phoneMatch;
+      setSessionToken(null);
+      localAuthRef.current = false;
+      setLocalAuthenticated(false);
+      setLoading(true);
+      try {
+        const data = await apiFetch('/api/auth/me');
+        setUser(data.user);
+        setAuthError('');
+      } catch (error) {
+        console.error('Failed to sync authenticated user:', error);
+        setUser(null);
+        setAuthError(error instanceof Error ? error.message : 'Unable to verify session.');
+      } finally {
+        setLoading(false);
+      }
     });
 
-    if (!matchedUser || matchedUser.password !== password) {
-      return {
-        ok: false,
-        error:
-          'Invalid email/phone or password. Please check your saved demo credentials or create an account.',
-      };
-    }
+    return () => unsubscribe();
+  }, []);
 
-    const sessionUser = {...matchedUser};
-    delete sessionUser.password;
-    safeWriteJson(SESSION_STORAGE_KEY, sessionUser);
-    setUser(sessionUser);
-
-    return {ok: true, user: sessionUser};
-  }
-
-  function updateSessionProfile(updatedFields) {
-    if (!user) return;
-    const normalizedEmail = updatedFields.email
-      ? String(updatedFields.email).trim().toLowerCase()
-      : user.email;
-    const nextSession = {
-      ...user,
-      ...updatedFields,
-      email: normalizedEmail,
-      name: updatedFields.contactPerson || user.name,
-      companyName:
-        updatedFields.businessName ||
-        updatedFields.companyName ||
-        user.companyName,
-    };
-
-    safeWriteJson(SESSION_STORAGE_KEY, nextSession);
-    setUser(nextSession);
-
-    const users = getSavedUsers();
-    const updatedUsers = users.map((u) =>
-      u.id === user.id ? {...u, ...nextSession, password: u.password} : u
-    );
-    safeWriteJson(USERS_STORAGE_KEY, updatedUsers);
-  }
-
-  function logout() {
+  async function signInWithGoogle() {
+    setAuthError('');
+    setSessionToken(null);
+    localAuthRef.current = false;
+    setLocalAuthenticated(false);
     try {
-      window.localStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
+      await signInWithPopup(auth, googleAuthProvider);
+      const data = await apiFetch('/api/auth/me');
+      setUser(data.user);
+      return { ok: true, user: data.user };
+    } catch (error) {
+      const code = error && typeof error === 'object' ? error.code : '';
+      let message = 'Google sign-in could not be completed. Please try again.';
+      if (code === 'auth/popup-closed-by-user') {
+        message = 'Google sign-in popup was closed before finishing.';
+      } else if (code === 'auth/popup-blocked') {
+        message = 'Popups were blocked by your browser. Please allow popups and try again.';
+      } else if (error instanceof Error && error.message) {
+        message = error.message;
+      }
+      setAuthError(message);
+      return { ok: false, error: message };
     }
-    setUser(null);
   }
+
+  async function registerWithEmail({ email, password, fullName = '' }) {
+    setAuthError('');
+    try {
+      if (auth.currentUser) {
+        await signOut(auth).catch(() => {});
+      }
+      setSessionToken(null);
+      const data = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, fullName }),
+      });
+      setSessionToken(data.token);
+      localAuthRef.current = true;
+      setLocalAuthenticated(true);
+      setFirebaseUser(null);
+      setUser(data.user);
+      return { ok: true, user: data.user };
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : 'Unable to register with email and password.';
+      setAuthError(message);
+      return { ok: false, error: message };
+    }
+  }
+
+  async function signInWithEmail({ email, password }) {
+    setAuthError('');
+    try {
+      if (auth.currentUser) {
+        await signOut(auth).catch(() => {});
+      }
+      setSessionToken(null);
+      const data = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setSessionToken(data.token);
+      localAuthRef.current = true;
+      setLocalAuthenticated(true);
+      setFirebaseUser(null);
+      setUser(data.user);
+      return { ok: true, user: data.user };
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : 'Invalid email or password.';
+      setAuthError(message);
+      return { ok: false, error: message };
+    }
+  }
+
+  async function completeOnboarding(payload) {
+    const data = await apiFetch('/api/auth/onboarding', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    setUser(data.user);
+    return { ok: true, user: data.user, notification: data.notification };
+  }
+
+  async function updateSessionProfile(updatedFields) {
+    const data = await apiFetch('/api/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(updatedFields),
+    });
+    setUser(data.user);
+    return data.user;
+  }
+
+  async function refreshSession() {
+    const data = await apiFetch('/api/auth/me');
+    setUser(data.user);
+    return data.user;
+  }
+
+  function syncUser(nextUser) {
+    if (nextUser) {
+      setUser(nextUser);
+    }
+  }
+
+  async function submitCompanyVerification(payload) {
+    const data = await apiFetch('/api/profile/verification', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    setUser(data.user);
+    return data.user;
+  }
+
+  async function logout() {
+    try {
+      setSessionToken(null);
+      localAuthRef.current = false;
+      setLocalAuthenticated(false);
+      await signOut(auth);
+    } finally {
+      setFirebaseUser(null);
+      setUser(null);
+      setAuthError('');
+    }
+  }
+
+  const hasSession = Boolean((firebaseUser || localAuthenticated) && user);
+  const isAuthenticated = Boolean(hasSession && user.onboarded);
+  const needsOnboarding = Boolean(hasSession && !user.onboarded);
+  const isVerified = Boolean(
+    isAuthenticated && (user.isAdmin || user.verificationStatus === 'Verified')
+  );
+  const needsVerification = Boolean(
+    isAuthenticated && !user.isAdmin && user.verificationStatus !== 'Verified'
+  );
 
   return (
     <AuthContext.Provider
       value={{
+        firebaseUser,
+        hasSession,
         user,
-        isAuthenticated: Boolean(user),
-        hasRegisteredAccounts: getSavedUsers().length > 0,
-        register,
-        login,
-        logout,
+        loading,
+        authError,
+        isAuthenticated,
+        needsOnboarding,
+        isVerified,
+        needsVerification,
+        signInWithGoogle,
+        registerWithEmail,
+        signInWithEmail,
+        completeOnboarding,
         updateSessionProfile,
+        refreshSession,
+        syncUser,
+        submitCompanyVerification,
+        logout,
       }}
     >
       {children}

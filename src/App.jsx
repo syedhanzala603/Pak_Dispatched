@@ -1,11 +1,12 @@
 import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
-import {ProtectedRoute, RoleGuard} from './components/auth/index.js';
+import {ProtectedRoute, RoleGuard, AdminGuard} from './components/auth/index.js';
 import {
   CarrierDashboardLayout,
   MainLayout,
   ShipperDashboardLayout,
 } from './components/layout/index.js';
 import {AuthProvider} from './context/AuthContext.jsx';
+import {AdminVerificationPage} from './pages/admin/AdminVerificationPage.jsx';
 import {ComplaintDetailsPage} from './pages/ComplaintDetailsPage.jsx';
 import {ComplaintsCenterPage} from './pages/ComplaintsCenterPage.jsx';
 import {ContactPage} from './pages/ContactPage.jsx';
@@ -15,6 +16,7 @@ import {PublicFindLoadsPage} from './pages/PublicFindLoadsPage.jsx';
 import {ShipmentDetailsPage} from './pages/ShipmentDetailsPage.jsx';
 import {SignInPage} from './pages/SignInPage.jsx';
 import {SignUpPage} from './pages/SignUpPage.jsx';
+import {VerificationStatusPage} from './pages/VerificationStatusPage.jsx';
 import {
   CarrierActiveBookingsPage,
   CarrierCompletedPage,
@@ -51,8 +53,13 @@ export default function App() {
             <Route path="for-businesses" element={<ForBusinessesPage />} />
             <Route path="contact" element={<ContactPage />} />
 
-            {/* Protected Marketplace & Shipment Details Routes (Both Roles) */}
-            <Route element={<ProtectedRoute />}>
+            {/* Verification Status Tracker (Authenticated, before or after approval) */}
+            <Route element={<ProtectedRoute requireVerified={false} />}>
+              <Route path="verification-status" element={<VerificationStatusPage />} />
+            </Route>
+
+            {/* Protected Marketplace & Shipment Details Routes (Verified Accounts Only) */}
+            <Route element={<ProtectedRoute requireVerified />}>
               <Route path="find-loads" element={<PublicFindLoadsPage />} />
               <Route
                 path="track"
@@ -84,6 +91,12 @@ export default function App() {
                   />
                 }
               />
+            </Route>
+
+            {/* Protected Platform Admin Verification Portal */}
+            <Route element={<AdminGuard />}>
+              <Route path="admin" element={<AdminVerificationPage />} />
+              <Route path="admin/verification" element={<AdminVerificationPage />} />
             </Route>
           </Route>
 

@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
 import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
+import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
 export function ShipperProfilePage() {
@@ -12,16 +13,25 @@ export function ShipperProfilePage() {
   const [saved, setSaved] = useState(false);
 
   const [prefs, setPrefs] = useState({
-    bidAlerts: true,
-    checkpointSms: true,
-    biltyEmailCopy: true,
+    bidAlerts: profile?.preferences?.bidAlerts ?? true,
+    checkpointSms: profile?.preferences?.checkpointSms ?? true,
+    biltyEmailCopy: profile?.preferences?.biltyEmailCopy ?? true,
   });
   const [prefsSaved, setPrefsSaved] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
   const settingsRef = useRef(null);
   const isSettingsFocus = searchParams.get('section') === 'settings';
 
   useEffect(() => {
     setForm(profile);
+    if (profile?.preferences) {
+      setPrefs({
+        bidAlerts: profile.preferences.bidAlerts ?? true,
+        checkpointSms: profile.preferences.checkpointSms ?? true,
+        biltyEmailCopy: profile.preferences.biltyEmailCopy ?? true,
+      });
+    }
   }, [profile]);
 
   useEffect(() => {
@@ -36,7 +46,7 @@ export function ShipperProfilePage() {
     if (saved) setSaved(false);
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
     const nextErrors = {};
     if (!form.businessName.trim()) nextErrors.businessName = 'Enter business name.';
@@ -56,13 +66,24 @@ export function ShipperProfilePage() {
       return;
     }
 
-    updateProfile(form);
-    setSaved(true);
+    setSavingProfile(true);
+    try {
+      await updateProfile(form);
+      setSaved(true);
+    } finally {
+      setSavingProfile(false);
+    }
   }
 
-  function handleSavePreferences(event) {
+  async function handleSavePreferences(event) {
     event.preventDefault();
-    setPrefsSaved(true);
+    setSavingPrefs(true);
+    try {
+      await updateProfile({preferences: prefs});
+      setPrefsSaved(true);
+    } finally {
+      setSavingPrefs(false);
+    }
   }
 
   return (
@@ -85,7 +106,7 @@ export function ShipperProfilePage() {
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-[#0B192C]">
-                Shipper profile updated in local workspace state.
+                Shipper profile saved to your account.
               </span>
             </div>
           ) : null}
@@ -150,12 +171,15 @@ export function ShipperProfilePage() {
           </div>
 
           <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
-            <Button type="submit" variant="accent" leftIcon={Save}>
-              Save Profile Changes
+            <Button type="submit" variant="accent" disabled={savingProfile} leftIcon={Save}>
+              {savingProfile ? 'Saving...' : 'Save Profile Changes'}
             </Button>
           </div>
         </form>
       </Card>
+
+      {/* Company Verification & NTN Compliance */}
+      <CompanyVerificationPanel roleLabel="Shipper" />
 
       {/* Workspace & Notification Settings */}
       <div ref={settingsRef}>
@@ -180,7 +204,7 @@ export function ShipperProfilePage() {
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-[#0B192C]">
-                  Workspace preferences saved for this session.
+                  Workspace preferences saved to your account.
                 </span>
               </div>
             ) : null}
@@ -216,8 +240,8 @@ export function ShipperProfilePage() {
             />
 
             <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
-              <Button type="submit" variant="primary" leftIcon={Save}>
-                Save Preferences
+              <Button type="submit" variant="primary" disabled={savingPrefs} leftIcon={Save}>
+                {savingPrefs ? 'Saving...' : 'Save Preferences'}
               </Button>
             </div>
           </form>

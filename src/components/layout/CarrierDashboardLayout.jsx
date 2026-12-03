@@ -1,5 +1,5 @@
-import {useEffect, useState} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
   CheckCircle2,
@@ -8,26 +8,13 @@ import {
   LayoutDashboard,
   MessageSquareWarning,
   Search,
+  ShieldCheck,
   Truck,
   Users,
 } from 'lucide-react';
-import {
-  INITIAL_ACTIVE_BOOKINGS,
-  INITIAL_CARRIER_BIDS,
-  INITIAL_CARRIER_PROFILE,
-  INITIAL_COMPLETED_DELIVERIES,
-  INITIAL_DRIVERS,
-  INITIAL_MARKETPLACE_LOADS,
-  INITIAL_VEHICLES,
-} from '../../data/carrierData.js';
-import {useAuth} from '../../context/AuthContext.jsx';
-import {
-  formatComplaintTimestamp,
-  loadUserComplaints,
-  saveUserComplaint,
-  updateUserComplaint,
-} from '../../utils/complaintsStorage.js';
-import {DashboardShell} from './DashboardShell.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { apiFetch } from '../../lib/api.ts';
+import { DashboardShell } from './DashboardShell.jsx';
 
 const ROUTE_TITLES = {
   '/dashboard/carrier': 'Overview',
@@ -51,138 +38,158 @@ const OPEN_COMPLAINT_STATUSES = new Set([
 export function CarrierDashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const {user, logout, updateSessionProfile} = useAuth();
+  const { user, logout, updateSessionProfile } = useAuth();
 
   const [profile, setProfile] = useState(() => ({
-    companyName: user?.companyName || INITIAL_CARRIER_PROFILE.companyName,
-    contactPerson:
-      user?.contactPerson || user?.name || INITIAL_CARRIER_PROFILE.contactPerson,
-    email: user?.email || INITIAL_CARRIER_PROFILE.email,
-    phone: user?.phone || INITIAL_CARRIER_PROFILE.phone,
-    city: user?.city || INITIAL_CARRIER_PROFILE.city,
-    businessAddress:
-      user?.businessAddress || INITIAL_CARRIER_PROFILE.businessAddress,
-    transportType:
-      user?.transportType || INITIAL_CARRIER_PROFILE.transportType,
-    vehicleCount:
-      user?.vehicleCount || INITIAL_CARRIER_PROFILE.vehicleCount,
+    companyName: user?.companyName || '',
+    contactPerson: user?.contactPerson || user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    city: user?.city || '',
+    businessAddress: user?.businessAddress || '',
+    transportType: user?.transportType || '',
+    vehicleCount: user?.vehicleCount || '',
+    preferences: user?.preferences || {},
   }));
 
   useEffect(() => {
     if (!user) return;
-    setProfile((prev) => ({
-      ...prev,
-      companyName: user.companyName || prev.companyName,
-      contactPerson: user.contactPerson || user.name || prev.contactPerson,
-      email: user.email || prev.email,
-      phone: user.phone || prev.phone,
-      city: user.city || prev.city,
-      businessAddress: user.businessAddress || prev.businessAddress,
-      transportType: user.transportType || prev.transportType,
-      vehicleCount: user.vehicleCount || prev.vehicleCount,
-    }));
+    setProfile({
+      companyName: user.companyName || '',
+      contactPerson: user.contactPerson || user.name || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      city: user.city || '',
+      businessAddress: user.businessAddress || '',
+      transportType: user.transportType || '',
+      vehicleCount: user.vehicleCount || '',
+      preferences: user.preferences || {},
+    });
   }, [user]);
 
-  const [marketplaceLoads] = useState(INITIAL_MARKETPLACE_LOADS);
-  const [myBids, setMyBids] = useState(INITIAL_CARRIER_BIDS);
-  const [activeBookings, setActiveBookings] = useState(INITIAL_ACTIVE_BOOKINGS);
-  const [completedDeliveries, setCompletedDeliveries] = useState(
-    INITIAL_COMPLETED_DELIVERIES
-  );
-  const [vehicles, setVehicles] = useState(INITIAL_VEHICLES);
-  const [drivers, setDrivers] = useState(INITIAL_DRIVERS);
-  const [complaints, setComplaints] = useState(() =>
-    loadUserComplaints({
-      userId: user?.id,
-      accountType: 'carrier',
-      userName: user?.contactPerson || user?.name,
-      organizationName: user?.companyName,
-    })
-  );
+  const [marketplaceLoads, setMarketplaceLoads] = useState([]);
+  const [myBids, setMyBids] = useState([]);
+  const [activeBookings, setActiveBookings] = useState([]);
+  const [completedDeliveries, setCompletedDeliveries] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [drivers, setDrivers] = useState([]);
+  const [complaints, setComplaints] = useState([]);
+  const [workspaceLoading, setWorkspaceLoading] = useState(true);
+
+  const loadWorkspace = useCallback(async () => {
+    try {
+      const data = await apiFetch('/api/carrier/workspace');
+      setMarketplaceLoads(data.marketplaceLoads || []);
+      setMyBids(data.myBids || []);
+      setActiveBookings(data.activeBookings || []);
+      setCompletedDeliveries(data.completedDeliveries || []);
+      setVehicles(data.vehicles || []);
+      setDrivers(data.drivers || []);
+      setComplaints(data.complaints || []);
+    } catch (error) {
+      console.error('Failed to load carrier workspace:', error);
+    } finally {
+      setWorkspaceLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!user?.id) {
-      setComplaints([]);
-      return;
-    }
-    setComplaints(
-      loadUserComplaints({
-        userId: user.id,
-        accountType: 'carrier',
-        userName: user.contactPerson || user.name,
-        organizationName: user.companyName,
-      })
-    );
-  }, [user?.id, user?.name, user?.contactPerson, user?.companyName]);
+    if (!user?.dbId) return;
+    loadWorkspace();
+  }, [user?.dbId, loadWorkspace]);
 
-  function submitBid({load, offeredPricePkr, estimatedDeliveryTime, message}) {
-    const newBid = {
-      id: `CBID-${702 + myBids.length}`,
-      loadId: load.id,
-      route: `${load.pickupCity} → ${load.deliveryCity}`,
-      cargoSummary: `${load.cargoCategory} · ${load.cargoWeight} Tons`,
-      offeredPricePkr: Number(offeredPricePkr),
-      estimatedDeliveryTime: estimatedDeliveryTime.trim(),
-      message: message.trim() || 'Verified vehicle available for scheduled pickup.',
-      status: 'Pending',
-      submittedAt: 'Just now',
-    };
-    setMyBids((prev) => [newBid, ...prev]);
+  async function submitBid({ load, offeredPricePkr, estimatedDeliveryTime, message }) {
+    const data = await apiFetch('/api/carrier/bids', {
+      method: 'POST',
+      body: JSON.stringify({
+        loadId: load.id,
+        offeredPricePkr: Number(offeredPricePkr),
+        estimatedDeliveryTime: estimatedDeliveryTime.trim(),
+        message: message.trim(),
+      }),
+    });
+    const newBid = data.bid;
+    await loadWorkspace();
     return newBid;
   }
 
-  function withdrawBid(bidId) {
-    setMyBids((prev) => prev.filter((b) => b.id !== bidId));
+  async function withdrawBid(bidId) {
+    await apiFetch(`/api/carrier/bids/${encodeURIComponent(bidId)}`, {
+      method: 'DELETE',
+    });
+    await loadWorkspace();
   }
 
-  function markBookingDelivered(bookingId) {
-    const booking = activeBookings.find((b) => b.id === bookingId);
-    if (!booking) return;
+  async function markBookingDelivered(bookingId) {
+    await apiFetch(`/api/carrier/bookings/${encodeURIComponent(bookingId)}/deliver`, {
+      method: 'POST',
+    });
+    await loadWorkspace();
+  }
 
-    setActiveBookings((prev) => prev.filter((b) => b.id !== bookingId));
-    setCompletedDeliveries((prev) => [
+  async function addVehicle(newVehicle) {
+    const data = await apiFetch('/api/carrier/vehicles', {
+      method: 'POST',
+      body: JSON.stringify(newVehicle),
+    });
+    setVehicles((prev) => [data.vehicle, ...prev]);
+    return data.vehicle;
+  }
+
+  async function updateVehicleKyc(vehicleCode, kycPayload) {
+    const data = await apiFetch(
+      `/api/carrier/vehicles/${encodeURIComponent(vehicleCode)}/kyc`,
       {
-        id: booking.id,
-        loadId: booking.loadId,
-        route: booking.route,
-        shipperName: booking.shipperName,
-        cargoSummary: booking.cargoSummary,
-        agreedPricePkr: booking.agreedPricePkr,
-        deliveredAt: 'Today',
-        vehiclePlate: booking.vehiclePlate.split('·')[0].trim(),
-      },
-      ...prev,
-    ]);
+        method: 'POST',
+        body: JSON.stringify(kycPayload),
+      }
+    );
+    setVehicles((prev) =>
+      prev.map((item) => (item.id === vehicleCode ? data.vehicle : item))
+    );
+    return data.vehicle;
   }
 
-  function addVehicle(newVehicle) {
-    setVehicles((prev) => [
+  async function addDriver(newDriver) {
+    const data = await apiFetch('/api/carrier/drivers', {
+      method: 'POST',
+      body: JSON.stringify(newDriver),
+    });
+    setDrivers((prev) => [data.driver, ...prev]);
+    return data.driver;
+  }
+
+  async function updateDriverKyc(driverCode, kycPayload) {
+    const data = await apiFetch(
+      `/api/carrier/drivers/${encodeURIComponent(driverCode)}/kyc`,
       {
-        id: `VEH-0${prev.length + 1}`,
-        ...newVehicle,
-        status: 'Available',
-      },
-      ...prev,
-    ]);
+        method: 'POST',
+        body: JSON.stringify(kycPayload),
+      }
+    );
+    setDrivers((prev) =>
+      prev.map((item) => (item.id === driverCode ? data.driver : item))
+    );
+    return data.driver;
   }
 
-  function addDriver(newDriver) {
-    setDrivers((prev) => [
-      {
-        id: `DRV-0${prev.length + 1}`,
-        ...newDriver,
-        status: 'Available',
-      },
-      ...prev,
-    ]);
+  async function updateProfile(updated) {
+    const updatedUser = await updateSessionProfile(updated);
+    setProfile({
+      companyName: updatedUser.companyName || '',
+      contactPerson: updatedUser.contactPerson || updatedUser.name || '',
+      email: updatedUser.email || '',
+      phone: updatedUser.phone || '',
+      city: updatedUser.city || '',
+      businessAddress: updatedUser.businessAddress || '',
+      transportType: updatedUser.transportType || '',
+      vehicleCount: updatedUser.vehicleCount || '',
+      preferences: updatedUser.preferences || {},
+    });
+    return updatedUser;
   }
 
-  function updateProfile(updated) {
-    setProfile(updated);
-    updateSessionProfile(updated);
-  }
-
-  function addComplaint({
+  async function addComplaint({
     category,
     subject,
     description,
@@ -190,133 +197,52 @@ export function CarrierDashboardLayout() {
     priority,
     attachment,
   }) {
-    const numericIds = complaints
-      .map((c) => Number(String(c.id || '').replace(/\D+/g, '')))
-      .filter((n) => !Number.isNaN(n));
-    const nextNum = Math.max(2610, ...numericIds) + 1;
-    const now = formatComplaintTimestamp();
-    const newComplaint = {
-      id: `CMP-${nextNum}`,
-      userId: user?.id,
-      accountType: 'carrier',
-      submittedBy: profile.contactPerson || user?.name || 'Carrier Partner',
-      organizationName:
-        profile.companyName || user?.companyName || 'Carrier Transport Company',
-      category,
-      subject,
-      description,
-      relatedShipmentId: relatedShipmentId || '',
-      priority,
-      status: 'Submitted',
-      submittedAt: now,
-      attachment: attachment || null,
-      timeline: [
-        {
-          status: 'Submitted',
-          time: now,
-          note: 'Carrier complaint submitted via Pak Dispatched Support Center (Demo).',
-        },
-      ],
-      replies: [
-        {
-          id: `REP-C-${Date.now()}`,
-          senderType: 'support',
-          senderName: 'Carrier Support Desk (Demo)',
-          time: now,
-          message:
-            'Thank you for logging this ticket in our frontend demo support center. Your complaint has been saved to your browser session with status "Submitted".',
-        },
-      ],
-    };
-
-    const nextList = saveUserComplaint(newComplaint);
-    setComplaints(nextList);
-    return newComplaint;
-  }
-
-  function replyToComplaint(complaintId, message) {
-    const now = formatComplaintTimestamp();
-    const senderName = profile.contactPerson || user?.name || 'Carrier Partner';
-    const nextList = updateUserComplaint({
-      userId: user?.id,
-      accountType: 'carrier',
-      complaintId,
-      updater: (item) => {
-        const shouldAdvance =
-          item.status === 'Waiting for User' || item.status === 'Submitted';
-        const nextStatus =
-          item.status === 'Waiting for User'
-            ? 'In Progress'
-            : item.status === 'Submitted'
-            ? 'Under Review'
-            : item.status;
-
-        const nextTimeline = shouldAdvance
-          ? [
-              ...(item.timeline || []),
-              {
-                status: nextStatus,
-                time: now,
-                note: 'Follow-up details received from carrier account.',
-              },
-            ]
-          : item.timeline || [];
-
-        const nextReplies = [
-          ...(item.replies || []),
-          {
-            id: `REP-U-${Date.now()}`,
-            senderType: 'user',
-            senderName,
-            time: now,
-            message,
-          },
-          {
-            id: `REP-D-${Date.now() + 1}`,
-            senderType: 'support',
-            senderName: 'Carrier Support Coordinator (Demo)',
-            time: now,
-            message:
-              'Demo update: Your follow-up message has been attached to this ticket record in browser storage.',
-          },
-        ];
-
-        return {
-          ...item,
-          status: nextStatus,
-          timeline: nextTimeline,
-          replies: nextReplies,
-        };
-      },
-    });
-    setComplaints(nextList);
-  }
-
-  function updateComplaintStatus(complaintId, nextStatus, note) {
-    const now = formatComplaintTimestamp();
-    const nextList = updateUserComplaint({
-      userId: user?.id,
-      accountType: 'carrier',
-      complaintId,
-      updater: (item) => ({
-        ...item,
-        status: nextStatus,
-        timeline: [
-          ...(item.timeline || []),
-          {
-            status: nextStatus,
-            time: now,
-            note: note || `Status updated to ${nextStatus}.`,
-          },
-        ],
+    const data = await apiFetch('/api/complaints', {
+      method: 'POST',
+      body: JSON.stringify({
+        category,
+        subject,
+        description,
+        relatedShipmentId: relatedShipmentId || '',
+        priority,
+        attachment: attachment || null,
       }),
     });
-    setComplaints(nextList);
+    setComplaints((prev) => [data.complaint, ...prev]);
+    return data.complaint;
   }
 
-  function handleLogout() {
-    logout();
-    navigate('/', {replace: true});
+  async function replyToComplaint(complaintId, message) {
+    const data = await apiFetch(
+      `/api/complaints/${encodeURIComponent(complaintId)}/reply`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ message }),
+      }
+    );
+    setComplaints((prev) =>
+      prev.map((item) => (item.id === complaintId ? data.complaint : item))
+    );
+    return data.complaint;
+  }
+
+  async function updateComplaintStatus(complaintId, nextStatus, note) {
+    const data = await apiFetch(
+      `/api/complaints/${encodeURIComponent(complaintId)}/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus, note }),
+      }
+    );
+    setComplaints((prev) =>
+      prev.map((item) => (item.id === complaintId ? data.complaint : item))
+    );
+    return data.complaint;
+  }
+
+  async function handleLogout() {
+    await logout();
+    navigate('/', { replace: true });
   }
 
   function handleSearch(query) {
@@ -346,15 +272,15 @@ export function CarrierDashboardLayout() {
     {
       title: 'Marketplace',
       items: [
-        {label: 'Overview', to: '/dashboard/carrier', icon: LayoutDashboard, end: true},
-        {label: 'Find Loads', to: '/dashboard/carrier/find-loads', icon: Search},
+        { label: 'Overview', to: '/dashboard/carrier', icon: LayoutDashboard, end: true },
+        { label: 'Find Loads', to: '/dashboard/carrier/find-loads', icon: Search },
         {
           label: 'My Bids',
           to: '/dashboard/carrier/my-bids',
           icon: Gavel,
           badgeCount: activeBidsCount,
         },
-        {label: 'Active Bookings', to: '/dashboard/carrier/bookings', icon: Truck},
+        { label: 'Active Bookings', to: '/dashboard/carrier/bookings', icon: Truck },
         {
           label: 'Completed Deliveries',
           to: '/dashboard/carrier/completed',
@@ -365,15 +291,18 @@ export function CarrierDashboardLayout() {
     {
       title: 'Fleet & Company',
       items: [
-        {label: 'My Vehicles', to: '/dashboard/carrier/vehicles', icon: ClipboardCheck},
-        {label: 'Drivers', to: '/dashboard/carrier/drivers', icon: Users},
+        { label: 'My Vehicles', to: '/dashboard/carrier/vehicles', icon: ClipboardCheck },
+        { label: 'Drivers', to: '/dashboard/carrier/drivers', icon: Users },
         {
           label: 'Complaints & Support',
           to: '/dashboard/carrier/complaints',
           icon: MessageSquareWarning,
           badgeCount: openComplaintsCount,
         },
-        {label: 'Company Profile', to: '/dashboard/carrier/profile', icon: Building2},
+        { label: 'Company Profile', to: '/dashboard/carrier/profile', icon: Building2 },
+        ...(user?.isAdmin
+          ? [{ label: 'Admin Verification', to: '/admin', icon: ShieldCheck }]
+          : []),
       ],
     },
   ];
@@ -382,9 +311,9 @@ export function CarrierDashboardLayout() {
     ...activeBookings.slice(0, 2).map((b) => ({
       id: `notif-bk-${b.id}`,
       title: `Active booking ${b.id}: ${b.route}`,
-      detail: `${b.shipperName} · ${b.status} (${b.vehiclePlate})`,
-      time: b.pickupDate,
-      to: `/dashboard/carrier/shipments/${b.id}`,
+      detail: `${b.shipperName} · In Transit (${b.vehiclePlate})`,
+      time: b.eta || 'Active',
+      to: `/dashboard/carrier/shipments/${b.loadId}`,
     })),
     ...myBids.slice(0, 3).map((bid) => ({
       id: `notif-bid-${bid.id}`,
@@ -405,6 +334,7 @@ export function CarrierDashboardLayout() {
       organizationName={profile.companyName}
       profilePath="/dashboard/carrier/profile"
       settingsPath="/dashboard/carrier/profile?section=settings"
+      isAdmin={Boolean(user?.isAdmin)}
       notifications={notifications}
       searchPlaceholder="Search available loads, cities..."
       onSearchSubmit={handleSearch}
@@ -418,11 +348,14 @@ export function CarrierDashboardLayout() {
         vehicles,
         drivers,
         complaints,
+        workspaceLoading,
         submitBid,
         withdrawBid,
         markBookingDelivered,
         addVehicle,
+        updateVehicleKyc,
         addDriver,
+        updateDriverKyc,
         updateProfile,
         addComplaint,
         replyToComplaint,

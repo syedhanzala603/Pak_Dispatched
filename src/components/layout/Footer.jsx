@@ -103,6 +103,14 @@ export function Footer() {
                   Join as a Carrier
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/admin"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
+                >
+                  Admin Portal
+                </Link>
+              </li>
               <li className="pt-2">
                 <p className="font-display text-xs font-semibold text-[#94A3B8] mb-1.5">
                   Major Routes
@@ -137,7 +145,7 @@ export function Footer() {
           <p>
             © {currentYear} {BRAND.name}. All rights reserved.
           </p>
-          <p>Frontend freight marketplace preview powered by local browser storage.</p>
+          <p>Enterprise B2B Freight Marketplace · Pakistan Highway Corridors</p>
         </div>
       </div>
     </footer>

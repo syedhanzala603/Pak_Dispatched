@@ -36,7 +36,7 @@ const OPEN_STATUSES = new Set([
 ]);
 
 const ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.txt', '.doc', '.docx'];
-const MAX_ATTACHMENT_BYTES = 1536 * 1024; // 1.5 MB for reliable localStorage persistence
+const MAX_ATTACHMENT_BYTES = 1536 * 1024; // 1.5 MB max upload size
 
 const INITIAL_FORM = {
   category: '',
@@ -75,6 +75,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
   const [attachment, setAttachment] = useState(null);
   const [errors, setErrors] = useState({});
   const [bannerError, setBannerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [createdComplaint, setCreatedComplaint] = useState(null);
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,7 +111,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
   const summaryItems = [
     {label: 'Total Complaints', value: totalCount, detail: 'Recorded for this account'},
     {label: 'Open Complaints', value: openCount, detail: 'Submitted, review, or awaiting reply'},
-    {label: 'In Progress', value: inProgressCount, detail: 'Under active demo review'},
+    {label: 'In Progress', value: inProgressCount, detail: 'Under active review'},
     {label: 'Resolved', value: resolvedCount, detail: 'Resolved & closed tickets'},
   ];
 
@@ -164,7 +165,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       setErrors((prev) => ({
         ...prev,
         attachment:
-          'File is larger than 1.5 MB. Please select a smaller screenshot or document for browser storage.',
+          'File is larger than 1.5 MB. Please select a smaller screenshot or document.',
       }));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -226,7 +227,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
     return nextErrors;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = validateForm();
     if (Object.keys(nextErrors).length > 0) {
@@ -237,22 +238,30 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
 
     if (!addComplaint) return;
 
-    const created = addComplaint({
-      category: form.category,
-      subject: form.subject.trim(),
-      description: form.description.trim(),
-      relatedShipmentId: form.relatedShipmentId.trim().toUpperCase(),
-      priority: form.priority,
-      attachment,
-    });
-
-    setCreatedComplaint(created);
-    setForm(INITIAL_FORM);
-    clearAttachment();
-    setErrors({});
+    setSubmitting(true);
     setBannerError('');
-    setShowForm(false);
-    setStatusFilter('All');
+    try {
+      const created = await addComplaint({
+        category: form.category,
+        subject: form.subject.trim(),
+        description: form.description.trim(),
+        relatedShipmentId: form.relatedShipmentId.trim().toUpperCase(),
+        priority: form.priority,
+        attachment,
+      });
+
+      setCreatedComplaint(created);
+      setForm(INITIAL_FORM);
+      clearAttachment();
+      setErrors({});
+      setBannerError('');
+      setShowForm(false);
+      setStatusFilter('All');
+    } catch (err) {
+      setBannerError(err.message || 'Unable to submit complaint right now.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -284,16 +293,16 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
         </Button>
       </div>
 
-      {/* Frontend Demo Clarity Banner */}
+      {/* Support Desk Guidance Banner */}
       <div
         role="note"
         className="rounded-[4px] bg-white border border-[#D8E0E8] px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#475569]"
       >
         <AlertCircle className="h-4 w-4 text-[#B47B14] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
-          <span className="font-bold text-[#0B192C]">Frontend Demo Mode:</span> Complaints,
-          uploaded attachments, and sample support responses are stored locally in your browser
-          for your {accountType} account and are not transmitted to an external support server.
+          <span className="font-bold text-[#0B192C]">Support Desk:</span> Complaints, uploaded
+          attachments, and follow-up replies are recorded directly under your {accountType} account
+          for corridor review and resolution tracking.
         </p>
       </div>
 
@@ -323,7 +332,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 Complaint {createdComplaint.id} Submitted
               </p>
               <p className="mt-0.5 text-xs text-[#475569]">
-                {createdComplaint.category} · {createdComplaint.subject} (Saved to browser storage)
+                {createdComplaint.category} · {createdComplaint.subject}
               </p>
             </div>
           </div>
@@ -490,7 +499,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                           Attach screenshot, bilty copy, or document
                         </p>
                         <p className="text-xs text-[#64748B] mt-0.5">
-                          PNG, JPG, WebP, PDF, TXT, DOC/DOCX · Max 1.5 MB (stored locally for preview)
+                          PNG, JPG, WebP, PDF, TXT, DOC/DOCX · Max 1.5 MB
                         </p>
                       </div>
                     </div>
@@ -525,7 +534,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                           {attachment.name}
                         </p>
                         <p className="font-mono text-xs text-[#64748B] tabular-nums mt-0.5">
-                          {attachment.sizeKb} KB · Attached for preview
+                          {attachment.sizeKb} KB · Attached
                         </p>
                       </div>
                     </div>
@@ -554,6 +563,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               <Button
                 type="button"
                 variant="ghost"
+                disabled={submitting}
                 onClick={() => {
                   setForm(INITIAL_FORM);
                   clearAttachment();
@@ -563,8 +573,8 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               >
                 Reset
               </Button>
-              <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight}>
-                Submit Complaint
+              <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight} disabled={submitting}>
+                {submitting ? 'Submitting...' : 'Submit Complaint'}
               </Button>
             </div>
           </form>

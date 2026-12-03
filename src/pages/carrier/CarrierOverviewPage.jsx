@@ -1,9 +1,11 @@
 import {Link, useNavigate, useOutletContext} from 'react-router-dom';
 import {ArrowRight, Search} from 'lucide-react';
-import {Button, Card} from '../../components/ui/index.js';
+import {Button, Card, VerificationBadge} from '../../components/ui/index.js';
+import {useAuth} from '../../context/AuthContext.jsx';
 
 export function CarrierOverviewPage() {
   const navigate = useNavigate();
+  const {user} = useAuth();
   const {
     profile,
     marketplaceLoads,
@@ -34,9 +36,22 @@ export function CarrierOverviewPage() {
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
             Carrier Overview
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            {profile.companyName} · {profile.city} · {profile.transportType}
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+            <p className="text-sm text-[#475569]">
+              {profile.companyName} · {profile.city} · {profile.transportType}
+            </p>
+            <VerificationBadge status={user?.verificationStatus || 'Unverified'} compact />
+            {user?.verificationStatus !== 'Verified' ? (
+              <Link
+                to="/dashboard/carrier/profile"
+                className="text-xs font-semibold text-[#B47B14] hover:text-[#0B192C] transition-colors"
+              >
+                {user?.verificationStatus === 'Pending'
+                  ? 'View Verification Status'
+                  : 'Verify Company →'}
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         <Button

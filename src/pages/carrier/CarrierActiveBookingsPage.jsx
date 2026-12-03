@@ -7,12 +7,22 @@ export function CarrierActiveBookingsPage() {
   const navigate = useNavigate();
   const {activeBookings, markBookingDelivered} = useOutletContext();
   const [completedNotice, setCompletedNotice] = useState('');
+  const [errorBanner, setErrorBanner] = useState('');
+  const [busyId, setBusyId] = useState('');
 
-  function handleMarkDelivered(booking) {
-    markBookingDelivered(booking.id);
-    setCompletedNotice(
-      `${booking.id} (${booking.route}) marked delivered and added to Completed Deliveries.`
-    );
+  async function handleMarkDelivered(booking) {
+    setBusyId(booking.id);
+    setErrorBanner('');
+    try {
+      await markBookingDelivered(booking.id);
+      setCompletedNotice(
+        `${booking.id} (${booking.route}) marked delivered and added to Completed Deliveries.`
+      );
+    } catch (err) {
+      setErrorBanner(err.message || 'Unable to mark booking as delivered right now.');
+    } finally {
+      setBusyId('');
+    }
   }
 
   return (
@@ -25,6 +35,15 @@ export function CarrierActiveBookingsPage() {
           Manage confirmed shipments assigned to your fleet and drivers.
         </p>
       </div>
+
+      {errorBanner ? (
+        <div
+          role="alert"
+          className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-sm text-[#B91C1C]"
+        >
+          {errorBanner}
+        </div>
+      ) : null}
 
       {completedNotice ? (
         <div
@@ -97,9 +116,10 @@ export function CarrierActiveBookingsPage() {
                     variant="accent"
                     size="sm"
                     leftIcon={CheckCircle2}
+                    disabled={busyId === booking.id}
                     onClick={() => handleMarkDelivered(booking)}
                   >
-                    Mark Delivered
+                    {busyId === booking.id ? 'Updating...' : 'Mark Delivered'}
                   </Button>
                 </div>
               </div>

@@ -11,6 +11,7 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
+  ShieldCheck,
   Truck,
   User,
   X,
@@ -36,6 +37,7 @@ export function DashboardShell({
   organizationName,
   profilePath,
   settingsPath,
+  isAdmin = false,
   notifications = [],
   searchPlaceholder = 'Search loads, IDs, cities...',
   onSearchSubmit,
@@ -261,6 +263,16 @@ export function DashboardShell({
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
 
+          {isAdmin ? (
+            <Link
+              to="/admin"
+              className="h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Admin Portal</span>
+            </Link>
+          ) : null}
+
           {/* Notifications */}
           <div className="relative" ref={notificationsRef}>
             <button
@@ -436,6 +448,21 @@ export function DashboardShell({
                     <Settings className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                     <span>Settings</span>
                   </button>
+
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        navigate('/admin');
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-[4px] flex items-center gap-2 text-xs font-semibold text-[#B47B14] hover:bg-[#FEF9EC] transition-colors cursor-pointer"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Admin Verification Portal</span>
+                    </button>
+                  ) : null}
                 </div>
 
                 <div className="p-1.5 border-t border-[#E2E8F0]">

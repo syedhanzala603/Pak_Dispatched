@@ -35,14 +35,17 @@ export function ContactPage() {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   function updateField(field, value) {
     setForm((prev) => ({...prev, [field]: value}));
     if (errors[field]) setErrors((prev) => ({...prev, [field]: ''}));
     if (submitted) setSubmitted(false);
+    if (submitError) setSubmitError('');
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = 'Enter your full name.';
@@ -58,9 +61,33 @@ export function ContactPage() {
       return;
     }
 
-    setErrors({});
-    setSubmitted(true);
-    setForm({name: '', email: '', phone: '', city: '', message: ''});
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          city: form.city,
+          message: form.message.trim(),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to submit inquiry right now.');
+      }
+
+      setErrors({});
+      setSubmitted(true);
+      setForm({name: '', email: '', phone: '', city: '', message: ''});
+    } catch (err) {
+      setSubmitError(err.message || 'Unable to submit inquiry right now.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -86,8 +113,7 @@ export function ContactPage() {
               Inquiry Form
             </h2>
             <p className="mt-0.5 text-xs text-[#64748B]">
-              Frontend demonstration form — submissions are confirmed locally without external
-              transmission.
+              Send your corridor or fleet onboarding inquiry directly to our regional dispatch team.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
@@ -101,6 +127,16 @@ export function ContactPage() {
                 </div>
               ) : null}
 
+              {submitError ? (
+                <div
+                  role="alert"
+                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              ) : null}
+
               {submitted ? (
                 <div
                   role="status"
@@ -108,9 +144,9 @@ export function ContactPage() {
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-[#0B192C]">Inquiry Recorded (Demo)</p>
+                    <p className="font-semibold text-[#0B192C]">Inquiry Submitted</p>
                     <p className="mt-0.5 text-[#475569]">
-                      Reference contact: {BRAND.supportEmail}
+                      Our operations desk will follow up shortly. Reference contact: {BRAND.supportEmail}
                     </p>
                   </div>
                 </div>
@@ -170,8 +206,8 @@ export function ContactPage() {
               />
 
               <div className="flex justify-end pt-2">
-                <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight}>
-                  Submit Inquiry
+                <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight} disabled={submitting}>
+                  {submitting ? 'Submitting...' : 'Submit Inquiry'}
                 </Button>
               </div>
             </form>

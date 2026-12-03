@@ -7,12 +7,18 @@ export function ActiveShipmentsPage() {
   const navigate = useNavigate();
   const {loads, markShipmentDelivered} = useOutletContext();
   const [confirmedId, setConfirmedId] = useState('');
+  const [busyId, setBusyId] = useState('');
 
   const activeShipments = loads.filter((load) => load.status === 'In Transit');
 
-  function handleConfirmDelivery(loadId) {
-    markShipmentDelivered(loadId);
-    setConfirmedId(loadId);
+  async function handleConfirmDelivery(loadId) {
+    setBusyId(loadId);
+    try {
+      await markShipmentDelivered(loadId);
+      setConfirmedId(loadId);
+    } finally {
+      setBusyId('');
+    }
   }
 
   return (
@@ -107,9 +113,10 @@ export function ActiveShipmentsPage() {
                       variant="accent"
                       size="sm"
                       leftIcon={CheckCircle2}
+                      disabled={busyId === shipment.id}
                       onClick={() => handleConfirmDelivery(shipment.id)}
                     >
-                      Confirm Delivery
+                      {busyId === shipment.id ? 'Confirming...' : 'Confirm Delivery'}
                     </Button>
                   </div>
                 </div>

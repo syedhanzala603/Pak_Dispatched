@@ -27,6 +27,7 @@ export function PostLoadPage() {
   const [cargoImage, setCargoImage] = useState(null);
   const [errors, setErrors] = useState({});
   const [bannerError, setBannerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [createdLoad, setCreatedLoad] = useState(null);
   const previewUrlRef = useRef(null);
 
@@ -107,7 +108,7 @@ export function PostLoadPage() {
     return nextErrors;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
@@ -116,23 +117,30 @@ export function PostLoadPage() {
       return;
     }
 
-    const added = addLoad({
-      pickupCity: form.pickupCity,
-      deliveryCity: form.deliveryCity,
-      cargoCategory: form.cargoCategory,
-      cargoWeight: Number(form.cargoWeight),
-      truckType: form.truckType,
-      pickupDate: form.pickupDate,
-      budgetPkr: Number(form.budgetPkr),
-      instructions: form.instructions.trim() || 'Standard loading dock terms.',
-      cargoImageName: cargoImage?.name || null,
-    });
-
-    setCreatedLoad(added);
-    setForm(INITIAL_FORM);
-    handleRemoveImage();
-    setErrors({});
+    setSubmitting(true);
     setBannerError('');
+    try {
+      const added = await addLoad({
+        pickupCity: form.pickupCity,
+        deliveryCity: form.deliveryCity,
+        cargoCategory: form.cargoCategory,
+        cargoWeight: Number(form.cargoWeight),
+        truckType: form.truckType,
+        pickupDate: form.pickupDate,
+        budgetPkr: Number(form.budgetPkr),
+        instructions: form.instructions.trim() || 'Standard loading dock terms.',
+        cargoImageName: cargoImage?.name || null,
+      });
+
+      setCreatedLoad(added);
+      setForm(INITIAL_FORM);
+      handleRemoveImage();
+      setErrors({});
+    } catch (error) {
+      setBannerError(error instanceof Error ? error.message : 'Unable to publish load.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -376,8 +384,14 @@ export function PostLoadPage() {
             >
               Reset Form
             </Button>
-            <Button type="submit" variant="accent" size="lg" rightIcon={ArrowRight}>
-              Publish Load
+            <Button
+              type="submit"
+              variant="accent"
+              size="lg"
+              disabled={submitting}
+              rightIcon={ArrowRight}
+            >
+              {submitting ? 'Publishing Load...' : 'Publish Load'}
             </Button>
           </div>
         </form>

@@ -1,19 +1,22 @@
 import {useEffect, useRef, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {ArrowRight, RotateCcw, Search} from 'lucide-react';
+import {AlertCircle, ArrowRight, RotateCcw, Search} from 'lucide-react';
 import {Button, Card, CardGridSkeleton, Select} from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
-import {INITIAL_MARKETPLACE_LOADS} from '../data/carrierData.js';
 import {
   CARGO_CATEGORIES,
   SHIPPER_CITIES,
   TRUCK_REQUIREMENTS,
 } from '../data/shipperData.js';
+import {apiFetch} from '../lib/api.ts';
 
 export function PublicFindLoadsPage() {
   const navigate = useNavigate();
   const {user} = useAuth();
   const isShipper = user?.accountType === 'shipper';
+  const [loads, setLoads] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [cityInput, setCityInput] = useState('');
   const [truckInput, setTruckInput] = useState('');
   const [categoryInput, setCategoryInput] = useState('');
@@ -21,7 +24,21 @@ export function PublicFindLoadsPage() {
   const [isSearching, setIsSearching] = useState(false);
   const timerRef = useRef(null);
 
+  async function loadMarketplace() {
+    setLoading(true);
+    setFetchError('');
+    try {
+      const data = await apiFetch('/api/loads');
+      setLoads(Array.isArray(data?.loads) ? data.loads : []);
+    } catch (err) {
+      setFetchError(err.message || 'Unable to load open freight postings right now.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
+    loadMarketplace();
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
@@ -52,7 +69,7 @@ export function PublicFindLoadsPage() {
     runFilter({city: '', truckType: '', cargoCategory: ''});
   }
 
-  const filteredLoads = INITIAL_MARKETPLACE_LOADS.filter((load) => {
+  const filteredLoads = loads.filter((load) => {
     const matchCity =
       !applied.city ||
       load.pickupCity === applied.city ||
@@ -170,10 +187,27 @@ export function PublicFindLoadsPage() {
           </form>
         </Card>
 
+        {fetchError ? (
+          <Card padding="lg" surface="white" className="text-center">
+            <div className="mx-auto h-10 w-10 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3">
+              <AlertCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <h2 className="font-display text-base font-bold text-[#0B192C]">
+              Unable to Load Freight Postings
+            </h2>
+            <p className="mt-1 text-sm text-[#475569]">{fetchError}</p>
+            <div className="mt-4">
+              <Button variant="primary" size="sm" onClick={loadMarketplace}>
+                Retry
+              </Button>
+            </div>
+          </Card>
+        ) : null}
+
         {/* Results */}
-        {isSearching ? (
+        {loading || isSearching ? (
           <CardGridSkeleton count={4} />
-        ) : filteredLoads.length === 0 ? (
+        ) : !fetchError && filteredLoads.length === 0 ? (
           <Card padding="lg" surface="white" className="text-center">
             <h2 className="font-display text-base font-bold text-[#0B192C]">
               No loads match your current filters

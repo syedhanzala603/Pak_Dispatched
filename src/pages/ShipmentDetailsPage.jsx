@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, useOutletContext, useParams} from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
   Calendar,
   Check,
@@ -14,214 +15,17 @@ import {
   X,
 } from 'lucide-react';
 import {CorridorMapPlaceholder} from '../components/shipment/CorridorMapPlaceholder.jsx';
-import {Button, Card, ShipmentStatus, Textarea} from '../components/ui/index.js';
-import {
-  INITIAL_COMPLETED_DELIVERIES,
-  INITIAL_MARKETPLACE_LOADS,
-} from '../data/carrierData.js';
-import {INITIAL_LOADS} from '../data/shipperData.js';
-import {TRACKABLE_SHIPMENTS} from '../data/shipmentTrackingData.js';
+import {Button, Card, CardGridSkeleton, ShipmentStatus, Textarea} from '../components/ui/index.js';
+import {apiFetch} from '../lib/api.ts';
 
-function parseRouteCities(routeText) {
-  const parts = String(routeText || '')
-    .split('→')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return {
-    pickupCity: parts[0] || 'Karachi',
-    deliveryCity: parts[1] || 'Lahore',
-  };
-}
-
-function buildDynamicShipment(shipmentId, outlet) {
-  if (!shipmentId) return null;
-
-  const loadsPool = Array.isArray(outlet?.loads) ? outlet.loads : INITIAL_LOADS;
-  const bookingsPool = Array.isArray(outlet?.activeBookings)
-    ? outlet.activeBookings
-    : [];
-  const completedPool = Array.isArray(outlet?.completedDeliveries)
-    ? outlet.completedDeliveries
-    : INITIAL_COMPLETED_DELIVERIES;
-
-  const matchedLoad =
-    loadsPool.find((l) => l.id === shipmentId) ||
-    INITIAL_LOADS.find((l) => l.id === shipmentId) ||
-    INITIAL_MARKETPLACE_LOADS.find((l) => l.id === shipmentId);
-
-  const matchedBooking = bookingsPool.find(
-    (b) => b.id === shipmentId || b.loadId === shipmentId
+function matchesShipmentRef(item, ref) {
+  if (!item || !ref) return false;
+  const normalized = ref.replace(/^BK-/, 'LD-');
+  return (
+    item.id === ref ||
+    item.loadRef === ref ||
+    item.loadRef === normalized
   );
-  const matchedCompleted = completedPool.find(
-    (c) => c.id === shipmentId || c.loadId === shipmentId
-  );
-
-  const source = matchedLoad || matchedBooking || matchedCompleted;
-  if (!source) return null;
-
-  const routeCities = parseRouteCities(source.route);
-  const pickupCity = matchedLoad?.pickupCity || routeCities.pickupCity;
-  const deliveryCity = matchedLoad?.deliveryCity || routeCities.deliveryCity;
-  const isDelivered =
-    matchedLoad?.status === 'Delivered' || Boolean(matchedCompleted);
-  const isOpen = matchedLoad?.status === 'Open for Bids' || Boolean(
-    INITIAL_MARKETPLACE_LOADS.find((m) => m.id === shipmentId)
-  );
-  const status = isDelivered
-    ? 'Delivered'
-    : isOpen
-    ? 'Open for Bids'
-    : 'In Transit';
-  const currentStep = isDelivered ? 5 : isOpen ? 1 : 4;
-  const resolvedId = shipmentId.startsWith('SHP-')
-    ? shipmentId
-    : `SHP-${shipmentId.replace(/^[A-Z]+-/, '')}`;
-  const loadRef = matchedBooking?.loadId || matchedCompleted?.loadId || matchedLoad?.id || shipmentId;
-  const carrierName =
-    matchedLoad?.carrierName ||
-    (isOpen ? 'Awaiting Carrier Assignment' : 'Al-Madina Freight Carriers');
-  const driverName =
-    matchedLoad?.driverName ||
-    matchedBooking?.driverName ||
-    (isOpen ? 'Pending Dispatch' : 'Asif Ali Baloch');
-  const driverPhone =
-    matchedLoad?.driverPhone || (isOpen ? 'Assigned on booking' : '0334-8821940');
-  const vehiclePlate =
-    matchedCompleted?.vehiclePlate ||
-    matchedBooking?.vehiclePlate?.split('·')[0].trim() ||
-    (isOpen ? 'Pending Selection' : 'LHR-8841');
-  const amount = Number(
-    matchedLoad?.budgetPkr ||
-      matchedBooking?.agreedPricePkr ||
-      matchedCompleted?.agreedPricePkr ||
-      125000
-  );
-  const pickupDate = matchedLoad?.pickupDate || '2026-11-26';
-  const checkpoint = isDelivered
-    ? `Delivered · ${deliveryCity} Terminal`
-    : matchedLoad?.currentCheckpoint ||
-      matchedBooking?.checkpoint ||
-      `${pickupCity} Dispatch Gate`;
-
-  return {
-    id: resolvedId,
-    loadRef,
-    status,
-    currentStep,
-    pickupLocation: {
-      city: pickupCity,
-      address:
-        matchedLoad?.pickupAddress || `${pickupCity} Industrial Freight Zone`,
-    },
-    destination: {
-      city: deliveryCity,
-      address:
-        matchedLoad?.deliveryAddress || `${deliveryCity} Logistics Terminal`,
-    },
-    corridor: matchedLoad?.highway || `${pickupCity} – ${deliveryCity} Highway Corridor`,
-    currentCheckpoint: checkpoint,
-    cargo: {
-      category:
-        matchedLoad?.cargoCategory ||
-        matchedBooking?.cargoSummary?.split('·')[0]?.trim() ||
-        matchedCompleted?.cargoSummary?.split('·')[0]?.trim() ||
-        'Commercial Freight',
-      weightTons: matchedLoad?.cargoWeight || 14,
-      packaging: matchedLoad?.truckType || 'Standard Commercial Consignment',
-      notes:
-        matchedLoad?.instructions ||
-        'Standard commercial dock handling and digital bilty sign-off.',
-    },
-    carrier: {
-      companyName: carrierName,
-      city: pickupCity,
-      dispatchPhone: '042-37721904',
-      rating: '4.8',
-    },
-    driver: {
-      name: driverName,
-      phone: driverPhone,
-      license: isOpen ? 'HTV Assigned on Dispatch' : 'HTV-PK-55419',
-    },
-    vehicle: {
-      plate: vehiclePlate,
-      type: matchedLoad?.truckType || 'Commercial Freight Carrier',
-    },
-    bookingAmountPkr: amount,
-    pickupDate,
-    expectedDeliveryDate: matchedCompleted?.deliveredAt || pickupDate,
-    timeline: [
-      {
-        step: 1,
-        title: 'Booking Confirmed',
-        timestamp: isOpen ? 'Awaiting Bid Acceptance' : `${pickupDate} · 08:30 PKT`,
-        detail: isOpen
-          ? `Load ${loadRef} is open for carrier quotes at PKR ${amount.toLocaleString()}.`
-          : `Confirmed consignment ${loadRef} at PKR ${amount.toLocaleString()}.`,
-      },
-      {
-        step: 2,
-        title: 'Driver Assigned',
-        timestamp: currentStep >= 2 ? `${pickupDate} · 09:45 PKT` : 'Pending',
-        detail:
-          currentStep >= 2
-            ? `Driver ${driverName} & vehicle ${vehiclePlate} assigned.`
-            : 'Driver and vehicle will be assigned upon bid confirmation.',
-      },
-      {
-        step: 3,
-        title: 'Shipment Picked Up',
-        timestamp: currentStep >= 3 ? `${pickupDate} · 11:15 PKT` : 'Pending',
-        detail:
-          currentStep >= 3
-            ? `Cargo loaded and cleared ${pickupCity} terminal gate.`
-            : `Scheduled pickup from ${pickupCity}.`,
-      },
-      {
-        step: 4,
-        title: 'In Transit',
-        timestamp: currentStep >= 4 ? 'Corridor Active' : 'Pending',
-        detail: checkpoint,
-      },
-      {
-        step: 5,
-        title: 'Delivered',
-        timestamp: isDelivered
-          ? matchedLoad?.deliveredAt || matchedCompleted?.deliveredAt || 'Delivered'
-          : `Expected ${deliveryCity} Arrival`,
-        detail: isDelivered
-          ? `Consignment unloaded and signed off at ${deliveryCity}.`
-          : `Awaiting arrival and digital bilty sign-off at ${deliveryCity}.`,
-      },
-    ],
-    activityHistory: [
-      {
-        id: `EVT-DYN-1-${loadRef}`,
-        time: isDelivered ? 'Confirmed' : 'Latest Update',
-        title: isDelivered
-          ? `Delivery Confirmed at ${deliveryCity}`
-          : isOpen
-          ? `Load ${loadRef} Published (${pickupCity} → ${deliveryCity})`
-          : `Checkpoint: ${checkpoint}`,
-        description: isDelivered
-          ? 'Digital bilty signed and archived in shipment history.'
-          : isOpen
-          ? 'Open for carrier freight quotes.'
-          : 'Highway transit active with assigned carrier.',
-      },
-    ],
-    deliveryProof: isDelivered
-      ? {
-          biltyRef: `BLT-${loadRef.replace(/\D/g, '') || '77400'}`,
-          receivedBy: `${deliveryCity} Warehouse Supervisor`,
-          signedAt:
-            matchedLoad?.deliveredAt ||
-            matchedCompleted?.deliveredAt ||
-            'Confirmed',
-          condition: 'Full consignment delivered intact',
-        }
-      : null,
-  };
 }
 
 export function ShipmentDetailsPage({
@@ -231,16 +35,14 @@ export function ShipmentDetailsPage({
 }) {
   const {shipmentId} = useParams();
   const outlet = useOutletContext() || {};
+  const refreshWorkspace = outlet?.refreshWorkspace;
 
-  const [shipments, setShipments] = useState(TRACKABLE_SHIPMENTS);
-
-  const findExisting = (id, list) =>
-    list.find((s) => s.id === id || s.loadRef === id);
-
-  const [selectedId, setSelectedId] = useState(() => {
-    const preset = findExisting(shipmentId, TRACKABLE_SHIPMENTS);
-    return preset ? preset.id : TRACKABLE_SHIPMENTS[0].id;
-  });
+  const [shipments, setShipments] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [advancing, setAdvancing] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   // Contact Carrier modal state
   const [contactOpen, setContactOpen] = useState(false);
@@ -249,26 +51,52 @@ export function ShipmentDetailsPage({
   const [copiedPhone, setCopiedPhone] = useState('');
 
   useEffect(() => {
-    if (!shipmentId) return;
-    const matchInState = findExisting(shipmentId, shipments);
-    if (matchInState) {
-      setSelectedId(matchInState.id);
-      return;
+    let active = true;
+
+    async function loadShipments() {
+      setLoading(true);
+      setFetchError('');
+      setActionError('');
+      try {
+        const listRes = await apiFetch('/api/shipments');
+        let list = Array.isArray(listRes?.shipments) ? listRes.shipments : [];
+
+        let matched = shipmentId
+          ? list.find((item) => matchesShipmentRef(item, shipmentId))
+          : list[0];
+
+        if (shipmentId && !matched) {
+          const singleRes = await apiFetch(
+            `/api/shipments/${encodeURIComponent(shipmentId)}`
+          );
+          if (singleRes?.shipment) {
+            matched = singleRes.shipment;
+            list = [
+              matched,
+              ...list.filter((item) => item.id !== matched.id),
+            ];
+          }
+        }
+
+        if (!active) return;
+        setShipments(list);
+        setSelectedId(matched?.id || list[0]?.id || '');
+      } catch (err) {
+        if (!active) return;
+        setFetchError(err.message || 'Unable to load shipment details.');
+      } finally {
+        if (active) setLoading(false);
+      }
     }
-    const synthesized = buildDynamicShipment(shipmentId, outlet);
-    if (synthesized) {
-      setShipments((prev) => {
-        if (findExisting(shipmentId, prev)) return prev;
-        return [synthesized, ...prev];
-      });
-      setSelectedId(synthesized.id);
-    }
+
+    loadShipments();
+    return () => {
+      active = false;
+    };
   }, [shipmentId]);
 
   const shipment =
-    shipments.find((s) => s.id === selectedId) ||
-    buildDynamicShipment(shipmentId, outlet) ||
-    shipments[0];
+    shipments.find((s) => s.id === selectedId) || shipments[0] || null;
 
   useEffect(() => {
     if (!contactOpen) return undefined;
@@ -282,50 +110,34 @@ export function ShipmentDetailsPage({
   function handleSelectShipment(id) {
     setSelectedId(id);
     setMessageSent(false);
+    setActionError('');
   }
 
-  function handleAdvanceDemoStatus() {
-    if (shipment.currentStep >= 5) return;
+  async function handleAdvanceStatus() {
+    if (!shipment || shipment.currentStep >= 5 || !shipment.canAdvance) return;
 
-    const nextStep = shipment.currentStep + 1;
-    const isNowDelivered = nextStep === 5;
-
-    setShipments((prev) => {
-      const exists = prev.some((item) => item.id === shipment.id);
-      const baseList = exists ? prev : [shipment, ...prev];
-      return baseList.map((item) => {
-        if (item.id !== shipment.id) return item;
-        return {
-          ...item,
-          currentStep: nextStep,
-          status: isNowDelivered ? 'Delivered' : 'In Transit',
-          currentCheckpoint: isNowDelivered
-            ? `Delivered · ${item.destination.city} Terminal`
-            : item.currentCheckpoint,
-          activityHistory: [
-            {
-              id: `EVT-${Date.now()}`,
-              time: 'Just now (Demo Update)',
-              title: isNowDelivered
-                ? `Delivery Confirmed at ${item.destination.city}`
-                : `Milestone ${nextStep} Completed`,
-              description: isNowDelivered
-                ? 'Signed digital bilty logged and warehouse receipt recorded.'
-                : 'Updated shipment milestone in local React state.',
-            },
-            ...item.activityHistory,
-          ],
-          deliveryProof: isNowDelivered
-            ? {
-                biltyRef: `BLT-${Math.floor(10000 + Math.random() * 89999)}`,
-                receivedBy: 'Warehouse Receiving Supervisor',
-                signedAt: 'Today · Confirmed',
-                condition: 'Full consignment delivered intact',
-              }
-            : item.deliveryProof,
-        };
-      });
-    });
+    setAdvancing(true);
+    setActionError('');
+    try {
+      const res = await apiFetch(
+        `/api/shipments/${encodeURIComponent(shipment.id)}/advance`,
+        {method: 'POST'}
+      );
+      if (res?.shipment) {
+        setShipments((prev) =>
+          prev.map((item) =>
+            item.id === res.shipment.id ? res.shipment : item
+          )
+        );
+      }
+      if (typeof refreshWorkspace === 'function') {
+        refreshWorkspace().catch(() => {});
+      }
+    } catch (err) {
+      setActionError(err.message || 'Unable to update shipment milestone right now.');
+    } finally {
+      setAdvancing(false);
+    }
   }
 
   function handleCopyPhone(phone) {
@@ -343,24 +155,71 @@ export function ShipmentDetailsPage({
     setCarrierMessage('');
   }
 
+  const wrapperClass = standalone
+    ? 'bg-[#F4F6F8] min-h-[calc(100vh-4rem)] py-8'
+    : '';
+  const containerClass = standalone
+    ? 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6'
+    : 'space-y-6';
+
+  if (loading) {
+    return (
+      <div className={wrapperClass}>
+        <div className={containerClass}>
+          <Link
+            to={backTo}
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{backLabel}</span>
+          </Link>
+          <CardGridSkeleton count={2} />
+        </div>
+      </div>
+    );
+  }
+
+  if (fetchError || !shipment) {
+    return (
+      <div className={wrapperClass}>
+        <div className={containerClass}>
+          <Link
+            to={backTo}
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{backLabel}</span>
+          </Link>
+
+          <Card padding="lg" surface="white" className="text-center py-12">
+            <div className="mx-auto h-11 w-11 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3.5">
+              <AlertCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <h1 className="font-display text-lg font-bold text-[#0B192C]">
+              Shipment Record Unavailable
+            </h1>
+            <p className="mt-1.5 text-sm text-[#475569] max-w-md mx-auto">
+              {fetchError || 'No matching shipment was found for your account.'}
+            </p>
+            <div className="mt-5">
+              <Link to={backTo}>
+                <Button variant="accent" size="sm">
+                  {backLabel}
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   const isDelivered = shipment.currentStep >= 5 || shipment.status === 'Delivered';
 
   return (
-    <div
-      className={
-        standalone
-          ? 'bg-[#F4F6F8] min-h-[calc(100vh-4rem)] py-8'
-          : ''
-      }
-    >
-      <div
-        className={
-          standalone
-            ? 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6'
-            : 'space-y-6'
-        }
-      >
-        {/* Top Bar: Back Link + Sample Shipment Switcher + Contact Carrier */}
+    <div className={wrapperClass}>
+      <div className={containerClass}>
+        {/* Top Bar: Back Link + Consignment Switcher + Contact Carrier */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <Link
@@ -371,43 +230,47 @@ export function ShipmentDetailsPage({
               <span>{backLabel}</span>
             </Link>
 
-            <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">
-              |
-            </span>
+            {shipments.length > 1 ? (
+              <>
+                <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">
+                  |
+                </span>
 
-            {/* Quick Demo Consignment Switcher */}
-            <div
-              role="group"
-              aria-label="Switch sample shipment"
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[4px] bg-white border border-[#D8E0E8]"
-            >
-              {shipments.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectShipment(item.id)}
-                  className={[
-                    'min-h-[32px] px-2.5 rounded-[3px] font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
-                    selectedId === item.id
-                      ? 'bg-[#0B192C] text-[#E0A82E]'
-                      : 'text-[#475569] hover:text-[#0B192C] hover:bg-[#F4F6F8]',
-                  ].join(' ')}
+                <div
+                  role="group"
+                  aria-label="Switch shipment"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[4px] bg-white border border-[#D8E0E8]"
                 >
-                  {item.id}
-                </button>
-              ))}
-            </div>
+                  {shipments.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectShipment(item.id)}
+                      className={[
+                        'min-h-[32px] px-2.5 rounded-[3px] font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
+                        selectedId === item.id
+                          ? 'bg-[#0B192C] text-[#E0A82E]'
+                          : 'text-[#475569] hover:text-[#0B192C] hover:bg-[#F4F6F8]',
+                      ].join(' ')}
+                    >
+                      {item.id}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {!isDelivered ? (
+            {!isDelivered && shipment.canAdvance ? (
               <Button
                 variant="secondary"
                 size="sm"
                 leftIcon={CheckCircle2}
-                onClick={handleAdvanceDemoStatus}
+                disabled={advancing}
+                onClick={handleAdvanceStatus}
               >
-                Simulate Delivery
+                {advancing ? 'Updating...' : 'Advance Milestone'}
               </Button>
             ) : null}
             <Button
@@ -423,6 +286,15 @@ export function ShipmentDetailsPage({
             </Button>
           </div>
         </div>
+
+        {actionError ? (
+          <div
+            role="alert"
+            className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-sm text-[#B91C1C]"
+          >
+            {actionError}
+          </div>
+        ) : null}
 
         {/* Main Summary Header Panel */}
         <Card padding="lg" surface="white">
@@ -758,7 +630,7 @@ export function ShipmentDetailsPage({
           </div>
         </div>
 
-        {/* Contact Carrier Demo Modal */}
+        {/* Contact Carrier Modal */}
         {contactOpen ? (
           <div
             role="dialog"
@@ -831,7 +703,7 @@ export function ShipmentDetailsPage({
               <form onSubmit={handleSendCarrierMessage} className="mt-4 space-y-4">
                 <Textarea
                   id="carrier-dispatch-note"
-                  label="Quick Dispatch Note (Demo)"
+                  label="Quick Dispatch Note"
                   rows={3}
                   placeholder="Share gate entry code, warehouse supervisor phone, or unloading slot..."
                   value={carrierMessage}
@@ -847,7 +719,7 @@ export function ShipmentDetailsPage({
                     className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Demo message queued for {shipment.carrier.companyName}.</span>
+                    <span>Dispatch note queued for {shipment.carrier.companyName}.</span>
                   </div>
                 ) : null}
 

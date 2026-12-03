@@ -18,6 +18,8 @@ export function CarrierLoadDetailsPage() {
   const [estimatedDeliveryTime, setEstimatedDeliveryTime] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submittedBid, setSubmittedBid] = useState(null);
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export function CarrierLoadDetailsPage() {
     setEstimatedDeliveryTime('');
     setMessage('');
     setErrors({});
+    setSubmitError('');
     setSubmittedBid(null);
   }, [loadId, load?.budgetPkr]);
 
@@ -34,7 +37,7 @@ export function CarrierLoadDetailsPage() {
       <Card padding="lg" className="text-center">
         <h1 className="font-display text-xl font-bold text-[#0B192C]">Load Not Found</h1>
         <p className="mt-2 text-sm text-[#475569]">
-          The requested load reference ({loadId}) is no longer active in this session.
+          The requested load reference ({loadId}) is no longer active.
         </p>
         <div className="mt-6">
           <Button
@@ -57,7 +60,7 @@ export function CarrierLoadDetailsPage() {
     }
   }
 
-  function handleBidSubmit(event) {
+  async function handleBidSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
 
@@ -77,15 +80,23 @@ export function CarrierLoadDetailsPage() {
       return;
     }
 
-    const created = submitBid({
-      load,
-      offeredPricePkr: priceNum,
-      estimatedDeliveryTime,
-      message,
-    });
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const created = await submitBid({
+        load,
+        offeredPricePkr: priceNum,
+        estimatedDeliveryTime,
+        message,
+      });
 
-    setSubmittedBid(created);
-    setErrors({});
+      setSubmittedBid(created);
+      setErrors({});
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to submit bid.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -244,13 +255,15 @@ export function CarrierLoadDetailsPage() {
                 </div>
               ) : (
                 <form onSubmit={handleBidSubmit} noValidate className="mt-5 space-y-4">
-                  {Object.keys(errors).length > 0 ? (
+                  {submitError || Object.keys(errors).length > 0 ? (
                     <div
                       role="alert"
                       className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
                     >
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>Please complete all bid fields before submitting.</span>
+                      <span>
+                        {submitError || 'Please complete all bid fields before submitting.'}
+                      </span>
                     </div>
                   ) : null}
 
@@ -318,9 +331,10 @@ export function CarrierLoadDetailsPage() {
                       type="submit"
                       variant="accent"
                       size="lg"
+                      disabled={submitting}
                       rightIcon={ArrowRight}
                     >
-                      Submit Bid
+                      {submitting ? 'Submitting Bid...' : 'Submit Bid'}
                     </Button>
                   </div>
                 </form>

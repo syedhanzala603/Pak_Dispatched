@@ -8,17 +8,39 @@ export function ReceivedBidsPage() {
   const {bids, acceptBid, declineBid} = useOutletContext();
   const [filter, setFilter] = useState('Pending');
   const [notice, setNotice] = useState('');
+  const [errorBanner, setErrorBanner] = useState('');
+  const [busyBidId, setBusyBidId] = useState('');
 
   const filteredBids = bids.filter((bid) => {
     if (filter === 'All') return true;
     return bid.status === filter;
   });
 
-  function handleAccept(bid) {
-    acceptBid(bid.id);
-    setNotice(
-      `Assigned ${bid.carrierName} to ${bid.loadId} (${bid.route}) at PKR ${bid.bidAmountPkr.toLocaleString()}.`
-    );
+  async function handleAccept(bid) {
+    setBusyBidId(bid.id);
+    setErrorBanner('');
+    try {
+      await acceptBid(bid.id);
+      setNotice(
+        `Assigned ${bid.carrierName} to ${bid.loadId} (${bid.route}) at PKR ${bid.bidAmountPkr.toLocaleString()}.`
+      );
+    } catch (error) {
+      setErrorBanner(error instanceof Error ? error.message : 'Failed to accept bid.');
+    } finally {
+      setBusyBidId('');
+    }
+  }
+
+  async function handleDecline(bidId) {
+    setBusyBidId(bidId);
+    setErrorBanner('');
+    try {
+      await declineBid(bidId);
+    } catch (error) {
+      setErrorBanner(error instanceof Error ? error.message : 'Failed to decline bid.');
+    } finally {
+      setBusyBidId('');
+    }
   }
 
   return (
@@ -55,6 +77,15 @@ export function ReceivedBidsPage() {
           ))}
         </div>
       </div>
+
+      {errorBanner ? (
+        <div
+          role="alert"
+          className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-sm text-[#B91C1C]"
+        >
+          {errorBanner}
+        </div>
+      ) : null}
 
       {notice ? (
         <div
@@ -160,7 +191,8 @@ export function ReceivedBidsPage() {
                       variant="ghost"
                       size="sm"
                       leftIcon={X}
-                      onClick={() => declineBid(bid.id)}
+                      disabled={busyBidId === bid.id}
+                      onClick={() => handleDecline(bid.id)}
                     >
                       Decline
                     </Button>
@@ -168,9 +200,10 @@ export function ReceivedBidsPage() {
                       variant="accent"
                       size="sm"
                       leftIcon={Check}
+                      disabled={busyBidId === bid.id}
                       onClick={() => handleAccept(bid)}
                     >
-                      Accept Bid
+                      {busyBidId === bid.id ? 'Assigning...' : 'Accept Bid'}
                     </Button>
                   </div>
                 ) : null}

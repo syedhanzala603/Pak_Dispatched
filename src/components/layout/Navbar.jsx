@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom';
-import {LogOut, Menu, Truck, User, X} from 'lucide-react';
-import {getDashboardPathForRole, useAuth} from '../../context/AuthContext.jsx';
+import {LogOut, Menu, ShieldCheck, Truck, User, X} from 'lucide-react';
+import {getPostLoginPath, useAuth} from '../../context/AuthContext.jsx';
 import {BRAND, NAV_LINKS} from '../../styles/tokens.js';
 import {Button} from '../ui/Button.jsx';
 
@@ -10,7 +10,7 @@ export function Navbar() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const {user, isAuthenticated, logout} = useAuth();
+  const {user, isAuthenticated, needsOnboarding, needsVerification, logout} = useAuth();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -46,13 +46,17 @@ export function Navbar() {
     navigate('/sign-up');
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     setMobileOpen(false);
-    logout();
+    await logout();
     navigate('/');
   }
 
-  const dashboardPath = user ? getDashboardPathForRole(user.accountType) : '/';
+  const dashboardPath = needsOnboarding
+    ? '/sign-up'
+    : user
+    ? getPostLoginPath(user)
+    : '/';
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#D8E0E8]">
@@ -101,16 +105,39 @@ export function Navbar() {
 
         {/* Right: Auth / Portal Actions */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {isAuthenticated && user ? (
+          {(isAuthenticated || needsOnboarding) && user ? (
             <div className="hidden lg:flex items-center gap-2.5">
-              <Link
-                to={dashboardPath}
-                className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] transition-colors whitespace-nowrap shrink-0 max-w-[190px]"
-                title="Open Dashboard"
-              >
-                <User className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
-                <span className="truncate">{user.name}</span>
-              </Link>
+              {user.isAdmin ? (
+                <Link
+                  to="/admin"
+                  className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
+                  <span>Admin Portal</span>
+                </Link>
+              ) : null}
+              {!needsOnboarding || !user.isAdmin ? (
+                <Link
+                  to={dashboardPath}
+                  className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] transition-colors whitespace-nowrap shrink-0 max-w-[210px]"
+                  title={
+                    needsOnboarding
+                      ? 'Complete Account Setup'
+                      : needsVerification
+                      ? 'View Verification Status'
+                      : 'Open Dashboard'
+                  }
+                >
+                  <User className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    {needsOnboarding
+                      ? 'Complete Setup'
+                      : needsVerification
+                      ? 'Verification Status'
+                      : user.name}
+                  </span>
+                </Link>
+              ) : null}
               <Button
                 variant="secondary"
                 size="sm"
@@ -175,19 +202,40 @@ export function Navbar() {
             ))}
           </nav>
 
-          {isAuthenticated && user ? (
+          {(isAuthenticated || needsOnboarding) && user ? (
             <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-2.5">
-              <Link
-                to={dashboardPath}
-                onClick={() => setMobileOpen(false)}
-                className="min-h-[42px] px-3 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
-              >
-                <span className="inline-flex items-center gap-2 truncate">
-                  <User className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{user.name}</span>
-                </span>
-                <span className="text-xs text-[#0B192C] shrink-0">Dashboard</span>
-              </Link>
+              {user.isAdmin ? (
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileOpen(false)}
+                  className="min-h-[42px] px-3 rounded-[4px] bg-[#FEF9EC] border border-[#E0A82E] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
+                    <span>Admin Verification Portal</span>
+                  </span>
+                  <span className="text-xs text-[#B47B14]">Admin</span>
+                </Link>
+              ) : null}
+              {!needsOnboarding || !user.isAdmin ? (
+                <Link
+                  to={dashboardPath}
+                  onClick={() => setMobileOpen(false)}
+                  className="min-h-[42px] px-3 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
+                >
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <User className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{user.name}</span>
+                  </span>
+                  <span className="text-xs text-[#0B192C] shrink-0">
+                    {needsOnboarding
+                      ? 'Setup'
+                      : needsVerification
+                      ? 'Verification'
+                      : 'Dashboard'}
+                  </span>
+                </Link>
+              ) : null}
               <Button
                 variant="secondary"
                 size="md"

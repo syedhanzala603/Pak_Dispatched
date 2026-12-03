@@ -1,112 +1,146 @@
-import {useState} from 'react';
-import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom';
-import {AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Info} from 'lucide-react';
-import {Button, Card, Checkbox, Input} from '../components/ui/index.js';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Info,
+  ShieldCheck,
+} from 'lucide-react';
+import { Button, Card, Input } from '../components/ui/index.js';
 import {
   canAccessPath,
-  getDashboardPathForRole,
+  getPostLoginPath,
   useAuth,
 } from '../context/AuthContext.jsx';
-import {BRAND} from '../styles/tokens.js';
-
-function isValidEmailOrPhone(value) {
-  const trimmed = value.trim();
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const digitsOnly = trimmed.replace(/[\s\-+()]/g, '');
-  const phoneRegex = /^(92|0)?3\d{9}$|^\d{10,13}$/;
-  return emailRegex.test(trimmed) || phoneRegex.test(digitsOnly);
-}
+import { BRAND } from '../styles/tokens.js';
 
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const {isAuthenticated, user, hasRegisteredAccounts, login} = useAuth();
+  const {
+    isAuthenticated,
+    needsOnboarding,
+    user,
+    loading,
+    signInWithEmail,
+    signInWithGoogle,
+  } = useAuth();
 
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [errors, setErrors] = useState({});
+  const [submittingMethod, setSubmittingMethod] = useState('');
   const [formBannerError, setFormBannerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Forgot password inline demo state
-  const [forgotMode, setForgotMode] = useState(false);
-  const [resetIdentifier, setResetIdentifier] = useState('');
-  const [resetError, setResetError] = useState('');
-  const [resetSent, setResetSent] = useState(false);
-
   const requestedFrom = location.state?.from;
 
-  if (isAuthenticated && user && !successMessage) {
-    const destination =
-      requestedFrom && canAccessPath(user.accountType, requestedFrom)
-        ? requestedFrom
-        : getDashboardPathForRole(user.accountType);
+  if (!loading && user?.isAdmin && !requestedFrom) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (!loading && user?.isAdmin && (requestedFrom?.startsWith('/admin') || needsOnboarding)) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (!loading && needsOnboarding) {
+    return <Navigate to="/sign-up" replace />;
+  }
+
+  if (!loading && isAuthenticated && user && !successMessage) {
+    const canResumeRequested =
+      requestedFrom &&
+      (requestedFrom.startsWith('/admin')
+        ? user.isAdmin
+        : (user.isAdmin || user.verificationStatus === 'Verified') &&
+          canAccessPath(user.accountType, requestedFrom));
+    const destination = canResumeRequested ? requestedFrom : getPostLoginPath(user);
     return <Navigate to={destination} replace />;
   }
 
-  function handleFieldChange(field, value) {
-    if (field === 'identifier') setIdentifier(value);
-    if (field === 'password') setPassword(value);
-    if (errors[field]) {
-      setErrors((prev) => ({...prev, [field]: ''}));
-    }
-    if (formBannerError) setFormBannerError('');
-  }
-
-  function handleSignInSubmit(event) {
-    event.preventDefault();
-    const nextErrors = {};
-
-    if (!identifier.trim()) {
-      nextErrors.identifier = 'Enter your registered email or mobile number.';
-    } else if (!isValidEmailOrPhone(identifier)) {
-      nextErrors.identifier =
-        'Enter a valid email address or Pakistani phone number (e.g. 0300-1234567).';
-    }
-
-    if (!password) {
-      nextErrors.password = 'Enter your password.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      setFormBannerError('Please enter your email/phone and password.');
+  function handlePostSignIn(signedInUser) {
+    if (
+      signedInUser.isAdmin &&
+      (!requestedFrom || requestedFrom.startsWith('/admin') || !signedInUser.onboarded)
+    ) {
+      setSuccessMessage(
+        `Signed in as Administrator (${signedInUser.email}). Opening Admin Portal...`
+      );
+      navigate('/admin', { replace: true });
       return;
     }
 
-    const result = login(identifier, password);
+    if (!signedInUser.onboarded) {
+      navigate('/sign-up', { replace: true });
+      return;
+    }
+
+    if (!signedInUser.isAdmin && signedInUser.verificationStatus !== 'Verified') {
+      setSuccessMessage(
+        `Signed in as ${signedInUser.name}. Opening your Verification Status Tracker...`
+      );
+      navigate('/verification-status', { replace: true });
+      return;
+    }
+
+    const targetPath =
+      requestedFrom &&
+      (requestedFrom.startsWith('/admin')
+        ? signedInUser.isAdmin
+        : canAccessPath(signedInUser.accountType, requestedFrom))
+        ? requestedFrom
+        : getPostLoginPath(signedInUser);
+
+    setSuccessMessage(
+      `Signed in as ${signedInUser.name}. Redirecting to your workspace...`
+    );
+    navigate(targetPath, { replace: true });
+  }
+
+  async function handleEmailSignIn(event) {
+    event.preventDefault();
+    setFormBannerError('');
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setFormBannerError('Enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setFormBannerError('Enter your password.');
+      return;
+    }
+
+    setSubmittingMethod('email');
+    const result = await signInWithEmail({ email: cleanEmail, password });
+    setSubmittingMethod('');
+
     if (!result.ok) {
-      setErrors({});
       setFormBannerError(result.error);
       return;
     }
 
-    setErrors({});
-    setFormBannerError('');
-
-    const targetPath =
-      requestedFrom && canAccessPath(result.user.accountType, requestedFrom)
-        ? requestedFrom
-        : getDashboardPathForRole(result.user.accountType);
-
-    setSuccessMessage(
-      `Signed in as ${result.user.name}. Redirecting to your workspace...`
-    );
-
-    navigate(targetPath, {replace: true});
+    handlePostSignIn(result.user);
   }
 
-  function handleForgotSubmit(event) {
-    event.preventDefault();
-    if (!resetIdentifier.trim() || !isValidEmailOrPhone(resetIdentifier)) {
-      setResetError('Enter a valid email or phone number to preview a password reset.');
+  async function handleGoogleSignIn() {
+    setFormBannerError('');
+    setSubmittingMethod('google');
+    const result = await signInWithGoogle();
+    setSubmittingMethod('');
+
+    if (!result.ok) {
+      setFormBannerError(result.error);
       return;
     }
-    setResetError('');
-    setResetSent(true);
+
+    handlePostSignIn(result.user);
   }
+
+  const isBusy = Boolean(submittingMethod) || loading;
 
   return (
     <section className="py-12 lg:py-16 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
@@ -138,231 +172,170 @@ export function SignInPage() {
 
             <div className="px-6 sm:px-8 py-5 border-t border-[#223650] bg-[#0F233C] space-y-2.5 text-xs text-[#CBD5E1]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#94A3B8]">Account Storage</span>
-                <span className="font-mono text-white">Browser Local Demo</span>
+                <span className="text-[#94A3B8]">Sign-In Methods</span>
+                <span className="font-mono text-white">Email &amp; Password · Google</span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[#94A3B8]">Portal Roles</span>
-                <span className="font-mono text-white">Shipper · Carrier</span>
+                <span className="font-mono text-white">Shipper · Carrier · Admin</span>
               </div>
               <p className="pt-2 border-t border-[#223650] text-[11px] text-[#94A3B8] leading-relaxed">
-                Sign in with an account registered via Get Started on this browser. No external
-                server or database is connected.
+                Sign in with your registered company email and password, or use Google
+                Sign-In for instant portal access.
               </p>
             </div>
           </div>
 
-          {/* Right White Form Card */}
+          {/* Right White Card */}
           <div className="lg:col-span-7">
-            <Card padding="lg" surface="white" className="h-full">
-              {!forgotMode ? (
-                <div>
-                  <div className="pb-5 border-b border-[#E2E8F0]">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B192C]">
-                      Sign In
-                    </h2>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      Enter your saved email or phone number and password to continue.
-                    </p>
+            <Card padding="lg" surface="white" className="h-full flex flex-col justify-between">
+              <div>
+                <div className="pb-5 border-b border-[#E2E8F0]">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B192C]">
+                    Sign In to Pak Dispatched
+                  </h2>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    Enter your email and password, or continue with your Google account.
+                  </p>
+                </div>
+
+                {requestedFrom ? (
+                  <div
+                    role="status"
+                    className="mt-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                  >
+                    <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+                    <span>
+                      Please sign in to access{' '}
+                      <strong className="font-mono text-[#0B192C]">{requestedFrom}</strong>.
+                    </span>
                   </div>
+                ) : null}
 
-                  {requestedFrom ? (
-                    <div
-                      role="status"
-                      className="mt-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                {formBannerError ? (
+                  <div
+                    role="alert"
+                    className="mt-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{formBannerError}</span>
+                  </div>
+                ) : null}
+
+                {successMessage ? (
+                  <div
+                    role="status"
+                    className="mt-5 rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span className="font-medium">{successMessage}</span>
+                  </div>
+                ) : null}
+
+                <form onSubmit={handleEmailSignIn} noValidate className="mt-6 space-y-4">
+                  <Input
+                    id="signin-email"
+                    type="email"
+                    label="Email Address"
+                    placeholder="operations@company.pk"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (formBannerError) setFormBannerError('');
+                    }}
+                  />
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="signin-password"
+                      className="block text-xs font-semibold text-[#0F1E33]"
                     >
-                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
-                      <span>
-                        Please sign in to access{' '}
-                        <strong className="font-mono text-[#0B192C]">{requestedFrom}</strong>.
-                      </span>
-                    </div>
-                  ) : null}
-
-                  {!hasRegisteredAccounts ? (
-                    <div className="mt-5 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#475569]">
-                      <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B47B14]" aria-hidden="true" />
-                      <span>
-                        No demo account is registered on this browser yet.{' '}
-                        <Link
-                          to="/sign-up"
-                          className="font-bold text-[#0B192C] underline hover:text-[#B47B14]"
-                        >
-                          Create a Shipper or Carrier account
-                        </Link>{' '}
-                        first to test portal access.
-                      </span>
-                    </div>
-                  ) : null}
-
-                  <form onSubmit={handleSignInSubmit} noValidate className="mt-6 space-y-4">
-                    {formBannerError ? (
-                      <div
-                        role="alert"
-                        className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
-                      >
-                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{formBannerError}</span>
-                      </div>
-                    ) : null}
-
-                    {successMessage ? (
-                      <div
-                        role="status"
-                        className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#0F766E]"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span className="font-medium">{successMessage}</span>
-                      </div>
-                    ) : null}
-
-                    <Input
-                      id="signin-identifier"
-                      name="identifier"
-                      type="text"
-                      label="Email or Phone Number"
-                      placeholder="dispatch@company.pk or 0300-1234567"
-                      required
-                      value={identifier}
-                      onChange={(e) => handleFieldChange('identifier', e.target.value)}
-                      error={errors.identifier}
-                      autoComplete="username"
-                    />
-
-                    <Input
-                      id="signin-password"
-                      name="password"
-                      type={showPassword ? 'text' : 'password'}
-                      label="Password"
-                      placeholder="Enter your password"
-                      required
-                      value={password}
-                      onChange={(e) => handleFieldChange('password', e.target.value)}
-                      error={errors.password}
-                      autoComplete="current-password"
-                      rightElement={
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" aria-hidden="true" />
-                          ) : (
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      }
-                    />
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <Checkbox
-                        id="remember-me"
-                        label="Remember session"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
+                      Password <span className="text-[#B91C1C]">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="signin-password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          if (formBannerError) setFormBannerError('');
+                        }}
+                        className="w-full min-h-[42px] px-3.5 pr-10 rounded-[4px] bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C]"
                       />
-
                       <button
                         type="button"
-                        onClick={() => {
-                          setForgotMode(true);
-                          setResetIdentifier(identifier);
-                          setResetError('');
-                          setResetSent(false);
-                        }}
-                        className="text-xs font-semibold text-[#0B192C] hover:text-[#B47B14] transition-colors cursor-pointer"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
                       >
-                        Forgot password?
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        )}
                       </button>
                     </div>
+                  </div>
 
-                    <div className="pt-2">
-                      <Button
-                        type="submit"
-                        variant="accent"
-                        size="lg"
-                        fullWidth
-                        rightIcon={ArrowRight}
-                      >
-                        Sign In
-                      </Button>
-                    </div>
-                  </form>
-
-                  <div className="mt-7 pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                    <span className="text-[#475569]">New to Pak Dispatched?</span>
-                    <Link
-                      to="/sign-up"
-                      className="font-bold text-[#0B192C] hover:text-[#B47B14] inline-flex items-center gap-1.5 transition-colors"
+                  <div className="pt-1">
+                    <Button
+                      type="submit"
+                      variant="accent"
+                      size="lg"
+                      fullWidth
+                      disabled={isBusy}
+                      rightIcon={ArrowRight}
                     >
-                      <span>Create Account</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                      {submittingMethod === 'email'
+                        ? 'Signing in...'
+                        : 'Sign In with Email'}
+                    </Button>
                   </div>
+                </form>
+
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-[#E2E8F0]" />
+                  <span className="text-xs font-semibold text-[#64748B]">OR</span>
+                  <div className="h-px flex-1 bg-[#E2E8F0]" />
                 </div>
-              ) : (
-                <div>
-                  <div className="pb-5 border-b border-[#E2E8F0]">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B192C]">
-                      Reset Password
-                    </h2>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      Enter your business email or phone number to preview a password recovery
-                      request.
-                    </p>
-                  </div>
 
-                  <form onSubmit={handleForgotSubmit} noValidate className="mt-6 space-y-4">
-                    <Input
-                      id="reset-identifier"
-                      type="text"
-                      label="Registered Email or Phone Number"
-                      placeholder="dispatch@company.pk or 0300-1234567"
-                      required
-                      value={resetIdentifier}
-                      onChange={(e) => {
-                        setResetIdentifier(e.target.value);
-                        if (resetError) setResetError('');
-                        if (resetSent) setResetSent(false);
-                      }}
-                      error={resetError}
-                    />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  fullWidth
+                  disabled={isBusy}
+                  onClick={handleGoogleSignIn}
+                  rightIcon={ArrowRight}
+                >
+                  {submittingMethod === 'google'
+                    ? 'Signing in with Google...'
+                    : 'Continue with Google'}
+                </Button>
 
-                    {resetSent ? (
-                      <div
-                        role="status"
-                        className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-3 flex items-start gap-2.5 text-sm text-[#0F766E]"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <div>
-                          <p className="font-semibold text-[#0B192C]">
-                            Demo Recovery Instructions Ready
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#475569]">
-                            In a live deployment, a recovery code would be sent to{' '}
-                            <span className="font-semibold text-[#0B192C]">{resetIdentifier}</span>.
-                          </p>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => setForgotMode(false)}
-                      >
-                        Back to Sign In
-                      </Button>
-                      <Button type="submit" variant="accent" rightIcon={ArrowRight}>
-                        Send Reset Link
-                      </Button>
-                    </div>
-                  </form>
+                <div className="mt-5 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-3 flex items-start gap-2.5 text-xs text-[#475569]">
+                  <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Both Email/Password and Google accounts are protected with server-verified sessions and role-based portal access.
+                  </span>
                 </div>
-              )}
+              </div>
+
+              <div className="mt-7 pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                <span className="text-[#475569]">Registering a new company or fleet?</span>
+                <Link
+                  to="/sign-up"
+                  className="font-bold text-[#0B192C] hover:text-[#B47B14] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Create Shipper or Carrier Account</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
             </Card>
           </div>
         </div>

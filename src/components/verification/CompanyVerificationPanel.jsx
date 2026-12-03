@@ -1,0 +1,406 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileText,
+  ShieldAlert,
+  ShieldCheck,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { Button, Card, Input, VerificationBadge } from '../ui/index.js';
+
+const MAX_DOC_BYTES = Math.floor(1.5 * 1024 * 1024);
+const ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'application/pdf',
+]);
+
+function isSafeImageDoc(doc) {
+  return (
+    doc &&
+    typeof doc.mimeType === 'string' &&
+    doc.mimeType.startsWith('image/') &&
+    typeof doc.dataUrl === 'string' &&
+    doc.dataUrl.startsWith('data:image/')
+  );
+}
+
+function isSafePdfDoc(doc) {
+  return (
+    doc &&
+    doc.mimeType === 'application/pdf' &&
+    typeof doc.dataUrl === 'string' &&
+    doc.dataUrl.startsWith('data:application/pdf')
+  );
+}
+
+export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitted }) {
+  const { user, submitCompanyVerification } = useAuth();
+  const fileInputRef = useRef(null);
+
+  const [ntnNumber, setNtnNumber] = useState(user?.ntnNumber || '');
+  const [registrationNumber, setRegistrationNumber] = useState(user?.registrationNumber || '');
+  const [pendingUploadDoc, setPendingUploadDoc] = useState(undefined);
+  const [previewDoc, setPreviewDoc] = useState(user?.verificationDoc || null);
+  const [errors, setErrors] = useState({});
+  const [bannerError, setBannerError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setNtnNumber(user.ntnNumber || '');
+    setRegistrationNumber(user.registrationNumber || '');
+    setPreviewDoc(user.verificationDoc || null);
+    setPendingUploadDoc(undefined);
+  }, [user]);
+
+  const status = user?.verificationStatus || 'Unverified';
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBannerError('');
+    setSuccessMsg('');
+
+    const mime = (file.type || '').toLowerCase();
+    if (!ALLOWED_MIME_TYPES.has(mime)) {
+      setErrors((prev) => ({
+        ...prev,
+        doc: 'Upload a PNG, JPG, WebP, or PDF certificate only.',
+      }));
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_DOC_BYTES) {
+      setErrors((prev) => ({
+        ...prev,
+        doc: 'Document size must be 1.5 MB or smaller.',
+      }));
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      const docObj = {
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        mimeType: mime === 'image/jpg' ? 'image/jpeg' : mime,
+        dataUrl,
+      };
+      setPendingUploadDoc(docObj);
+      setPreviewDoc(docObj);
+      setErrors((prev) => ({ ...prev, doc: '' }));
+    };
+    reader.onerror = () => {
+      setErrors((prev) => ({ ...prev, doc: 'Unable to read selected file.' }));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleClearNewFile() {
+    setPendingUploadDoc(null);
+    setPreviewDoc(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setBannerError('');
+    setSuccessMsg('');
+
+    const cleanNtn = ntnNumber.trim();
+    const cleanReg = registrationNumber.trim();
+    const nextErrors = {};
+
+    if (cleanNtn.length < 5 || cleanNtn.length > 30 || !/^[A-Za-z0-9-]+$/.test(cleanNtn)) {
+      nextErrors.ntnNumber = 'Enter a valid FBR NTN (e.g., 1948271-6).';
+    }
+    if (cleanReg.length < 3 || cleanReg.length > 50 || !/^[A-Za-z0-9-/.\s]+$/.test(cleanReg)) {
+      nextErrors.registrationNumber = 'Enter a valid SECP, Chamber, or Transport Permit number.';
+    }
+
+    if (!pendingUploadDoc && !previewDoc) {
+      nextErrors.doc = 'Attach your FBR NTN or company registration certificate (PNG, JPG, WebP, or PDF).';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        ntnNumber: cleanNtn,
+        registrationNumber: cleanReg,
+      };
+      if (pendingUploadDoc !== undefined) {
+        payload.verificationDoc = pendingUploadDoc;
+      }
+      const updatedUser = await submitCompanyVerification(payload);
+      setPendingUploadDoc(undefined);
+      setSuccessMsg(
+        'Company verification details submitted. Status is now Pending Administrator Review.'
+      );
+      onSubmitted?.(updatedUser);
+    } catch (error) {
+      setBannerError(
+        error instanceof Error ? error.message : 'Unable to submit company verification.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Card padding="lg" id="company-verification">
+      <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-base font-semibold text-[#0B192C]">
+            Company Verification &amp; NTN Compliance
+          </h2>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Submit your FBR NTN and business registration details for {roleLabel.toLowerCase()} verification by Pak Dispatched Admin.
+          </p>
+        </div>
+
+        <VerificationBadge status={status} />
+      </div>
+
+      {/* Status Notice Banner */}
+      <div className="mt-4">
+        {status === 'Verified' ? (
+          <div className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex items-start gap-3 text-xs text-[#0F766E]">
+            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold text-[#0B192C]">
+                Organization Verified for Marketplace Operations
+              </p>
+              <p>
+                Approved {user?.verificationReviewedAt ? `on ${user.verificationReviewedAt}` : ''}
+                {user?.verificationReviewedBy ? ` by ${user.verificationReviewedBy}` : ''}.
+                {user?.verificationNotes ? ` Note: ${user.verificationNotes}` : ''}
+              </p>
+            </div>
+          </div>
+        ) : status === 'Pending' ? (
+          <div className="rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-3 text-xs text-[#854D0E]">
+            <Clock className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold text-[#0B192C]">
+                Verification Under Administrator Review
+              </p>
+              <p>
+                Submitted {user?.verificationSubmittedAt || 'recently'}. An administrator is reviewing your NTN and registration certificate. You may update details below if needed.
+              </p>
+            </div>
+          </div>
+        ) : status === 'Rejected' ? (
+          <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-start gap-3 text-xs text-[#B91C1C]">
+            <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold text-[#0B192C]">
+                Verification Returned — Action Required
+              </p>
+              <p>
+                {user?.verificationNotes ||
+                  'Your previous submission requires corrected NTN or registration documentation.'}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-4 py-3 flex items-start gap-3 text-xs text-[#475569]">
+            <FileText className="h-4 w-4 shrink-0 mt-0.5 text-[#0B192C]" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold text-[#0B192C]">
+                Verification Not Yet Submitted
+              </p>
+              <p>
+                Provide your FBR NTN and SECP / Chamber / Transport registration number below to request a Verified Company badge.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5">
+        {bannerError ? (
+          <div
+            role="alert"
+            className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{bannerError}</span>
+          </div>
+        ) : null}
+
+        {successMsg ? (
+          <div
+            role="status"
+            className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="font-semibold text-[#0B192C]">{successMsg}</span>
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Input
+            id="verification-ntn"
+            label="FBR NTN Number"
+            placeholder="e.g., 1948271-6"
+            required
+            value={ntnNumber}
+            onChange={(e) => {
+              setNtnNumber(e.target.value);
+              if (errors.ntnNumber) setErrors((prev) => ({ ...prev, ntnNumber: '' }));
+              setSuccessMsg('');
+            }}
+            error={errors.ntnNumber}
+            hint="National Tax Number registered with FBR."
+          />
+
+          <Input
+            id="verification-reg-number"
+            label="SECP / Chamber / Fleet Permit No."
+            placeholder="e.g., SECP-0084912 or LHR-TPT-4821"
+            required
+            value={registrationNumber}
+            onChange={(e) => {
+              setRegistrationNumber(e.target.value);
+              if (errors.registrationNumber) {
+                setErrors((prev) => ({ ...prev, registrationNumber: '' }));
+              }
+              setSuccessMsg('');
+            }}
+            error={errors.registrationNumber}
+            hint="Company incorporation, chamber membership, or carrier route permit."
+          />
+        </div>
+
+        {/* Document Upload */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="verification-doc-input"
+              className="block text-xs font-semibold text-[#0F1E33]"
+            >
+              NTN / Registration Certificate <span className="text-[#B91C1C]">*</span>
+            </label>
+            <span className="text-[11px] text-[#64748B]">
+              PNG, JPG, WebP, or PDF · Max 1.5 MB
+            </span>
+          </div>
+
+          <div className="rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="h-9 w-9 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#0B192C] truncate">
+                  {previewDoc ? previewDoc.name : 'Upload scanned NTN or registration document'}
+                </p>
+                <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                  {previewDoc
+                    ? `${previewDoc.sizeKb} KB · ${previewDoc.mimeType}`
+                    : 'Helps administrators verify your company faster'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <input
+                ref={fileInputRef}
+                id="verification-doc-input"
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {previewDoc ? 'Replace File' : 'Choose File'}
+              </Button>
+              {previewDoc ? (
+                <button
+                  type="button"
+                  onClick={handleClearNewFile}
+                  aria-label="Remove verification document"
+                  className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {errors.doc ? (
+            <p className="text-xs font-medium text-[#B91C1C]">{errors.doc}</p>
+          ) : null}
+
+          {previewDoc && (isSafeImageDoc(previewDoc) || isSafePdfDoc(previewDoc)) ? (
+            <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#0B192C] truncate">
+                  Attached Preview: {previewDoc.name}
+                </span>
+                <a
+                  href={previewDoc.dataUrl}
+                  download={previewDoc.name}
+                  className="inline-flex items-center gap-1 font-semibold text-[#B47B14] hover:text-[#0B192C] shrink-0"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download</span>
+                </a>
+              </div>
+              {isSafeImageDoc(previewDoc) ? (
+                <img
+                  src={previewDoc.dataUrl}
+                  alt="Uploaded company verification certificate"
+                  className="max-h-56 w-auto rounded-[4px] border border-[#E2E8F0] object-contain"
+                />
+              ) : (
+                <iframe
+                  src={previewDoc.dataUrl}
+                  title="Verification PDF Preview"
+                  className="w-full h-56 rounded-[4px] border border-[#E2E8F0]"
+                />
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-[#64748B]">
+            Submitting or updating compliance details marks your status as Pending Review.
+          </p>
+          <Button type="submit" variant="accent" disabled={submitting} leftIcon={ShieldCheck}>
+            {submitting
+              ? 'Submitting Verification...'
+              : status === 'Unverified'
+              ? 'Submit for Admin Verification'
+              : 'Update & Resubmit Verification'}
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}

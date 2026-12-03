@@ -1,0 +1,155 @@
+import { useRef } from 'react';
+import { FileText, Upload, X } from 'lucide-react';
+import { Button } from '../ui/index.js';
+
+const MAX_DOC_BYTES = Math.floor(1.5 * 1024 * 1024);
+const ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'application/pdf',
+]);
+
+export function KycDocumentUpload({
+  id,
+  label,
+  hint,
+  required = false,
+  value = null,
+  existingFileName = '',
+  error = '',
+  onChange,
+  onError,
+}) {
+  const inputRef = useRef(null);
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const mime = (file.type || '').toLowerCase();
+    if (!ALLOWED_MIME_TYPES.has(mime)) {
+      onError?.('Upload a PNG, JPG, WebP, or PDF file only.');
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_DOC_BYTES) {
+      onError?.('File size must be 1.5 MB or smaller.');
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      onChange?.({
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        mimeType: mime === 'image/jpg' ? 'image/jpeg' : mime,
+        dataUrl,
+      });
+      onError?.('');
+    };
+    reader.onerror = () => {
+      onError?.('Unable to read the selected file.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleClear() {
+    onChange?.(null);
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+  }
+
+  const displayName = value?.name || existingFileName;
+  const isImagePreview =
+    value &&
+    typeof value.mimeType === 'string' &&
+    value.mimeType.startsWith('image/') &&
+    typeof value.dataUrl === 'string' &&
+    value.dataUrl.startsWith('data:image/');
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="block text-xs font-semibold text-[#0F1E33]">
+          {label}
+          {required ? <span className="text-[#B91C1C] ml-0.5">*</span> : null}
+        </label>
+        <span className="text-[11px] text-[#64748B]">PNG, JPG, WebP, PDF · Max 1.5 MB</span>
+      </div>
+
+      <div
+        className={[
+          'rounded-[4px] border border-dashed bg-[#F4F6F8] p-3 flex items-center justify-between gap-3',
+          error ? 'border-[#FECACA] bg-[#FEF2F2]/40' : 'border-[#CBD5E1]',
+        ].join(' ')}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="h-8 w-8 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+            {displayName ? (
+              <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+            ) : (
+              <Upload className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#0B192C] truncate">
+              {displayName || hint || 'Select compliance document'}
+            </p>
+            <p className="text-[11px] text-[#64748B] font-mono tabular-nums truncate">
+              {value
+                ? `${value.sizeKb} KB · ${value.mimeType}`
+                : existingFileName
+                ? 'Previously uploaded file on record'
+                : 'Required for fleet compliance'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <input
+            ref={inputRef}
+            id={id}
+            type="file"
+            accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+          >
+            {displayName ? 'Replace' : 'Upload'}
+          </Button>
+          {value ? (
+            <button
+              type="button"
+              onClick={handleClear}
+              aria-label={`Remove ${label}`}
+              className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {isImagePreview ? (
+        <img
+          src={value.dataUrl}
+          alt={`${label} preview`}
+          className="h-24 w-auto rounded-[4px] border border-[#D8E0E8] bg-white object-contain p-1"
+        />
+      ) : null}
+
+      {error ? <p className="text-xs font-medium text-[#B91C1C]">{error}</p> : null}
+    </div>
+  );
+}

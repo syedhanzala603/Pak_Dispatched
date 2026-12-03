@@ -11,6 +11,7 @@ export function MyLoadsPage() {
   const {loads, removeLoad} = useOutletContext();
   const [statusFilter, setStatusFilter] = useState('All');
   const [query, setQuery] = useState(() => searchParams.get('q') || '');
+  const [deletingId, setDeletingId] = useState('');
 
   useEffect(() => {
     const qParam = searchParams.get('q');
@@ -18,6 +19,15 @@ export function MyLoadsPage() {
       setQuery(qParam);
     }
   }, [searchParams]);
+
+  async function handleDelete(loadId) {
+    setDeletingId(loadId);
+    try {
+      await removeLoad(loadId);
+    } finally {
+      setDeletingId('');
+    }
+  }
 
   const filteredLoads = loads.filter((load) => {
     const matchesStatus = statusFilter === 'All' || load.status === statusFilter;
@@ -177,9 +187,10 @@ export function MyLoadsPage() {
                           </Link>
                           <button
                             type="button"
-                            onClick={() => removeLoad(load.id)}
+                            disabled={deletingId === load.id}
+                            onClick={() => handleDelete(load.id)}
                             aria-label={`Delete load ${load.id}`}
-                            className="min-h-[32px] min-w-[32px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                            className="min-h-[32px] min-w-[32px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>

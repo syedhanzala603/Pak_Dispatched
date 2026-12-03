@@ -32,6 +32,8 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
   const [replyMessage, setReplyMessage] = useState('');
   const [replyError, setReplyError] = useState('');
   const [replyFeedback, setReplyFeedback] = useState('');
+  const [submittingReply, setSubmittingReply] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const basePath =
     accountType === 'carrier' ? '/dashboard/carrier' : '/dashboard/shipper';
@@ -86,7 +88,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
         .toLowerCase()
         .endsWith('.pdf'));
 
-  function handleSendReply(event) {
+  async function handleSendReply(event) {
     event.preventDefault();
     const cleaned = replyMessage.trim();
     if (!cleaned) {
@@ -98,19 +100,35 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
       return;
     }
 
-    if (replyToComplaint) {
-      replyToComplaint(complaint.id, cleaned);
-    }
+    if (!replyToComplaint) return;
 
-    setReplyMessage('');
+    setSubmittingReply(true);
     setReplyError('');
-    setReplyFeedback('Your reply has been saved to this ticket in browser storage.');
+    setReplyFeedback('');
+    try {
+      await replyToComplaint(complaint.id, cleaned);
+      setReplyMessage('');
+      setReplyFeedback('Your reply has been saved to this support ticket.');
+    } catch (err) {
+      setReplyError(err.message || 'Unable to post reply right now.');
+    } finally {
+      setSubmittingReply(false);
+    }
   }
 
-  function handleStatusChange(nextStatus, note) {
+  async function handleStatusChange(nextStatus, note) {
     if (!updateComplaintStatus) return;
-    updateComplaintStatus(complaint.id, nextStatus, note);
-    setReplyFeedback(`Complaint status updated locally to "${nextStatus}".`);
+    setUpdatingStatus(true);
+    setReplyError('');
+    setReplyFeedback('');
+    try {
+      await updateComplaintStatus(complaint.id, nextStatus, note);
+      setReplyFeedback(`Complaint status updated to "${nextStatus}".`);
+    } catch (err) {
+      setReplyError(err.message || 'Unable to update ticket status right now.');
+    } finally {
+      setUpdatingStatus(false);
+    }
   }
 
   return (
@@ -133,10 +151,11 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 variant="secondary"
                 size="sm"
                 leftIcon={CheckCircle2}
+                disabled={updatingStatus}
                 onClick={() =>
                   handleStatusChange(
                     'Resolved',
-                    'Marked resolved by account holder in demo center.'
+                    'Marked resolved by account holder.'
                   )
                 }
               >
@@ -146,10 +165,11 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 type="button"
                 variant="ghost"
                 size="sm"
+                disabled={updatingStatus}
                 onClick={() =>
                   handleStatusChange(
                     'Closed',
-                    'Ticket closed by account holder in demo center.'
+                    'Ticket closed by account holder.'
                   )
                 }
               >
@@ -162,6 +182,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               variant="secondary"
               size="sm"
               leftIcon={RotateCcw}
+              disabled={updatingStatus}
               onClick={() =>
                 handleStatusChange(
                   'Under Review',
@@ -339,7 +360,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 </h2>
               </div>
               <span className="text-[11px] text-[#64748B]">
-                Frontend Demo Support Simulation
+                Dispatch Support Thread
               </span>
             </div>
 
@@ -372,7 +393,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                               isSupport ? 'text-[#B47B14]' : 'text-[#64748B]',
                             ].join(' ')}
                           >
-                            · {isSupport ? 'Demo Support' : 'Account Holder'}
+                            · {isSupport ? 'Support Desk' : 'Account Holder'}
                           </span>
                         </div>
                         <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
@@ -425,10 +446,10 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] text-[#64748B]">
-                  Replies save immediately to browser storage and trigger a sample demo reply.
+                  Replies are saved directly to your support ticket record.
                 </p>
-                <Button type="submit" variant="accent" size="sm" rightIcon={Send}>
-                  Send Reply
+                <Button type="submit" variant="accent" size="sm" rightIcon={Send} disabled={submittingReply}>
+                  {submittingReply ? 'Sending...' : 'Send Reply'}
                 </Button>
               </div>
             </form>

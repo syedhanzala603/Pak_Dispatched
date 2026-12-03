@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
 import {ArrowRight, Clock, Gavel, Search, Trash2} from 'lucide-react';
 import {Button, Card} from '../../components/ui/index.js';
@@ -5,6 +6,16 @@ import {Button, Card} from '../../components/ui/index.js';
 export function CarrierMyBidsPage() {
   const navigate = useNavigate();
   const {myBids, withdrawBid} = useOutletContext();
+  const [withdrawingId, setWithdrawingId] = useState('');
+
+  async function handleWithdraw(bidId) {
+    setWithdrawingId(bidId);
+    try {
+      await withdrawBid(bidId);
+    } finally {
+      setWithdrawingId('');
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -89,10 +100,11 @@ export function CarrierMyBidsPage() {
                     {bid.status === 'Pending' ? (
                       <button
                         type="button"
-                        onClick={() => withdrawBid(bid.id)}
+                        disabled={withdrawingId === bid.id}
+                        onClick={() => handleWithdraw(bid.id)}
                         aria-label={`Withdraw bid ${bid.id}`}
                         title="Withdraw bid"
-                        className="min-h-[36px] min-w-[36px] rounded-[4px] border border-[#CBD5E1] bg-white inline-flex items-center justify-center text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] transition-colors cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] rounded-[4px] border border-[#CBD5E1] bg-white inline-flex items-center justify-center text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>

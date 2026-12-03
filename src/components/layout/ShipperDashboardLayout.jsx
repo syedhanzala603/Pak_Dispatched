@@ -1,5 +1,5 @@
-import {useEffect, useState} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ClipboardList,
   Gavel,
@@ -7,23 +7,13 @@ import {
   LayoutDashboard,
   MessageSquareWarning,
   PackagePlus,
+  ShieldCheck,
   Truck,
   User,
 } from 'lucide-react';
-import {
-  INITIAL_ACTIVITY,
-  INITIAL_BIDS,
-  INITIAL_LOADS,
-  INITIAL_SHIPPER_PROFILE,
-} from '../../data/shipperData.js';
-import {useAuth} from '../../context/AuthContext.jsx';
-import {
-  formatComplaintTimestamp,
-  loadUserComplaints,
-  saveUserComplaint,
-  updateUserComplaint,
-} from '../../utils/complaintsStorage.js';
-import {DashboardShell} from './DashboardShell.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { apiFetch } from '../../lib/api.ts';
+import { DashboardShell } from './DashboardShell.jsx';
 
 const ROUTE_TITLES = {
   '/dashboard/shipper': 'Overview',
@@ -46,173 +36,109 @@ const OPEN_COMPLAINT_STATUSES = new Set([
 export function ShipperDashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const {user, logout, updateSessionProfile} = useAuth();
+  const { user, logout, updateSessionProfile } = useAuth();
 
   const [profile, setProfile] = useState(() => ({
-    businessName: user?.companyName || INITIAL_SHIPPER_PROFILE.businessName,
-    contactPerson:
-      user?.contactPerson || user?.name || INITIAL_SHIPPER_PROFILE.contactPerson,
-    email: user?.email || INITIAL_SHIPPER_PROFILE.email,
-    phone: user?.phone || INITIAL_SHIPPER_PROFILE.phone,
-    city: user?.city || INITIAL_SHIPPER_PROFILE.city,
-    businessAddress:
-      user?.businessAddress || INITIAL_SHIPPER_PROFILE.businessAddress,
+    businessName: user?.companyName || '',
+    contactPerson: user?.contactPerson || user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    city: user?.city || '',
+    businessAddress: user?.businessAddress || '',
+    preferences: user?.preferences || {},
   }));
 
   useEffect(() => {
     if (!user) return;
-    setProfile((prev) => ({
-      ...prev,
-      businessName: user.companyName || prev.businessName,
-      contactPerson: user.contactPerson || user.name || prev.contactPerson,
-      email: user.email || prev.email,
-      phone: user.phone || prev.phone,
-      city: user.city || prev.city,
-      businessAddress: user.businessAddress || prev.businessAddress,
-    }));
+    setProfile({
+      businessName: user.companyName || '',
+      contactPerson: user.contactPerson || user.name || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      city: user.city || '',
+      businessAddress: user.businessAddress || '',
+      preferences: user.preferences || {},
+    });
   }, [user]);
 
-  const [loads, setLoads] = useState(INITIAL_LOADS);
-  const [bids, setBids] = useState(INITIAL_BIDS);
-  const [activities, setActivities] = useState(INITIAL_ACTIVITY);
-  const [complaints, setComplaints] = useState(() =>
-    loadUserComplaints({
-      userId: user?.id,
-      accountType: 'shipper',
-      userName: user?.contactPerson || user?.name,
-      organizationName: user?.companyName,
-    })
-  );
+  const [loads, setLoads] = useState([]);
+  const [bids, setBids] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [complaints, setComplaints] = useState([]);
+  const [workspaceLoading, setWorkspaceLoading] = useState(true);
+
+  const loadWorkspace = useCallback(async () => {
+    try {
+      const data = await apiFetch('/api/shipper/workspace');
+      setLoads(data.loads || []);
+      setBids(data.bids || []);
+      setActivities(data.activities || []);
+      setComplaints(data.complaints || []);
+    } catch (error) {
+      console.error('Failed to load shipper workspace:', error);
+    } finally {
+      setWorkspaceLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!user?.id) {
-      setComplaints([]);
-      return;
-    }
-    setComplaints(
-      loadUserComplaints({
-        userId: user.id,
-        accountType: 'shipper',
-        userName: user.contactPerson || user.name,
-        organizationName: user.companyName,
-      })
-    );
-  }, [user?.id, user?.name, user?.contactPerson, user?.companyName]);
+    if (!user?.dbId) return;
+    loadWorkspace();
+  }, [user?.dbId, loadWorkspace]);
 
-  function addLoad(newLoadPayload) {
-    const nextNum = 9409 + loads.length;
-    const createdLoad = {
-      id: `LD-${nextNum}`,
-      ...newLoadPayload,
-      status: 'Open for Bids',
-      bidsCount: 0,
-      carrierName: null,
-      createdAt: 'Just now',
-    };
-
-    setLoads((prev) => [createdLoad, ...prev]);
-    setActivities((prev) => [
-      {
-        id: `ACT-${Date.now()}`,
-        title: `Load posted: ${createdLoad.id} (${createdLoad.pickupCity} → ${createdLoad.deliveryCity})`,
-        detail: `${createdLoad.cargoWeight} Tons · ${createdLoad.cargoCategory} · Budget PKR ${Number(
-          createdLoad.budgetPkr
-        ).toLocaleString()}`,
-        time: 'Just now',
-        type: 'bid',
-      },
-      ...prev,
-    ]);
+  async function addLoad(newLoadPayload) {
+    const data = await apiFetch('/api/shipper/loads', {
+      method: 'POST',
+      body: JSON.stringify(newLoadPayload),
+    });
+    const createdLoad = data.load;
+    await loadWorkspace();
     return createdLoad;
   }
 
-  function removeLoad(loadId) {
-    setLoads((prev) => prev.filter((item) => item.id !== loadId));
-    setBids((prev) => prev.filter((b) => b.loadId !== loadId));
+  async function removeLoad(loadId) {
+    await apiFetch(`/api/shipper/loads/${encodeURIComponent(loadId)}`, {
+      method: 'DELETE',
+    });
+    await loadWorkspace();
   }
 
-  function acceptBid(bidId) {
-    const targetBid = bids.find((b) => b.id === bidId);
-    if (!targetBid) return;
-
-    setBids((prev) =>
-      prev.map((b) => {
-        if (b.id === bidId) return {...b, status: 'Accepted'};
-        if (b.loadId === targetBid.loadId && b.status === 'Pending') {
-          return {...b, status: 'Declined'};
-        }
-        return b;
-      })
-    );
-
-    setLoads((prev) =>
-      prev.map((load) =>
-        load.id === targetBid.loadId
-          ? {
-              ...load,
-              status: 'In Transit',
-              carrierName: targetBid.carrierName,
-              budgetPkr: targetBid.bidAmountPkr,
-              currentCheckpoint: `${load.pickupCity} Dispatch Gate`,
-              progressPercent: 18,
-            }
-          : load
-      )
-    );
-
-    setActivities((prev) => [
-      {
-        id: `ACT-${Date.now()}`,
-        title: `Carrier assigned to ${targetBid.loadId} (${targetBid.route})`,
-        detail: `${targetBid.carrierName} accepted at PKR ${targetBid.bidAmountPkr.toLocaleString()}.`,
-        time: 'Just now',
-        type: 'transit',
-      },
-      ...prev,
-    ]);
+  async function acceptBid(bidId) {
+    await apiFetch(`/api/shipper/bids/${encodeURIComponent(bidId)}/accept`, {
+      method: 'POST',
+    });
+    await loadWorkspace();
   }
 
-  function declineBid(bidId) {
-    setBids((prev) =>
-      prev.map((b) => (b.id === bidId ? {...b, status: 'Declined'} : b))
-    );
+  async function declineBid(bidId) {
+    await apiFetch(`/api/shipper/bids/${encodeURIComponent(bidId)}/decline`, {
+      method: 'POST',
+    });
+    await loadWorkspace();
   }
 
-  function markShipmentDelivered(loadId) {
-    const targetLoad = loads.find((l) => l.id === loadId);
-    if (!targetLoad) return;
-
-    setLoads((prev) =>
-      prev.map((load) =>
-        load.id === loadId
-          ? {
-              ...load,
-              status: 'Delivered',
-              progressPercent: 100,
-              deliveredAt: 'Today · Confirmed',
-            }
-          : load
-      )
-    );
-
-    setActivities((prev) => [
-      {
-        id: `ACT-${Date.now()}`,
-        title: `Delivery confirmed: ${targetLoad.id} (${targetLoad.pickupCity} → ${targetLoad.deliveryCity})`,
-        detail: `Consignment marked delivered at ${targetLoad.deliveryCity} terminal.`,
-        time: 'Just now',
-        type: 'delivered',
-      },
-      ...prev,
-    ]);
+  async function markShipmentDelivered(loadId) {
+    await apiFetch(`/api/shipper/loads/${encodeURIComponent(loadId)}/deliver`, {
+      method: 'POST',
+    });
+    await loadWorkspace();
   }
 
-  function updateProfile(updated) {
-    setProfile(updated);
-    updateSessionProfile(updated);
+  async function updateProfile(updated) {
+    const updatedUser = await updateSessionProfile(updated);
+    setProfile({
+      businessName: updatedUser.companyName || '',
+      contactPerson: updatedUser.contactPerson || updatedUser.name || '',
+      email: updatedUser.email || '',
+      phone: updatedUser.phone || '',
+      city: updatedUser.city || '',
+      businessAddress: updatedUser.businessAddress || '',
+      preferences: updatedUser.preferences || {},
+    });
+    return updatedUser;
   }
 
-  function addComplaint({
+  async function addComplaint({
     category,
     subject,
     description,
@@ -220,132 +146,52 @@ export function ShipperDashboardLayout() {
     priority,
     attachment,
   }) {
-    const numericIds = complaints
-      .map((c) => Number(String(c.id || '').replace(/\D+/g, '')))
-      .filter((n) => !Number.isNaN(n));
-    const nextNum = Math.max(1410, ...numericIds) + 1;
-    const now = formatComplaintTimestamp();
-    const newComplaint = {
-      id: `CMP-${nextNum}`,
-      userId: user?.id,
-      accountType: 'shipper',
-      submittedBy: profile.contactPerson || user?.name || 'Shipper User',
-      organizationName: profile.businessName || user?.companyName || 'Shipper Business',
-      category,
-      subject,
-      description,
-      relatedShipmentId: relatedShipmentId || '',
-      priority,
-      status: 'Submitted',
-      submittedAt: now,
-      attachment: attachment || null,
-      timeline: [
-        {
-          status: 'Submitted',
-          time: now,
-          note: 'Complaint submitted via Pak Dispatched Support Center (Demo).',
-        },
-      ],
-      replies: [
-        {
-          id: `REP-S-${Date.now()}`,
-          senderType: 'support',
-          senderName: 'Support Desk (Demo)',
-          time: now,
-          message:
-            'Thank you for logging this ticket in our frontend demo support center. Your complaint has been saved to your browser session with status "Submitted".',
-        },
-      ],
-    };
-
-    const nextList = saveUserComplaint(newComplaint);
-    setComplaints(nextList);
-    return newComplaint;
-  }
-
-  function replyToComplaint(complaintId, message) {
-    const now = formatComplaintTimestamp();
-    const senderName = profile.contactPerson || user?.name || 'Shipper User';
-    const nextList = updateUserComplaint({
-      userId: user?.id,
-      accountType: 'shipper',
-      complaintId,
-      updater: (item) => {
-        const shouldAdvance =
-          item.status === 'Waiting for User' || item.status === 'Submitted';
-        const nextStatus =
-          item.status === 'Waiting for User'
-            ? 'In Progress'
-            : item.status === 'Submitted'
-            ? 'Under Review'
-            : item.status;
-
-        const nextTimeline = shouldAdvance
-          ? [
-              ...(item.timeline || []),
-              {
-                status: nextStatus,
-                time: now,
-                note: 'Follow-up details received from shipper account.',
-              },
-            ]
-          : item.timeline || [];
-
-        const nextReplies = [
-          ...(item.replies || []),
-          {
-            id: `REP-U-${Date.now()}`,
-            senderType: 'user',
-            senderName,
-            time: now,
-            message,
-          },
-          {
-            id: `REP-D-${Date.now() + 1}`,
-            senderType: 'support',
-            senderName: 'Support Coordinator (Demo)',
-            time: now,
-            message:
-              'Demo update: Your follow-up message has been attached to this ticket record in browser storage.',
-          },
-        ];
-
-        return {
-          ...item,
-          status: nextStatus,
-          timeline: nextTimeline,
-          replies: nextReplies,
-        };
-      },
-    });
-    setComplaints(nextList);
-  }
-
-  function updateComplaintStatus(complaintId, nextStatus, note) {
-    const now = formatComplaintTimestamp();
-    const nextList = updateUserComplaint({
-      userId: user?.id,
-      accountType: 'shipper',
-      complaintId,
-      updater: (item) => ({
-        ...item,
-        status: nextStatus,
-        timeline: [
-          ...(item.timeline || []),
-          {
-            status: nextStatus,
-            time: now,
-            note: note || `Status updated to ${nextStatus}.`,
-          },
-        ],
+    const data = await apiFetch('/api/complaints', {
+      method: 'POST',
+      body: JSON.stringify({
+        category,
+        subject,
+        description,
+        relatedShipmentId: relatedShipmentId || '',
+        priority,
+        attachment: attachment || null,
       }),
     });
-    setComplaints(nextList);
+    setComplaints((prev) => [data.complaint, ...prev]);
+    return data.complaint;
   }
 
-  function handleLogout() {
-    logout();
-    navigate('/', {replace: true});
+  async function replyToComplaint(complaintId, message) {
+    const data = await apiFetch(
+      `/api/complaints/${encodeURIComponent(complaintId)}/reply`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ message }),
+      }
+    );
+    setComplaints((prev) =>
+      prev.map((item) => (item.id === complaintId ? data.complaint : item))
+    );
+    return data.complaint;
+  }
+
+  async function updateComplaintStatus(complaintId, nextStatus, note) {
+    const data = await apiFetch(
+      `/api/complaints/${encodeURIComponent(complaintId)}/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus, note }),
+      }
+    );
+    setComplaints((prev) =>
+      prev.map((item) => (item.id === complaintId ? data.complaint : item))
+    );
+    return data.complaint;
+  }
+
+  async function handleLogout() {
+    await logout();
+    navigate('/', { replace: true });
   }
 
   function handleSearch(query) {
@@ -373,9 +219,9 @@ export function ShipperDashboardLayout() {
     {
       title: 'Workspace',
       items: [
-        {label: 'Overview', to: '/dashboard/shipper', icon: LayoutDashboard, end: true},
-        {label: 'Post a Load', to: '/dashboard/shipper/post-load', icon: PackagePlus},
-        {label: 'My Loads', to: '/dashboard/shipper/my-loads', icon: ClipboardList},
+        { label: 'Overview', to: '/dashboard/shipper', icon: LayoutDashboard, end: true },
+        { label: 'Post a Load', to: '/dashboard/shipper/post-load', icon: PackagePlus },
+        { label: 'My Loads', to: '/dashboard/shipper/my-loads', icon: ClipboardList },
         {
           label: 'Received Bids',
           to: '/dashboard/shipper/bids',
@@ -387,15 +233,18 @@ export function ShipperDashboardLayout() {
     {
       title: 'Shipments & Account',
       items: [
-        {label: 'Active Shipments', to: '/dashboard/shipper/active', icon: Truck},
-        {label: 'Shipment History', to: '/dashboard/shipper/history', icon: History},
+        { label: 'Active Shipments', to: '/dashboard/shipper/active', icon: Truck },
+        { label: 'Shipment History', to: '/dashboard/shipper/history', icon: History },
         {
           label: 'Complaints & Support',
           to: '/dashboard/shipper/complaints',
           icon: MessageSquareWarning,
           badgeCount: openComplaintsCount,
         },
-        {label: 'Profile', to: '/dashboard/shipper/profile', icon: User},
+        { label: 'Profile', to: '/dashboard/shipper/profile', icon: User },
+        ...(user?.isAdmin
+          ? [{ label: 'Admin Verification', to: '/admin', icon: ShieldCheck }]
+          : []),
       ],
     },
   ];
@@ -423,6 +272,7 @@ export function ShipperDashboardLayout() {
       organizationName={profile.businessName}
       profilePath="/dashboard/shipper/profile"
       settingsPath="/dashboard/shipper/profile?section=settings"
+      isAdmin={Boolean(user?.isAdmin)}
       notifications={notifications}
       searchPlaceholder="Search my loads, cities, IDs..."
       onSearchSubmit={handleSearch}
@@ -433,6 +283,7 @@ export function ShipperDashboardLayout() {
         bids,
         activities,
         complaints,
+        workspaceLoading,
         addLoad,
         removeLoad,
         acceptBid,

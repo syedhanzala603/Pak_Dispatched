@@ -13,3 +13,4 @@ export {ShipmentStatus} from './ShipmentStatus.jsx';
 export {ComplaintStatusBadge, ComplaintPriorityBadge} from './ComplaintBadges.jsx';
 export {SectionHeading} from './SectionHeading.jsx';
 export {TableSkeleton, CardGridSkeleton} from './Skeleton.jsx';
+export {VerificationBadge} from './VerificationBadge.jsx';

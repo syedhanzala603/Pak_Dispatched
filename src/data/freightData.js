@@ -260,10 +260,10 @@ export const HOMEPAGE_FAQS = [
       'Confirmed bookings progress through a five-stage dispatch timeline: Booking Confirmed, Driver Assigned, Shipment Picked Up, In Transit, and Delivered, complete with checkpoint activity logs and bilty delivery proof records.',
   },
   {
-    id: 'faq-demo',
-    question: 'How does this frontend preview handle accounts and data?',
+    id: 'faq-accounts',
+    question: 'How do shippers and carriers sign in and manage accounts?',
     answer:
-      'This application is a complete frontend demonstration running locally in your browser via React state and localStorage. You can register demo Shipper or Carrier accounts, post loads, submit bids, inspect shipment milestones, and file support tickets immediately.',
+      'Sign in with Google and complete a brief organization setup as either a Commercial Shipper or a Carrier Fleet Operator. All loads, quotes, active shipments, fleet rosters, and support tickets are saved securely to your organization workspace.',
   },
 ];
 

@@ -13,6 +13,8 @@ const VARIANT_CLASSES = {
     'bg-transparent text-[#475569] border border-transparent hover:bg-[#F4F6F8] hover:text-[#0F1E33] active:bg-[#E9EEF2]',
   ghostDark:
     'bg-transparent text-[#CBD5E1] border border-transparent hover:bg-[#152D4B] hover:text-white active:bg-[#0F233C]',
+  danger:
+    'bg-[#B91C1C] text-white border border-[#B91C1C] hover:bg-[#991B1B] hover:border-[#991B1B] active:bg-[#7F1D1D]',
 };
 
 const SIZE_CLASSES = {
