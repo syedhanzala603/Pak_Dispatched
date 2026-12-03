@@ -1,39 +1,12 @@
 import { auth } from './firebase.ts';
 
-const LOCAL_TOKEN_STORAGE_KEY = 'pd_local_session_token';
-
-function readStoredToken(): string | null {
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      return window.sessionStorage.getItem(LOCAL_TOKEN_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage access errors in restricted mobile webviews
-  }
-  return null;
-}
-
-let localSessionToken: string | null = readStoredToken();
+let localSessionToken: string | null = null;
 
 export function setSessionToken(token: string | null) {
   localSessionToken = token;
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      if (token) {
-        window.sessionStorage.setItem(LOCAL_TOKEN_STORAGE_KEY, token);
-      } else {
-        window.sessionStorage.removeItem(LOCAL_TOKEN_STORAGE_KEY);
-      }
-    }
-  } catch {
-    // Ignore storage access errors
-  }
 }
 
 export function getSessionToken(): string | null {
-  if (!localSessionToken) {
-    localSessionToken = readStoredToken();
-  }
   return localSessionToken;
 }
 
@@ -44,12 +17,11 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
   }
 
   const currentUser = auth.currentUser;
-  const activeLocalToken = getSessionToken();
   if (currentUser) {
     const token = await currentUser.getIdToken();
     headers.set('Authorization', `Bearer ${token}`);
-  } else if (activeLocalToken) {
-    headers.set('Authorization', `Bearer ${activeLocalToken}`);
+  } else if (localSessionToken) {
+    headers.set('Authorization', `Bearer ${localSessionToken}`);
   }
 
   const response = await fetch(path, {

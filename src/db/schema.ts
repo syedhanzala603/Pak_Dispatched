@@ -68,6 +68,16 @@ export type GpsTrailPoint = {
   timestamp: string;
 };
 
+export type DisruptionProofPhoto = {
+  name: string;
+  sizeKb: number;
+  mimeType: string;
+  dataUrl: string | null;
+  captureMode: string;
+  capturedAt: string;
+  sha256: string;
+};
+
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').notNull().unique(),
@@ -354,6 +364,14 @@ export const shipmentDisruptions = pgTable('shipment_disruptions', {
   lng: doublePrecision('lng'),
   delayMinutes: integer('delay_minutes').notNull().default(0),
   status: text('status').notNull().default('Active'),
+  proofPhoto: jsonb('proof_photo').$type<DisruptionProofPhoto | null>(),
+  telemetrySpeedKmh: integer('telemetry_speed_kmh').notNull().default(0),
+  gpsDistanceDriftKm: doublePrecision('gps_distance_drift_km'),
+  aiVerificationStatus: text('ai_verification_status').notNull().default('Pending'),
+  aiRiskLevel: text('ai_risk_level').notNull().default('Pending'),
+  aiReasoning: text('ai_reasoning').notNull().default(''),
+  aiRedFlags: jsonb('ai_red_flags').$type<string[]>().notNull().default([]),
+  recommendedPenaltyPkr: integer('recommended_penalty_pkr').notNull().default(0),
   createdAtLabel: text('created_at_label').notNull(),
   resolvedAtLabel: text('resolved_at_label').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),

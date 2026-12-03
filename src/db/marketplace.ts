@@ -1,5 +1,11 @@
+import crypto from 'node:crypto';
 import { and, desc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
+import {
+  computeUnverifiedDelayPenaltyPkr,
+  inspectDisruptionProofWithAi,
+  isGeminiConfigured,
+} from '../lib/ai.ts';
 import { sendDisruptionAlertEmail, sendEscrowDepositEmail } from '../lib/mailer.ts';
 import {
   bids,
@@ -15,6 +21,7 @@ import {
   type ComplaintAttachment,
   type ComplaintReply,
   type ComplaintTimelineEntry,
+  type DisruptionProofPhoto,
   type GpsTrailPoint,
 } from './schema.ts';
 import { recordVerificationNotificationAndEmail } from './notifications.ts';
@@ -1127,6 +1134,14 @@ function formatDisruptionRecord(d: typeof shipmentDisruptions.$inferSelect) {
     lng: d.lng,
     delayMinutes: d.delayMinutes,
     status: d.status,
+    proofPhoto: d.proofPhoto || null,
+    telemetrySpeedKmh: d.telemetrySpeedKmh ?? 0,
+    gpsDistanceDriftKm: d.gpsDistanceDriftKm ?? null,
+    aiVerificationStatus: d.aiVerificationStatus || 'Pending',
+    aiRiskLevel: d.aiRiskLevel || 'Pending',
+    aiReasoning: d.aiReasoning || '',
+    aiRedFlags: d.aiRedFlags || [],
+    recommendedPenaltyPkr: d.recommendedPenaltyPkr ?? 0,
     reportedByName: d.reportedByName,
     reportedByRole: d.reportedByRole,
     createdAt: d.createdAtLabel,
@@ -1150,6 +1165,13 @@ function formatShipmentRecord(
 
   const contactsUnlocked = Boolean(s.contactsUnlocked);
   const fare = s.farePkr > 0 ? s.farePkr : s.bookingAmountPkr;
+  const maxPenaltyCap = Math.round(fare * 0.1);
+  const unverifiedDelayPenaltyPkr = Math.min(
+    maxPenaltyCap,
+    sortedDisruptions
+      .filter((d) => d.aiVerificationStatus !== 'Verified')
+      .reduce((acc, d) => acc + (d.recommendedPenaltyPkr || 0), 0)
+  );
   const commissionRate = s.platformCommissionRate > 0 ? s.platformCommissionRate : 3.0;
   const commissionPkr =
     s.platformCommissionPkr > 0
@@ -1223,6 +1245,8 @@ function formatShipmentRecord(
       escrowTxRef: s.escrowTxRef || '',
       escrowPaymentMethod: s.escrowPaymentMethod || 'Bank Transfer / Raast',
       invoiceNumber: invoiceNum,
+      unverifiedDelayPenaltyPkr,
+      slaGraceMinutes: 120,
       officialAccount: PAK_DISPATCHED_ESCROW_ACCOUNT,
     },
     vehicle: {
@@ -1862,55 +1886,193 @@ export async function createShipmentDisruption(
     locationLabel: string;
     lat?: number | null;
     lng?: number | null;
+    deviceSpeedKmh?: number | null;
     delayMinutes: number;
+    proofPhoto?: {
+      name: string;
+      sizeKb: number;
+      mimeType: string;
+      dataUrl: string;
+      captureMode: string;
+      capturedAt: string;
+    } | null;
   }
 ) {
   try {
-    const txResult = await db.transaction(async (tx) => {
-      const normalized = shipmentCode.replace(/^BK-/, 'LD-');
-      const joined = await tx
-        .select({ shipment: shipments, load: loads })
-        .from(shipments)
-        .innerJoin(loads, eq(shipments.loadId, loads.id))
-        .where(
-          or(
-            eq(shipments.code, shipmentCode),
-            eq(loads.code, shipmentCode),
-            eq(loads.code, normalized)
-          )
+    const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+    const preJoined = await db
+      .select({ shipment: shipments, load: loads })
+      .from(shipments)
+      .innerJoin(loads, eq(shipments.loadId, loads.id))
+      .where(
+        or(
+          eq(shipments.code, shipmentCode),
+          eq(loads.code, shipmentCode),
+          eq(loads.code, normalized)
         )
-        .limit(1);
+      )
+      .limit(1);
 
-      if (joined.length === 0) {
-        return { ok: false as const, status: 404, error: 'Shipment not found.' };
+    if (preJoined.length === 0) {
+      return { ok: false as const, status: 404, error: 'Shipment not found.' };
+    }
+
+    const { shipment: preShipment, load: preLoad } = preJoined[0];
+    const isSeededReference = preLoad.code === 'LD-9405' || preLoad.code === 'LD-9390';
+    const isAuthorized =
+      user.isAdmin ||
+      preLoad.shipperUserId === user.id ||
+      preLoad.assignedCarrierUserId === user.id ||
+      isSeededReference;
+
+    if (!isAuthorized) {
+      return {
+        ok: false as const,
+        status: 403,
+        error: 'Only the shipper, assigned carrier, or admin can report route disruptions.',
+      };
+    }
+
+    const nowStamp = formatPktTimestamp();
+    const delayMin = Math.max(0, Math.min(1440, Math.round(payload.delayMinutes)));
+    const farePkr =
+      preShipment.farePkr > 0 ? preShipment.farePkr : preShipment.bookingAmountPkr;
+
+    let storedProof: DisruptionProofPhoto | null = null;
+    const duplicatePhotoAlerts: string[] = [];
+
+    if (payload.proofPhoto?.dataUrl) {
+      const sha256 = crypto
+        .createHash('sha256')
+        .update(payload.proofPhoto.dataUrl)
+        .digest('hex');
+
+      storedProof = {
+        name: payload.proofPhoto.name,
+        sizeKb: payload.proofPhoto.sizeKb,
+        mimeType: payload.proofPhoto.mimeType,
+        dataUrl: payload.proofPhoto.dataUrl,
+        captureMode: payload.proofPhoto.captureMode || 'file_camera',
+        capturedAt: payload.proofPhoto.capturedAt || nowStamp,
+        sha256,
+      };
+
+      const dupMatches = await db
+        .select({
+          code: shipmentDisruptions.code,
+          shipmentId: shipmentDisruptions.shipmentId,
+        })
+        .from(shipmentDisruptions)
+        .where(sql`${shipmentDisruptions.proofPhoto}->>'sha256' = ${sha256}`)
+        .limit(5);
+
+      for (const dup of dupMatches) {
+        duplicatePhotoAlerts.push(
+          `Identical photo already submitted in alert ${dup.code} (Shipment #${dup.shipmentId}).`
+        );
       }
+    }
 
-      const { shipment, load } = joined[0];
-      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
-      const isAuthorized =
-        user.isAdmin ||
-        load.shipperUserId === user.id ||
-        load.assignedCarrierUserId === user.id ||
-        isSeededReference;
+    const speedFromDevice =
+      typeof payload.deviceSpeedKmh === 'number' && !Number.isNaN(payload.deviceSpeedKmh)
+        ? Math.max(0, Math.round(payload.deviceSpeedKmh))
+        : null;
+    const effectiveSpeed =
+      speedFromDevice !== null
+        ? Math.max(speedFromDevice, preShipment.speedKmh || 0)
+        : preShipment.speedKmh || 0;
 
-      if (!isAuthorized) {
-        return {
-          ok: false as const,
-          status: 403,
-          error: 'Only the shipper, assigned carrier, or admin can report route disruptions.',
-        };
+    let gpsDriftKm: number | null = null;
+    if (
+      typeof payload.lat === 'number' &&
+      typeof payload.lng === 'number' &&
+      typeof preShipment.currentLat === 'number' &&
+      typeof preShipment.currentLng === 'number'
+    ) {
+      gpsDriftKm =
+        Math.round(
+          haversineKm(payload.lat, payload.lng, preShipment.currentLat, preShipment.currentLng) *
+            10
+        ) / 10;
+    }
+
+    const baseRedFlags: string[] = [...duplicatePhotoAlerts];
+    if (!storedProof) {
+      baseRedFlags.push('No live camera proof photo attached.');
+    } else if (storedProof.captureMode !== 'live_camera') {
+      baseRedFlags.push('Uploaded from device camera/picker instead of live in-app camera.');
+    }
+    if (
+      effectiveSpeed > 20 &&
+      (payload.category === 'Mechanical Inspection' ||
+        payload.category === 'Highway Closure' ||
+        payload.category === 'Toll / Customs Hold')
+    ) {
+      baseRedFlags.push(
+        `Telemetry shows truck moving at ${effectiveSpeed} km/h while stationary disruption reported.`
+      );
+    }
+    if (typeof gpsDriftKm === 'number' && gpsDriftKm > 25) {
+      baseRedFlags.push(
+        `Reported GPS is ${gpsDriftKm} km away from truck's active GPS telemetry.`
+      );
+    }
+
+    let aiVerificationStatus = storedProof ? 'Pending AI Review' : 'No Proof';
+    let aiRiskLevel = baseRedFlags.length > 0 ? 'High' : 'Medium';
+    let aiReasoning = storedProof
+      ? 'Live photo and telemetry locked. Configure GEMINI_API_KEY in Settings > Secrets to run automated AI visual inspection.'
+      : 'No proof photo was submitted. Delay remains unverified under SLA penalty rules.';
+    let aiRedFlags: string[] = [...baseRedFlags];
+
+    if (isGeminiConfigured()) {
+      try {
+        const aiAudit = await inspectDisruptionProofWithAi({
+          shipmentCode: preShipment.code,
+          corridor:
+            preLoad.highway || `${preLoad.pickupCity} – ${preLoad.deliveryCity} Corridor`,
+          category: payload.category,
+          severity: payload.severity,
+          title: payload.title.trim(),
+          description: payload.description.trim(),
+          locationLabel: payload.locationLabel.trim(),
+          delayMinutes: delayMin,
+          telemetrySpeedKmh: effectiveSpeed,
+          gpsDistanceDriftKm: gpsDriftKm,
+          captureMode: storedProof?.captureMode || 'none',
+          duplicatePhotoAlerts,
+          proofPhoto: storedProof,
+        });
+
+        aiVerificationStatus = aiAudit.verificationStatus;
+        aiRiskLevel = aiAudit.riskLevel;
+        aiReasoning = `${aiAudit.reasoning} (Visual: ${aiAudit.visualEvidenceDetected})`;
+        aiRedFlags = Array.from(new Set([...baseRedFlags, ...(aiAudit.redFlags || [])]));
+      } catch (aiErr) {
+        console.error('Auto AI disruption audit error:', aiErr);
+        aiVerificationStatus = 'AI Error';
+        aiReasoning =
+          aiErr instanceof Error
+            ? `AI inspection failed: ${aiErr.message}`
+            : 'AI inspection could not complete.';
       }
+    }
 
-      const nowStamp = formatPktTimestamp();
+    const recommendedPenaltyPkr = computeUnverifiedDelayPenaltyPkr({
+      farePkr,
+      delayMinutes: delayMin,
+      verificationStatus: aiVerificationStatus,
+    });
+
+    const txResult = await db.transaction(async (tx) => {
       const alertCode = `ALT-${Math.floor(10000 + Math.random() * 89999)}`;
       const reporterName =
         user.companyName || user.contactPerson || 'Verified Dispatch Partner';
       const reporterRole = user.isAdmin ? 'admin' : user.accountType || 'carrier';
-      const delayMin = Math.max(0, Math.min(1440, Math.round(payload.delayMinutes)));
 
       await tx.insert(shipmentDisruptions).values({
         code: alertCode,
-        shipmentId: shipment.id,
+        shipmentId: preShipment.id,
         reportedByUserId: user.id,
         reportedByName: reporterName,
         reportedByRole: reporterRole,
@@ -1919,10 +2081,18 @@ export async function createShipmentDisruption(
         title: payload.title.trim(),
         description: payload.description.trim(),
         locationLabel: payload.locationLabel.trim(),
-        lat: typeof payload.lat === 'number' ? payload.lat : shipment.currentLat,
-        lng: typeof payload.lng === 'number' ? payload.lng : shipment.currentLng,
+        lat: typeof payload.lat === 'number' ? payload.lat : preShipment.currentLat,
+        lng: typeof payload.lng === 'number' ? payload.lng : preShipment.currentLng,
         delayMinutes: delayMin,
         status: 'Active',
+        proofPhoto: storedProof,
+        telemetrySpeedKmh: effectiveSpeed,
+        gpsDistanceDriftKm: gpsDriftKm,
+        aiVerificationStatus,
+        aiRiskLevel,
+        aiReasoning,
+        aiRedFlags,
+        recommendedPenaltyPkr,
         createdAtLabel: nowStamp,
         resolvedAtLabel: '',
       });
@@ -1930,7 +2100,7 @@ export async function createShipmentDisruption(
       const disruptionsList = await tx
         .select()
         .from(shipmentDisruptions)
-        .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+        .where(eq(shipmentDisruptions.shipmentId, preShipment.id))
         .orderBy(desc(shipmentDisruptions.id));
 
       const totalDelayMinutes = disruptionsList
@@ -1938,24 +2108,24 @@ export async function createShipmentDisruption(
         .reduce((acc, d) => acc + (d.delayMinutes || 0), 0);
 
       const nextEta = buildDynamicEtaText({
-        status: shipment.status,
-        remainingDistanceKm: shipment.remainingDistanceKm,
-        routeDistanceKm: shipment.routeDistanceKm,
-        routeDurationMin: shipment.routeDurationMin,
-        speedKmh: shipment.speedKmh,
+        status: preShipment.status,
+        remainingDistanceKm: preShipment.remainingDistanceKm,
+        routeDistanceKm: preShipment.routeDistanceKm,
+        routeDurationMin: preShipment.routeDurationMin,
+        speedKmh: preShipment.speedKmh,
         etaDelayMinutes: totalDelayMinutes,
-        progressPercent: shipment.progressPercent,
-        fallbackEta: shipment.eta,
+        progressPercent: preShipment.progressPercent,
+        fallbackEta: preShipment.eta,
       });
 
       const nextActivity = [
         {
           id: `EVT-ALT-${Date.now()}`,
           time: nowStamp,
-          title: `${payload.severity} Disruption Alert: ${payload.title.trim()}`,
-          description: `${payload.category} at ${payload.locationLabel.trim()} (+${delayMin} min delay). ${payload.description.trim()}`,
+          title: `${payload.severity} Disruption Alert (${aiVerificationStatus}): ${payload.title.trim()}`,
+          description: `${payload.category} at ${payload.locationLabel.trim()} (+${delayMin} min delay · Speed ${effectiveSpeed} km/h). ${payload.description.trim()}`,
         },
-        ...(shipment.activityHistory || []),
+        ...(preShipment.activityHistory || []),
       ];
 
       const [updatedShipment] = await tx
@@ -1965,19 +2135,17 @@ export async function createShipmentDisruption(
           eta: nextEta,
           activityHistory: nextActivity,
         })
-        .where(eq(shipments.id, shipment.id))
+        .where(eq(shipments.id, preShipment.id))
         .returning();
 
       return {
         ok: true as const,
-        shipment: formatShipmentRecord(updatedShipment, load, disruptionsList),
+        shipment: formatShipmentRecord(updatedShipment, preLoad, disruptionsList),
         alertCode,
-        load,
+        load: preLoad,
         reporterName,
       };
     });
-
-    if (!txResult.ok) return txResult;
 
     // Best-effort email alert to counterparty on High / Critical disruptions
     if (payload.severity === 'High' || payload.severity === 'Critical') {
@@ -2004,7 +2172,7 @@ export async function createShipmentDisruption(
             title: payload.title.trim(),
             description: payload.description.trim(),
             locationLabel: payload.locationLabel.trim(),
-            delayMinutes: Math.max(0, Math.round(payload.delayMinutes)),
+            delayMinutes: delayMin,
             reportedByName: txResult.reporterName,
           }).catch((err) => console.error('Disruption email error:', err));
         }
@@ -2016,6 +2184,133 @@ export async function createShipmentDisruption(
     console.error('Database error in createShipmentDisruption:', error);
     throw new Error('Failed to create route disruption alert.', { cause: error });
   }
+}
+
+export async function runAiDisruptionAudit(
+  user: { id: number; isAdmin: boolean },
+  shipmentCode: string,
+  alertCode: string
+) {
+  const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+  const joined = await db
+    .select({ shipment: shipments, load: loads })
+    .from(shipments)
+    .innerJoin(loads, eq(shipments.loadId, loads.id))
+    .where(
+      or(
+        eq(shipments.code, shipmentCode),
+        eq(loads.code, shipmentCode),
+        eq(loads.code, normalized)
+      )
+    )
+    .limit(1);
+
+  if (joined.length === 0) {
+    return { ok: false as const, status: 404, error: 'Shipment not found.' };
+  }
+
+  const { shipment, load } = joined[0];
+  const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
+  const isAuthorized =
+    user.isAdmin ||
+    load.shipperUserId === user.id ||
+    load.assignedCarrierUserId === user.id ||
+    isSeededReference;
+
+  if (!isAuthorized) {
+    return {
+      ok: false as const,
+      status: 403,
+      error: 'You are not authorized to audit disruptions on this shipment.',
+    };
+  }
+
+  const [targetAlert] = await db
+    .select()
+    .from(shipmentDisruptions)
+    .where(
+      and(
+        eq(shipmentDisruptions.shipmentId, shipment.id),
+        eq(shipmentDisruptions.code, alertCode)
+      )
+    )
+    .limit(1);
+
+  if (!targetAlert) {
+    return { ok: false as const, status: 404, error: 'Disruption alert not found.' };
+  }
+
+  const duplicatePhotoAlerts: string[] = [];
+  if (targetAlert.proofPhoto?.sha256) {
+    const dupMatches = await db
+      .select({
+        code: shipmentDisruptions.code,
+        shipmentId: shipmentDisruptions.shipmentId,
+      })
+      .from(shipmentDisruptions)
+      .where(
+        and(
+          ne(shipmentDisruptions.id, targetAlert.id),
+          sql`${shipmentDisruptions.proofPhoto}->>'sha256' = ${targetAlert.proofPhoto.sha256}`
+        )
+      )
+      .limit(5);
+
+    for (const dup of dupMatches) {
+      duplicatePhotoAlerts.push(
+        `Identical photo already submitted in alert ${dup.code} (Shipment #${dup.shipmentId}).`
+      );
+    }
+  }
+
+  const aiAudit = await inspectDisruptionProofWithAi({
+    shipmentCode: shipment.code,
+    corridor: load.highway || `${load.pickupCity} – ${load.deliveryCity} Corridor`,
+    category: targetAlert.category,
+    severity: targetAlert.severity,
+    title: targetAlert.title,
+    description: targetAlert.description,
+    locationLabel: targetAlert.locationLabel,
+    delayMinutes: targetAlert.delayMinutes,
+    telemetrySpeedKmh: targetAlert.telemetrySpeedKmh,
+    gpsDistanceDriftKm: targetAlert.gpsDistanceDriftKm,
+    captureMode: targetAlert.proofPhoto?.captureMode || 'none',
+    duplicatePhotoAlerts,
+    proofPhoto: targetAlert.proofPhoto || null,
+  });
+
+  const mergedFlags = Array.from(
+    new Set([...duplicatePhotoAlerts, ...(aiAudit.redFlags || [])])
+  );
+  const farePkr = shipment.farePkr > 0 ? shipment.farePkr : shipment.bookingAmountPkr;
+  const recommendedPenaltyPkr = computeUnverifiedDelayPenaltyPkr({
+    farePkr,
+    delayMinutes: targetAlert.delayMinutes,
+    verificationStatus: aiAudit.verificationStatus,
+  });
+
+  await db
+    .update(shipmentDisruptions)
+    .set({
+      aiVerificationStatus: aiAudit.verificationStatus,
+      aiRiskLevel: aiAudit.riskLevel,
+      aiReasoning: `${aiAudit.reasoning} (Visual: ${aiAudit.visualEvidenceDetected})`,
+      aiRedFlags: mergedFlags,
+      recommendedPenaltyPkr,
+    })
+    .where(eq(shipmentDisruptions.id, targetAlert.id));
+
+  const disruptionsList = await db
+    .select()
+    .from(shipmentDisruptions)
+    .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+    .orderBy(desc(shipmentDisruptions.id));
+
+  return {
+    ok: true as const,
+    shipment: formatShipmentRecord(shipment, load, disruptionsList),
+    audit: aiAudit,
+  };
 }
 
 export async function resolveShipmentDisruption(

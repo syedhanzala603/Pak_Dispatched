@@ -1,4 +1,4 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import { formatPktTimestamp } from './marketplace.ts';
 import {
@@ -11,6 +11,7 @@ import {
   users,
   vehicles,
 } from './schema.ts';
+import type { KycDuplicateFlag } from '../lib/ai.ts';
 
 function formatIsoDate(value: Date | null | undefined): string {
   if (!value) return '';
@@ -462,5 +463,260 @@ export async function reviewVehicleKyc(
   } catch (error) {
     console.error('Database error in reviewVehicleKyc:', error);
     throw new Error('Failed to update vehicle KYC status.', { cause: error });
+  }
+}
+
+function cleanIdentifier(value: string | null | undefined): string {
+  const trimmed = String(value || '').trim();
+  if (!trimmed || trimmed === '—' || trimmed === '-') return '';
+  return trimmed;
+}
+
+export async function getCompanyRecordForAdminAi(companyUserId: number) {
+  try {
+    const [row] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.id, companyUserId), eq(users.onboarded, true)))
+      .limit(1);
+
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      code: `ORG-${String(row.id).padStart(4, '0')}`,
+      accountType: row.accountType || 'shipper',
+      companyName: row.companyName || 'Unnamed Organization',
+      contactPerson: row.contactPerson || 'Authorized Representative',
+      city: row.city || '',
+      ntnNumber: row.ntnNumber || '',
+      registrationNumber: row.registrationNumber || '',
+      verificationDoc: row.verificationDoc || null,
+    };
+  } catch (error) {
+    console.error('Database error in getCompanyRecordForAdminAi:', error);
+    throw new Error('Failed to load company record for AI review.', { cause: error });
+  }
+}
+
+export async function findCompanyKycDuplicates(
+  companyUserId: number,
+  ntnNumber: string,
+  registrationNumber: string
+): Promise<KycDuplicateFlag[]> {
+  const cleanNtn = cleanIdentifier(ntnNumber);
+  const cleanReg = cleanIdentifier(registrationNumber);
+  const conditions = [];
+
+  if (cleanNtn) conditions.push(ilike(users.ntnNumber, cleanNtn));
+  if (cleanReg) conditions.push(ilike(users.registrationNumber, cleanReg));
+  if (conditions.length === 0) return [];
+
+  try {
+    const matches = await db
+      .select({
+        id: users.id,
+        companyName: users.companyName,
+        email: users.email,
+        ntnNumber: users.ntnNumber,
+        registrationNumber: users.registrationNumber,
+      })
+      .from(users)
+      .where(and(ne(users.id, companyUserId), or(...conditions)))
+      .limit(10);
+
+    const flags: KycDuplicateFlag[] = [];
+    for (const match of matches) {
+      const ownerLabel = match.companyName || match.email;
+      const recordCode = `ORG-${String(match.id).padStart(4, '0')}`;
+      if (cleanNtn && match.ntnNumber.trim().toLowerCase() === cleanNtn.toLowerCase()) {
+        flags.push({
+          field: 'FBR NTN Number',
+          matchedValue: cleanNtn,
+          matchedRecordCode: recordCode,
+          matchedOwnerLabel: ownerLabel,
+        });
+      }
+      if (
+        cleanReg &&
+        match.registrationNumber.trim().toLowerCase() === cleanReg.toLowerCase()
+      ) {
+        flags.push({
+          field: 'SECP / Registration Number',
+          matchedValue: cleanReg,
+          matchedRecordCode: recordCode,
+          matchedOwnerLabel: ownerLabel,
+        });
+      }
+    }
+    return flags;
+  } catch (error) {
+    console.error('Database error in findCompanyKycDuplicates:', error);
+    throw new Error('Failed to check company duplicates.', { cause: error });
+  }
+}
+
+export async function getDriverRecordForAdminAi(driverId: number) {
+  try {
+    const [row] = await db
+      .select()
+      .from(drivers)
+      .where(eq(drivers.id, driverId))
+      .limit(1);
+
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      kind: 'driver' as const,
+      code: row.code,
+      carrierUserId: row.carrierUserId,
+      name: row.name,
+      city: row.city,
+      cnicNumber: row.cnicNumber || '',
+      licenseNumber: row.licenseNumber || '',
+      licenseExpiry: row.licenseExpiry || '',
+      cnicDoc: row.cnicDoc || null,
+      licenseDoc: row.licenseDoc || null,
+    };
+  } catch (error) {
+    console.error('Database error in getDriverRecordForAdminAi:', error);
+    throw new Error('Failed to load driver record for AI review.', { cause: error });
+  }
+}
+
+export async function findDriverKycDuplicates(
+  driverId: number,
+  cnicNumber: string,
+  licenseNumber: string
+): Promise<KycDuplicateFlag[]> {
+  const cleanCnic = cleanIdentifier(cnicNumber);
+  const cleanLic = cleanIdentifier(licenseNumber);
+  const conditions = [];
+
+  if (cleanCnic) conditions.push(ilike(drivers.cnicNumber, cleanCnic));
+  if (cleanLic) conditions.push(ilike(drivers.licenseNumber, cleanLic));
+  if (conditions.length === 0) return [];
+
+  try {
+    const matches = await db
+      .select({
+        id: drivers.id,
+        code: drivers.code,
+        name: drivers.name,
+        cnicNumber: drivers.cnicNumber,
+        licenseNumber: drivers.licenseNumber,
+      })
+      .from(drivers)
+      .where(and(ne(drivers.id, driverId), or(...conditions)))
+      .limit(10);
+
+    const flags: KycDuplicateFlag[] = [];
+    for (const match of matches) {
+      if (cleanCnic && match.cnicNumber.trim().toLowerCase() === cleanCnic.toLowerCase()) {
+        flags.push({
+          field: 'Driver CNIC Number',
+          matchedValue: cleanCnic,
+          matchedRecordCode: match.code,
+          matchedOwnerLabel: match.name,
+        });
+      }
+      if (cleanLic && match.licenseNumber.trim().toLowerCase() === cleanLic.toLowerCase()) {
+        flags.push({
+          field: 'HTV License Number',
+          matchedValue: cleanLic,
+          matchedRecordCode: match.code,
+          matchedOwnerLabel: match.name,
+        });
+      }
+    }
+    return flags;
+  } catch (error) {
+    console.error('Database error in findDriverKycDuplicates:', error);
+    throw new Error('Failed to check driver duplicates.', { cause: error });
+  }
+}
+
+export async function getVehicleRecordForAdminAi(vehicleId: number) {
+  try {
+    const [row] = await db
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.id, vehicleId))
+      .limit(1);
+
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      kind: 'vehicle' as const,
+      code: row.code,
+      carrierUserId: row.carrierUserId,
+      registration: row.registration,
+      truckType: row.truckType,
+      capacityTons: row.capacityTons,
+      homeHub: row.homeHub,
+      routePermitNumber: row.routePermitNumber || '',
+      fitnessExpiry: row.fitnessExpiry || '',
+      registrationDoc: row.registrationDoc || null,
+      fitnessDoc: row.fitnessDoc || null,
+    };
+  } catch (error) {
+    console.error('Database error in getVehicleRecordForAdminAi:', error);
+    throw new Error('Failed to load vehicle record for AI review.', { cause: error });
+  }
+}
+
+export async function findVehicleKycDuplicates(
+  vehicleId: number,
+  registration: string,
+  routePermitNumber: string
+): Promise<KycDuplicateFlag[]> {
+  const cleanPlate = cleanIdentifier(registration);
+  const cleanPermit = cleanIdentifier(routePermitNumber);
+  const conditions = [];
+
+  if (cleanPlate) conditions.push(ilike(vehicles.registration, cleanPlate));
+  if (cleanPermit) conditions.push(ilike(vehicles.routePermitNumber, cleanPermit));
+  if (conditions.length === 0) return [];
+
+  try {
+    const matches = await db
+      .select({
+        id: vehicles.id,
+        code: vehicles.code,
+        registration: vehicles.registration,
+        routePermitNumber: vehicles.routePermitNumber,
+      })
+      .from(vehicles)
+      .where(and(ne(vehicles.id, vehicleId), or(...conditions)))
+      .limit(10);
+
+    const flags: KycDuplicateFlag[] = [];
+    for (const match of matches) {
+      if (cleanPlate && match.registration.trim().toLowerCase() === cleanPlate.toLowerCase()) {
+        flags.push({
+          field: 'Vehicle Registration Plate',
+          matchedValue: cleanPlate,
+          matchedRecordCode: match.code,
+          matchedOwnerLabel: match.registration,
+        });
+      }
+      if (
+        cleanPermit &&
+        match.routePermitNumber.trim().toLowerCase() === cleanPermit.toLowerCase()
+      ) {
+        flags.push({
+          field: 'Route Permit Number',
+          matchedValue: cleanPermit,
+          matchedRecordCode: match.code,
+          matchedOwnerLabel: match.registration,
+        });
+      }
+    }
+    return flags;
+  } catch (error) {
+    console.error('Database error in findVehicleKycDuplicates:', error);
+    throw new Error('Failed to check vehicle duplicates.', { cause: error });
   }
 }

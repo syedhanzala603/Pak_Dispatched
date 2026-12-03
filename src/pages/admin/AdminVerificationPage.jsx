@@ -6,6 +6,7 @@ import {
   Building2,
   CheckCircle2,
   Download,
+  ExternalLink,
   FileText,
   LogOut,
   Mail,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  Sparkles,
   Truck,
   XCircle,
 } from 'lucide-react';
@@ -80,6 +82,10 @@ export function AdminVerificationPage() {
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
   const [submittingDecision, setSubmittingDecision] = useState(false);
+
+  const [aiReports, setAiReports] = useState({});
+  const [runningAiVerify, setRunningAiVerify] = useState(false);
+  const [aiVerifyError, setAiVerifyError] = useState('');
 
   const [activeSection, setActiveSection] = useState('verification');
   const [overview, setOverview] = useState(null);
@@ -148,8 +154,36 @@ export function AdminVerificationPage() {
     if (selectedCompany) {
       setReviewNotes(selectedCompany.verificationNotes || '');
       setActionError('');
+      setAiVerifyError('');
     }
   }, [selectedCompany?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const currentAiReport = selectedCompany ? aiReports[selectedCompany.id] || null : null;
+
+  async function handleRunAiCompanyCheck() {
+    if (!selectedCompany) return;
+    setAiVerifyError('');
+    setRunningAiVerify(true);
+    try {
+      const data = await apiFetch(
+        `/api/admin/companies/${encodeURIComponent(selectedCompany.id)}/ai-verify`,
+        { method: 'POST' }
+      );
+      setAiReports((prev) => ({
+        ...prev,
+        [selectedCompany.id]: {
+          duplicateFlags: data.duplicateFlags || [],
+          analysis: data.analysis,
+        },
+      }));
+    } catch (error) {
+      setAiVerifyError(
+        error instanceof Error ? error.message : 'Unable to run AI document verification.'
+      );
+    } finally {
+      setRunningAiVerify(false);
+    }
+  }
 
   async function handleReviewDecision(nextStatus) {
     if (!selectedCompany) return;
@@ -752,6 +786,157 @@ export function AdminVerificationPage() {
                       No file attachment uploaded — verification relies on submitted NTN and registration numbers above.
                     </div>
                   )}
+                </div>
+
+                {/* AI Document Verification & Official Registry Checks */}
+                <div className="rounded-[4px] border border-[#E0A82E]/70 bg-[#FEF9EC]/60 p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
+                        AI Document &amp; Duplicate Audit
+                      </p>
+                      <p className="text-[11px] text-[#475569] mt-0.5">
+                        Reads uploaded NTN/SECP file, checks form mismatch &amp; tampering clues, and scans database duplicates.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="accent"
+                      size="sm"
+                      leftIcon={Sparkles}
+                      disabled={runningAiVerify}
+                      onClick={handleRunAiCompanyCheck}
+                    >
+                      {runningAiVerify ? 'Inspecting Document...' : 'Run AI Document Check'}
+                    </Button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] pt-1 border-t border-[#E0A82E]/30">
+                    <span className="font-semibold text-[#475569]">Official Registry Cross-Check:</span>
+                    <a
+                      href="https://e.fbr.gov.pk/SOPs/TaxPayerVerification.aspx"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
+                    >
+                      <span>FBR Taxpayer / ATL Lookup</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                    <a
+                      href="https://eservices.secp.gov.pk/eServices/NameSearch.jsp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
+                    >
+                      <span>SECP Company Search</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  {aiVerifyError ? (
+                    <div
+                      role="alert"
+                      className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]"
+                    >
+                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{aiVerifyError}</span>
+                    </div>
+                  ) : null}
+
+                  {currentAiReport?.analysis ? (
+                    <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-3.5 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={[
+                              'px-2 py-0.5 rounded-[3px] font-bold border',
+                              currentAiReport.analysis.riskLevel === 'Low'
+                                ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
+                                : currentAiReport.analysis.riskLevel === 'Medium'
+                                ? 'bg-[#FEF9EC] text-[#B47B14] border-[#E0A82E]'
+                                : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+                            ].join(' ')}
+                          >
+                            Risk: {currentAiReport.analysis.riskLevel}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-[3px] bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
+                            Match: {currentAiReport.analysis.formMatchStatus}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-[3px] bg-[#0B192C] text-white font-semibold">
+                            Suggested: {currentAiReport.analysis.recommendedAdminAction}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReviewNotes(
+                              `AI Audit (${currentAiReport.analysis.riskLevel} Risk · ${currentAiReport.analysis.formMatchStatus}): ${currentAiReport.analysis.reasoning}`
+                            )
+                          }
+                          className="text-[11px] font-semibold text-[#B47B14] hover:text-[#0B192C] cursor-pointer"
+                        >
+                          Copy Summary to Notes
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#F8FAFC] p-2.5 rounded-[4px] border border-[#E2E8F0]">
+                        <div>
+                          <span className="text-[#64748B]">Detected Doc: </span>
+                          <span className="font-semibold text-[#0B192C]">
+                            {currentAiReport.analysis.documentTypeDetected}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#64748B]">Read Company: </span>
+                          <span className="font-semibold text-[#0B192C]">
+                            {currentAiReport.analysis.extractedCompanyName}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#64748B]">Read NTN: </span>
+                          <span className="font-mono font-bold text-[#0B192C]">
+                            {currentAiReport.analysis.extractedNtnNumber}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#64748B]">Read Reg No: </span>
+                          <span className="font-mono font-bold text-[#0B192C]">
+                            {currentAiReport.analysis.extractedRegistrationNumber}
+                          </span>
+                        </div>
+                      </div>
+
+                      {currentAiReport.duplicateFlags?.length > 0 ? (
+                        <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-2.5 space-y-1 text-[#B91C1C]">
+                          <p className="font-bold">Cross-Account Database Duplicates Found:</p>
+                          <ul className="list-disc pl-4 space-y-0.5">
+                            {currentAiReport.duplicateFlags.map((dup, idx) => (
+                              <li key={`${dup.field}-${idx}`}>
+                                {dup.field} ({dup.matchedValue}) matches {dup.matchedRecordCode} —{' '}
+                                {dup.matchedOwnerLabel}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+
+                      {currentAiReport.analysis.redFlags?.length > 0 ? (
+                        <div className="space-y-1">
+                          <p className="font-semibold text-[#B91C1C]">Detected Red Flags:</p>
+                          <ul className="list-disc pl-4 space-y-0.5 text-[#475569]">
+                            {currentAiReport.analysis.redFlags.map((flag, idx) => (
+                              <li key={idx}>{flag}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+
+                      <p className="text-[#334155] leading-relaxed">
+                        {currentAiReport.analysis.reasoning}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Admin Decision Controls */}

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { apiFetch, getSessionToken, setSessionToken } from '../lib/api.ts';
+import { apiFetch, setSessionToken } from '../lib/api.ts';
 import { auth, googleAuthProvider } from '../lib/firebase.ts';
 
 const AuthContext = createContext(null);
@@ -39,8 +39,8 @@ export function getPostLoginPath(user) {
 
 export function AuthProvider({ children }) {
   const [firebaseUser, setFirebaseUser] = useState(null);
-  const [localAuthenticated, setLocalAuthenticated] = useState(() => Boolean(getSessionToken()));
-  const localAuthRef = useRef(Boolean(getSessionToken()));
+  const [localAuthenticated, setLocalAuthenticated] = useState(false);
+  const localAuthRef = useRef(false);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
@@ -49,25 +49,6 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (!fbUser) {
-        const storedToken = getSessionToken();
-        if (storedToken) {
-          localAuthRef.current = true;
-          setLocalAuthenticated(true);
-          setLoading(true);
-          try {
-            const data = await apiFetch('/api/auth/me');
-            setUser(data.user);
-            setAuthError('');
-          } catch {
-            setSessionToken(null);
-            localAuthRef.current = false;
-            setLocalAuthenticated(false);
-            setUser(null);
-          } finally {
-            setLoading(false);
-          }
-          return;
-        }
         if (!localAuthRef.current) {
           setUser(null);
         }

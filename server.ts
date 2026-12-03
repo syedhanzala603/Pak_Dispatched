@@ -28,7 +28,7 @@ import {
   getAdminFinancialOverview,
   PAK_DISPATCHED_ESCROW_ACCOUNT,
   resolveShipmentDisruption,
-
+  runAiDisruptionAudit,
   submitCarrierBid,
   syncShipmentRouteMetrics,
   updateCarrierDriverKyc,
@@ -53,11 +53,24 @@ import {
   type DbUser,
 } from './src/db/users.ts';
 import {
+  findCompanyKycDuplicates,
+  findDriverKycDuplicates,
+  findVehicleKycDuplicates,
   getAdminPlatformOverview,
+  getCompanyRecordForAdminAi,
+  getDriverRecordForAdminAi,
   getFleetKycQueueForAdmin,
+  getVehicleRecordForAdminAi,
   reviewDriverKyc,
   reviewVehicleKyc,
 } from './src/db/admin.ts';
+import {
+  AiConfigError,
+  AiUpstreamError,
+  estimatePakistanFreightRate,
+  inspectCompanyKycWithAi,
+  inspectFleetKycWithAi,
+} from './src/lib/ai.ts';
 import {
   getUserVerificationNotifications,
   markUserNotificationsRead,
@@ -908,6 +921,171 @@ async function startServer() {
     }
   });
 
+  app.post('/api/ai/estimate-rate', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!requireVerifiedCompany(dbUser, res)) return;
+
+      const { pickupCity, deliveryCity, cargoCategory, cargoWeight, truckType } =
+        req.body || {};
+
+      if (
+        typeof pickupCity !== 'string' ||
+        !pickupCity.trim() ||
+        typeof deliveryCity !== 'string' ||
+        !deliveryCity.trim() ||
+        pickupCity.trim().toLowerCase() === deliveryCity.trim().toLowerCase() ||
+        typeof cargoCategory !== 'string' ||
+        !cargoCategory.trim() ||
+        typeof truckType !== 'string' ||
+        !truckType.trim()
+      ) {
+        return res.status(400).json({
+          error:
+            'Select distinct pickup & delivery cities, cargo category, and truck type first.',
+        });
+      }
+
+      const numericWeight = Number(cargoWeight);
+      if (!Number.isFinite(numericWeight) || numericWeight <= 0 || numericWeight > 500) {
+        return res.status(400).json({
+          error: 'Enter a valid cargo weight between 0.5 and 500 metric tons.',
+        });
+      }
+
+      const estimate = await estimatePakistanFreightRate({
+        pickupCity: pickupCity.trim().slice(0, 80),
+        deliveryCity: deliveryCity.trim().slice(0, 80),
+        cargoCategory: cargoCategory.trim().slice(0, 120),
+        cargoWeight: numericWeight,
+        truckType: truckType.trim().slice(0, 120),
+      });
+
+      res.json({ estimate });
+    } catch (error) {
+      if (error instanceof AiConfigError) {
+        return res.status(error.statusCode).json({
+          error: error.message,
+          code: 'AI_KEY_MISSING',
+        });
+      }
+      if (error instanceof AiUpstreamError) {
+        return res.status(error.statusCode).json({ error: error.message });
+      }
+      console.error('Error in POST /api/ai/estimate-rate:', error);
+      res.status(500).json({ error: 'Failed to estimate freight rate with AI.' });
+    }
+  });
+
+  app.post('/api/admin/companies/:id/ai-verify', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!dbUser.isAdmin && !isAdminEmail(dbUser.email)) {
+        return res.status(403).json({ error: 'Administrator access required.' });
+      }
+
+      const companyId = Number(getParam(req.params.id));
+      if (!Number.isInteger(companyId) || companyId <= 0) {
+        return res.status(400).json({ error: 'Invalid company ID.' });
+      }
+
+      const company = await getCompanyRecordForAdminAi(companyId);
+      if (!company) {
+        return res.status(404).json({ error: 'Company record not found.' });
+      }
+
+      const duplicateFlags = await findCompanyKycDuplicates(
+        company.id,
+        company.ntnNumber,
+        company.registrationNumber
+      );
+
+      const analysis = await inspectCompanyKycWithAi({
+        company,
+        duplicateFlags,
+      });
+
+      res.json({ duplicateFlags, analysis });
+    } catch (error) {
+      if (error instanceof AiConfigError) {
+        return res.status(error.statusCode).json({
+          error: error.message,
+          code: 'AI_KEY_MISSING',
+        });
+      }
+      if (error instanceof AiUpstreamError) {
+        return res.status(error.statusCode).json({ error: error.message });
+      }
+      console.error('Error in POST /api/admin/companies/:id/ai-verify:', error);
+      res.status(500).json({ error: 'Failed to analyze company verification documents.' });
+    }
+  });
+
+  app.post('/api/admin/fleet-kyc/:kind/:id/ai-verify', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!dbUser.isAdmin && !isAdminEmail(dbUser.email)) {
+        return res.status(403).json({ error: 'Administrator access required.' });
+      }
+
+      const kind = getParam(req.params.kind);
+      if (kind !== 'driver' && kind !== 'vehicle') {
+        return res.status(400).json({ error: 'KYC target kind must be driver or vehicle.' });
+      }
+
+      const recordId = Number(getParam(req.params.id));
+      if (!Number.isInteger(recordId) || recordId <= 0) {
+        return res.status(400).json({ error: `Invalid ${kind} ID.` });
+      }
+
+      if (kind === 'driver') {
+        const driver = await getDriverRecordForAdminAi(recordId);
+        if (!driver) {
+          return res.status(404).json({ error: 'Driver record not found.' });
+        }
+        const duplicateFlags = await findDriverKycDuplicates(
+          driver.id,
+          driver.cnicNumber,
+          driver.licenseNumber
+        );
+        const analysis = await inspectFleetKycWithAi({
+          kind: 'driver',
+          record: driver,
+          duplicateFlags,
+        });
+        return res.json({ duplicateFlags, analysis });
+      }
+
+      const vehicle = await getVehicleRecordForAdminAi(recordId);
+      if (!vehicle) {
+        return res.status(404).json({ error: 'Vehicle record not found.' });
+      }
+      const duplicateFlags = await findVehicleKycDuplicates(
+        vehicle.id,
+        vehicle.registration,
+        vehicle.routePermitNumber
+      );
+      const analysis = await inspectFleetKycWithAi({
+        kind: 'vehicle',
+        record: vehicle,
+        duplicateFlags,
+      });
+      return res.json({ duplicateFlags, analysis });
+    } catch (error) {
+      if (error instanceof AiConfigError) {
+        return res.status(error.statusCode).json({
+          error: error.message,
+          code: 'AI_KEY_MISSING',
+        });
+      }
+      if (error instanceof AiUpstreamError) {
+        return res.status(error.statusCode).json({ error: error.message });
+      }
+      console.error('Error in POST /api/admin/fleet-kyc/:kind/:id/ai-verify:', error);
+      res.status(500).json({ error: 'Failed to analyze fleet KYC documents.' });
+    }
+  });
+
   app.get('/api/loads', requireAuth, async (req: AuthRequest, res) => {
     try {
       const dbUser = await resolveCurrentUser(req);
@@ -1633,8 +1811,18 @@ async function startServer() {
       const dbUser = await resolveCurrentUser(req);
       if (!requireVerifiedCompany(dbUser, res)) return;
 
-      const { category, severity, title, description, locationLabel, lat, lng, delayMinutes } =
-        req.body || {};
+      const {
+        category,
+        severity,
+        title,
+        description,
+        locationLabel,
+        lat,
+        lng,
+        deviceSpeedKmh,
+        delayMinutes,
+        proofPhoto,
+      } = req.body || {};
 
       const cleanTitle = typeof title === 'string' ? title.trim() : '';
       const cleanDesc = typeof description === 'string' ? description.trim() : '';
@@ -1662,6 +1850,44 @@ async function startServer() {
         });
       }
 
+      let safeProofPhoto: {
+        name: string;
+        sizeKb: number;
+        mimeType: string;
+        dataUrl: string;
+        captureMode: string;
+        capturedAt: string;
+      } | null = null;
+
+      if (proofPhoto !== undefined && proofPhoto !== null) {
+        const parsedImg = parseUploadedDoc(proofPhoto, 'Disruption proof photo');
+        if (!parsedImg.ok) {
+          return res.status(400).json({ error: parsedImg.error });
+        }
+        if (!parsedImg.doc.mimeType.startsWith('image/')) {
+          return res.status(400).json({
+            error: 'Disruption proof must be a live camera image (JPG, PNG, or WebP).',
+          });
+        }
+        const rawMode =
+          typeof (proofPhoto as Record<string, unknown>).captureMode === 'string'
+            ? String((proofPhoto as Record<string, unknown>).captureMode)
+            : 'file_camera';
+        const rawCapturedAt =
+          typeof (proofPhoto as Record<string, unknown>).capturedAt === 'string'
+            ? String((proofPhoto as Record<string, unknown>).capturedAt).slice(0, 60)
+            : '';
+
+        safeProofPhoto = {
+          name: parsedImg.doc.name,
+          sizeKb: parsedImg.doc.sizeKb,
+          mimeType: parsedImg.doc.mimeType,
+          dataUrl: parsedImg.doc.dataUrl || '',
+          captureMode: rawMode === 'live_camera' ? 'live_camera' : 'file_camera',
+          capturedAt: rawCapturedAt,
+        };
+      }
+
       const result = await createShipmentDisruption(
         {
           id: dbUser.id,
@@ -1679,7 +1905,14 @@ async function startServer() {
           locationLabel: cleanLoc,
           lat: lat !== undefined && lat !== null && !Number.isNaN(Number(lat)) ? Number(lat) : null,
           lng: lng !== undefined && lng !== null && !Number.isNaN(Number(lng)) ? Number(lng) : null,
+          deviceSpeedKmh:
+            deviceSpeedKmh !== undefined &&
+            deviceSpeedKmh !== null &&
+            !Number.isNaN(Number(deviceSpeedKmh))
+              ? Number(deviceSpeedKmh)
+              : null,
           delayMinutes: parsedDelay,
+          proofPhoto: safeProofPhoto,
         }
       );
 
@@ -1692,6 +1925,46 @@ async function startServer() {
       res.status(500).json({ error: 'Failed to create route disruption alert.' });
     }
   });
+
+  app.post(
+    '/api/shipments/:code/disruptions/:alertCode/ai-verify',
+    requireAuth,
+    async (req: AuthRequest, res) => {
+      try {
+        const dbUser = await resolveCurrentUser(req);
+        if (!requireVerifiedCompany(dbUser, res)) return;
+
+        const result = await runAiDisruptionAudit(
+          {
+            id: dbUser.id,
+            isAdmin: Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email)),
+          },
+          getParam(req.params.code),
+          getParam(req.params.alertCode)
+        );
+
+        if (!result.ok) {
+          return res.status(result.status).json({ error: result.error });
+        }
+        res.json({ shipment: result.shipment, audit: result.audit });
+      } catch (error) {
+        if (error instanceof AiConfigError) {
+          return res.status(error.statusCode).json({
+            error: error.message,
+            code: 'AI_KEY_MISSING',
+          });
+        }
+        if (error instanceof AiUpstreamError) {
+          return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error(
+          'Error in POST /api/shipments/:code/disruptions/:alertCode/ai-verify:',
+          error
+        );
+        res.status(500).json({ error: 'Failed to audit disruption proof with AI.' });
+      }
+    }
+  );
 
   app.patch(
     '/api/shipments/:code/disruptions/:alertCode/resolve',

@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Calendar,
+  Camera,
   Check,
   CheckCircle2,
   Clock,
@@ -19,6 +20,8 @@ import {
   Radio,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
+  Trash2,
   Truck,
   X,
 } from 'lucide-react';
@@ -112,6 +115,14 @@ export function ShipmentDetailsPage({
   const [disruptionOpen, setDisruptionOpen] = useState(false);
   const [disruptionSubmitting, setDisruptionSubmitting] = useState(false);
   const [resolvingAlertId, setResolvingAlertId] = useState('');
+  const [auditingAlertId, setAuditingAlertId] = useState('');
+  const [disruptionFormError, setDisruptionFormError] = useState('');
+  const [disruptionProof, setDisruptionProof] = useState(null);
+  const [capturedDeviceFix, setCapturedDeviceFix] = useState(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef(null);
+  const mediaStreamRef = useRef(null);
   const [disruptionForm, setDisruptionForm] = useState({
     category: 'Traffic Congestion',
     severity: 'Medium',
@@ -441,9 +452,169 @@ export function ShipmentDetailsPage({
     }
   }
 
+  const stopLiveCamera = useCallback(() => {
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopLiveCamera();
+    };
+  }, [stopLiveCamera]);
+
+  useEffect(() => {
+    if (cameraActive && videoRef.current && mediaStreamRef.current) {
+      videoRef.current.srcObject = mediaStreamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive]);
+
+  function captureDeviceTelemetryFix() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const speedMs = pos.coords.speed;
+        const speedKmh =
+          typeof speedMs === 'number' && !Number.isNaN(speedMs) && speedMs >= 0
+            ? Math.round(speedMs * 3.6)
+            : null;
+        setCapturedDeviceFix({
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+          speedKmh,
+          accuracyM: Math.round(pos.coords.accuracy || 0),
+        });
+      },
+      () => {},
+      {enableHighAccuracy: true, timeout: 6000, maximumAge: 10000}
+    );
+  }
+
+  async function handleOpenLiveCamera() {
+    setCameraError('');
+    setDisruptionFormError('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(
+        'Live in-browser camera is unavailable here. Use the Rear Camera Snapshot button below.'
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {facingMode: {ideal: 'environment'}},
+        audio: false,
+      });
+      mediaStreamRef.current = stream;
+      setCameraActive(true);
+      captureDeviceTelemetryFix();
+    } catch (err) {
+      setCameraError(
+        err?.name === 'NotAllowedError'
+          ? 'Camera permission denied. Allow camera access or use Rear Camera Snapshot below.'
+          : 'Unable to open live camera. Use Rear Camera Snapshot below.'
+      );
+    }
+  }
+
+  function handleSnapLivePhoto() {
+    const videoEl = videoRef.current;
+    if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+      setCameraError('Camera stream is still warming up. Try again in a moment.');
+      return;
+    }
+    const maxWidth = 960;
+    const scale = Math.min(1, maxWidth / videoEl.videoWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(videoEl.videoWidth * scale);
+    canvas.height = Math.round(videoEl.videoHeight * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+    const approxBytes = Math.round((dataUrl.length * 3) / 4);
+    setDisruptionProof({
+      name: `live-proof-${Date.now()}.jpg`,
+      sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+      mimeType: 'image/jpeg',
+      dataUrl,
+      captureMode: 'live_camera',
+      capturedAt: new Date().toLocaleTimeString('en-PK', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    });
+    captureDeviceTelemetryFix();
+    stopLiveCamera();
+    setDisruptionFormError('');
+  }
+
+  function handleFallbackCameraFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setCameraError('');
+    setDisruptionFormError('');
+    if (!file.type.startsWith('image/')) {
+      setDisruptionFormError('Select a valid image (JPG, PNG, or WebP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 960;
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        const approxBytes = Math.round((dataUrl.length * 3) / 4);
+        setDisruptionProof({
+          name: file.name || `camera-proof-${Date.now()}.jpg`,
+          sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+          mimeType: 'image/jpeg',
+          dataUrl,
+          captureMode: 'file_camera',
+          capturedAt: new Date().toLocaleTimeString('en-PK', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        });
+        captureDeviceTelemetryFix();
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function closeDisruptionModal() {
+    stopLiveCamera();
+    setDisruptionOpen(false);
+    setDisruptionFormError('');
+    setCameraError('');
+  }
+
   async function handleReportDisruption(event) {
     event.preventDefault();
     if (!shipment) return;
+    setDisruptionFormError('');
+
+    if (user?.accountType === 'carrier' && !disruptionProof) {
+      setDisruptionFormError(
+        'Capture a live camera proof photo of the truck/road issue before submitting.'
+      );
+      return;
+    }
 
     setDisruptionSubmitting(true);
     setActionError('');
@@ -460,10 +631,10 @@ export function ShipmentDetailsPage({
           : null;
 
       const lat = disruptionForm.attachLiveCoords
-        ? shipment.gps?.currentLat ?? estimatedPt?.lat ?? null
+        ? capturedDeviceFix?.lat ?? shipment.gps?.currentLat ?? estimatedPt?.lat ?? null
         : null;
       const lng = disruptionForm.attachLiveCoords
-        ? shipment.gps?.currentLng ?? estimatedPt?.lng ?? null
+        ? capturedDeviceFix?.lng ?? shipment.gps?.currentLng ?? estimatedPt?.lng ?? null
         : null;
 
       const res = await apiFetch(
@@ -480,6 +651,8 @@ export function ShipmentDetailsPage({
             description: disruptionForm.description.trim(),
             lat,
             lng,
+            deviceSpeedKmh: capturedDeviceFix?.speedKmh ?? shipment.gps?.speedKmh ?? null,
+            proofPhoto: disruptionProof,
           }),
         }
       );
@@ -487,7 +660,10 @@ export function ShipmentDetailsPage({
       if (res?.shipment) {
         updateShipmentInList(res.shipment);
       }
+      stopLiveCamera();
       setDisruptionOpen(false);
+      setDisruptionProof(null);
+      setCapturedDeviceFix(null);
       setDisruptionForm({
         category: 'Traffic Congestion',
         severity: 'Medium',
@@ -497,11 +673,34 @@ export function ShipmentDetailsPage({
         description: '',
         attachLiveCoords: true,
       });
-      setActionNotice('Disruption alert logged and shipment ETA updated.');
+      setActionNotice('Disruption alert, proof photo & telemetry logged.');
     } catch (err) {
-      setActionError(err.message || 'Failed to log route disruption.');
+      setDisruptionFormError(err.message || 'Failed to log route disruption.');
     } finally {
       setDisruptionSubmitting(false);
+    }
+  }
+
+  async function handleRunAiDisruptionAudit(alertCode) {
+    if (!shipment) return;
+    setAuditingAlertId(alertCode);
+    setActionError('');
+    setActionNotice('');
+    try {
+      const res = await apiFetch(
+        `/api/shipments/${encodeURIComponent(shipment.id)}/disruptions/${encodeURIComponent(
+          alertCode
+        )}/ai-verify`,
+        {method: 'POST'}
+      );
+      if (res?.shipment) {
+        updateShipmentInList(res.shipment);
+      }
+      setActionNotice(`AI proof inspection completed for alert ${alertCode}.`);
+    } catch (err) {
+      setActionError(err.message || 'Unable to run AI proof audit.');
+    } finally {
+      setAuditingAlertId('');
     }
   }
 
@@ -1014,6 +1213,8 @@ export function ShipmentDetailsPage({
                         ...prev,
                         locationLabel: prev.locationLabel || shipment.currentCheckpoint,
                       }));
+                      setDisruptionFormError('');
+                      setCameraError('');
                       setDisruptionOpen(true);
                     }}
                   >
@@ -1034,9 +1235,16 @@ export function ShipmentDetailsPage({
                     Live delays, fog/weather advisories, and checkpoint closures affecting ETA
                   </p>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-                  {activeDisruptions.length} Active
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {shipment.escrow?.unverifiedDelayPenaltyPkr > 0 ? (
+                    <span className="px-2 py-0.5 rounded-[3px] border border-[#FECACA] bg-[#FEF2F2] font-mono text-[11px] font-bold text-[#B91C1C] tabular-nums">
+                      SLA Hold: PKR {Number(shipment.escrow.unverifiedDelayPenaltyPkr).toLocaleString()}
+                    </span>
+                  ) : null}
+                  <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
+                    {activeDisruptions.length} Active
+                  </span>
+                </div>
               </div>
 
               {(shipment.disruptions || []).length === 0 ? (
@@ -1056,8 +1264,15 @@ export function ShipmentDetailsPage({
                 <div className="divide-y divide-[#E2E8F0]">
                   {shipment.disruptions.map((alert) => {
                     const isActive = alert.status === 'Active';
+                    const aiStatus = alert.aiVerificationStatus || 'Pending';
+                    const isAiVerified = aiStatus === 'Verified';
+                    const isAiFlagged =
+                      aiStatus === 'Mismatch' ||
+                      aiStatus === 'Suspicious' ||
+                      aiStatus === 'No Proof';
+
                     return (
-                      <div key={alert.id} className="px-5 py-4 space-y-2">
+                      <div key={alert.id} className="px-5 py-4 space-y-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
@@ -1068,6 +1283,18 @@ export function ShipmentDetailsPage({
                             >
                               {alert.severity}
                             </span>
+                            <span
+                              className={[
+                                'px-2 py-0.5 rounded-[3px] border text-[11px] font-bold',
+                                isAiVerified
+                                  ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
+                                  : isAiFlagged
+                                  ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+                                  : 'bg-[#FEF9EC] text-[#B47B14] border-[#E0A82E]',
+                              ].join(' ')}
+                            >
+                              Proof: {aiStatus}
+                            </span>
                             <span className="font-mono text-[11px] font-semibold text-[#475569]">
                               {alert.category}
                             </span>
@@ -1076,7 +1303,17 @@ export function ShipmentDetailsPage({
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              leftIcon={Sparkles}
+                              disabled={auditingAlertId === alert.id}
+                              onClick={() => handleRunAiDisruptionAudit(alert.id)}
+                            >
+                              {auditingAlertId === alert.id ? 'Auditing...' : 'Verify Proof with AI'}
+                            </Button>
+
                             <span
                               className={[
                                 'px-2 py-0.5 rounded-[3px] border text-[11px] font-bold',
@@ -1101,12 +1338,74 @@ export function ShipmentDetailsPage({
                           </div>
                         </div>
 
-                        <div>
-                          <p className="text-sm font-bold text-[#0B192C]">{alert.title}</p>
-                          <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                            {alert.description}
-                          </p>
+                        <div className="flex flex-col sm:flex-row gap-3.5">
+                          {alert.proofPhoto?.dataUrl &&
+                          alert.proofPhoto.dataUrl.startsWith('data:image/') ? (
+                            <div className="shrink-0 space-y-1">
+                              <img
+                                src={alert.proofPhoto.dataUrl}
+                                alt={`Disruption proof for ${alert.title}`}
+                                className="h-24 w-32 rounded-[4px] object-cover border border-[#CBD5E1] bg-[#F8FAFC]"
+                              />
+                              <p className="font-mono text-[10px] text-[#64748B]">
+                                {alert.proofPhoto.captureMode === 'live_camera'
+                                  ? 'Live Camera'
+                                  : 'Camera Upload'}{' '}
+                                · {alert.proofPhoto.capturedAt || 'Locked'}
+                              </p>
+                            </div>
+                          ) : null}
+
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <p className="text-sm font-bold text-[#0B192C]">{alert.title}</p>
+                            <p className="text-xs text-[#475569] leading-relaxed">
+                              {alert.description}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#475569] tabular-nums">
+                              <span>Speed at Report: {alert.telemetrySpeedKmh ?? 0} km/h</span>
+                              {typeof alert.gpsDistanceDriftKm === 'number' ? (
+                                <span>GPS Drift: {alert.gpsDistanceDriftKm} km</span>
+                              ) : null}
+                              {alert.recommendedPenaltyPkr > 0 ? (
+                                <span className="font-bold text-[#B91C1C]">
+                                  SLA Hold: PKR {Number(alert.recommendedPenaltyPkr).toLocaleString()}
+                                </span>
+                              ) : isAiVerified ? (
+                                <span className="font-bold text-[#0F766E]">
+                                  SLA Penalty: PKR 0 (Verified Proof)
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
                         </div>
+
+                        {alert.aiReasoning || (alert.aiRedFlags && alert.aiRedFlags.length > 0) ? (
+                          <div
+                            className={[
+                              'rounded-[4px] border px-3 py-2.5 text-xs space-y-1',
+                              isAiFlagged
+                                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                                : isAiVerified
+                                ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E]'
+                                : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]',
+                            ].join(' ')}
+                          >
+                            {alert.aiReasoning ? (
+                              <p>
+                                <strong>AI Proof Audit ({alert.aiRiskLevel} Risk):</strong>{' '}
+                                {alert.aiReasoning}
+                              </p>
+                            ) : null}
+                            {alert.aiRedFlags && alert.aiRedFlags.length > 0 ? (
+                              <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                                {alert.aiRedFlags.map((flag, idx) => (
+                                  <li key={idx}>{flag}</li>
+                                ))}
+                              </ul>
+                            ) : null}
+                          </div>
+                        ) : null}
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] pt-1">
                           <span>
@@ -1352,7 +1651,7 @@ export function ShipmentDetailsPage({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setDisruptionOpen(false)}
+                  onClick={closeDisruptionModal}
                   aria-label="Close disruption report modal"
                   className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] cursor-pointer"
                 >
@@ -1361,6 +1660,16 @@ export function ShipmentDetailsPage({
               </div>
 
               <form onSubmit={handleReportDisruption} className="mt-4 space-y-4">
+                {disruptionFormError ? (
+                  <div
+                    role="alert"
+                    className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{disruptionFormError}</span>
+                  </div>
+                ) : null}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Select
                     id="disruption-category"
@@ -1399,7 +1708,7 @@ export function ShipmentDetailsPage({
                   required
                   minLength={4}
                   maxLength={120}
-                  placeholder="e.g., Dense fog convoy near Kallar Kahar M-2"
+                  placeholder="e.g., Rear axle tyre burst near Kallar Kahar M-2"
                   value={disruptionForm.title}
                   onChange={(e) =>
                     setDisruptionForm((prev) => ({...prev, title: e.target.value}))
@@ -1443,11 +1752,11 @@ export function ShipmentDetailsPage({
                 <Textarea
                   id="disruption-description"
                   label="Operational Details"
-                  rows={3}
+                  rows={2}
                   required
                   minLength={8}
                   maxLength={500}
-                  placeholder="Describe lane closure, motorway advisory, weigh-station inspection, or alternate detour..."
+                  placeholder="Describe truck fault, road blockage, or motorway advisory..."
                   value={disruptionForm.description}
                   onChange={(e) =>
                     setDisruptionForm((prev) => ({
@@ -1456,6 +1765,118 @@ export function ShipmentDetailsPage({
                     }))
                   }
                 />
+
+                {/* Live Camera Anti-Fraud Proof Capture */}
+                <div className="rounded-[4px] border border-[#E0A82E]/80 bg-[#FEF9EC]/60 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
+                      <Camera className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
+                      <span>
+                        Live Camera Proof{' '}
+                        {user?.accountType === 'carrier' ? '(Required)' : '(Optional)'}
+                      </span>
+                    </p>
+                    <span className="font-mono text-[10px] text-[#475569]">
+                      Locks GPS, Speed &amp; Timestamp
+                    </span>
+                  </div>
+
+                  {cameraActive ? (
+                    <div className="space-y-2">
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full max-h-52 rounded-[4px] bg-[#0B192C] object-cover border border-[#CBD5E1]"
+                      />
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="accent"
+                          size="sm"
+                          leftIcon={Camera}
+                          onClick={handleSnapLivePhoto}
+                        >
+                          Capture Live Photo
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={stopLiveCamera}
+                        >
+                          Cancel Camera
+                        </Button>
+                      </div>
+                    </div>
+                  ) : disruptionProof ? (
+                    <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-2.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={disruptionProof.dataUrl}
+                          alt="Captured disruption proof"
+                          className="h-14 w-20 rounded-[4px] object-cover border border-[#CBD5E1] shrink-0"
+                        />
+                        <div className="min-w-0 text-xs">
+                          <p className="font-bold text-[#0F766E] truncate">
+                            {disruptionProof.captureMode === 'live_camera'
+                              ? 'Live Camera Verified'
+                              : 'Camera Photo Attached'}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                            {disruptionProof.sizeKb} KB · {disruptionProof.capturedAt}
+                            {capturedDeviceFix
+                              ? ` · GPS ${capturedDeviceFix.lat.toFixed(3)}, ${capturedDeviceFix.lng.toFixed(3)}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={Trash2}
+                        onClick={() => setDisruptionProof(null)}
+                      >
+                        Retake
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="accent"
+                        size="sm"
+                        leftIcon={Camera}
+                        onClick={handleOpenLiveCamera}
+                      >
+                        Open Live Camera
+                      </Button>
+                      <label className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B192C] cursor-pointer">
+                        <Camera className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                        <span>Rear Camera Snapshot</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          capture="environment"
+                          onChange={handleFallbackCameraFile}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  )}
+
+                  {cameraError ? (
+                    <p className="text-[11px] font-medium text-[#B91C1C]">{cameraError}</p>
+                  ) : null}
+
+                  <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <strong>SLA Delay Policy:</strong> Verified genuine breakdowns incur{' '}
+                    <strong>PKR 0</strong> penalty. Unverified delays beyond 2h grace incur{' '}
+                    <strong>0.5% of fare/hr</strong> (capped at 10% max) from escrow balance.
+                  </p>
+                </div>
 
                 <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
                   <input
@@ -1469,14 +1890,14 @@ export function ShipmentDetailsPage({
                     }
                     className="rounded border-[#CBD5E1] text-[#0B192C]"
                   />
-                  <span>Pin this disruption alert at the truck&apos;s active route location</span>
+                  <span>Lock live GPS coordinates &amp; speed telemetry with this alert</span>
                 </label>
 
                 <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2E8F0]">
                   <Button
                     type="button"
                     variant="ghost"
-                    onClick={() => setDisruptionOpen(false)}
+                    onClick={closeDisruptionModal}
                   >
                     Cancel
                   </Button>
@@ -1486,7 +1907,7 @@ export function ShipmentDetailsPage({
                     leftIcon={AlertTriangle}
                     disabled={disruptionSubmitting}
                   >
-                    {disruptionSubmitting ? 'Logging Alert...' : 'Publish Disruption Alert'}
+                    {disruptionSubmitting ? 'Verifying & Logging...' : 'Publish Disruption Alert'}
                   </Button>
                 </div>
               </form>

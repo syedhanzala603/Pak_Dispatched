@@ -1,12 +1,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
-import {AlertCircle, ArrowRight, CheckCircle2, ImagePlus, Trash2} from 'lucide-react';
+import {AlertCircle, ArrowRight, CheckCircle2, ImagePlus, Sparkles, Trash2} from 'lucide-react';
 import {Button, Card, Input, Select, Textarea} from '../../components/ui/index.js';
 import {
   CARGO_CATEGORIES,
   SHIPPER_CITIES,
   TRUCK_REQUIREMENTS,
 } from '../../data/shipperData.js';
+import {apiFetch} from '../../lib/api.ts';
 
 const INITIAL_FORM = {
   pickupCity: '',
@@ -29,6 +30,9 @@ export function PostLoadPage() {
   const [bannerError, setBannerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [createdLoad, setCreatedLoad] = useState(null);
+  const [estimatingRate, setEstimatingRate] = useState(false);
+  const [rateEstimate, setRateEstimate] = useState(null);
+  const [estimateError, setEstimateError] = useState('');
   const previewUrlRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +54,59 @@ export function PostLoadPage() {
     }
     if (bannerError) setBannerError('');
     if (createdLoad) setCreatedLoad(null);
+    if (
+      field === 'pickupCity' ||
+      field === 'deliveryCity' ||
+      field === 'cargoCategory' ||
+      field === 'cargoWeight' ||
+      field === 'truckType'
+    ) {
+      setRateEstimate(null);
+      setEstimateError('');
+    }
+  }
+
+  async function handleEstimateRate() {
+    setEstimateError('');
+    const missing = [];
+    if (!form.pickupCity) missing.push('Pickup City');
+    if (!form.deliveryCity) missing.push('Delivery City');
+    if (!form.cargoCategory) missing.push('Cargo Category');
+    if (!form.truckType) missing.push('Truck Type');
+    const weightNum = Number(form.cargoWeight);
+    if (!form.cargoWeight || Number.isNaN(weightNum) || weightNum <= 0) {
+      missing.push('Cargo Weight (Tons)');
+    }
+
+    if (missing.length > 0) {
+      setEstimateError(`Select ${missing.join(', ')} before estimating a rate.`);
+      return;
+    }
+    if (form.pickupCity === form.deliveryCity) {
+      setEstimateError('Pickup City and Delivery City must be different.');
+      return;
+    }
+
+    setEstimatingRate(true);
+    try {
+      const data = await apiFetch('/api/ai/estimate-rate', {
+        method: 'POST',
+        body: JSON.stringify({
+          pickupCity: form.pickupCity,
+          deliveryCity: form.deliveryCity,
+          cargoCategory: form.cargoCategory,
+          cargoWeight: weightNum,
+          truckType: form.truckType,
+        }),
+      });
+      setRateEstimate(data.estimate || null);
+    } catch (error) {
+      setEstimateError(
+        error instanceof Error ? error.message : 'Unable to estimate freight rate right now.'
+      );
+    } finally {
+      setEstimatingRate(false);
+    }
   }
 
   function handleImageSelect(event) {
@@ -271,20 +328,93 @@ export function PostLoadPage() {
               error={errors.pickupDate}
             />
 
-            <div className="md:col-span-2">
-              <Input
-                id="load-budget"
-                type="number"
-                min="5000"
-                step="500"
-                label="Target Freight Budget (PKR)"
-                placeholder="e.g., 185000"
-                required
-                hint="Carrier operators submit PKR bids aligned with your target budget."
-                value={form.budgetPkr}
-                onChange={(e) => updateField('budgetPkr', e.target.value)}
-                error={errors.budgetPkr}
-              />
+            <div className="md:col-span-2 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex-1">
+                  <Input
+                    id="load-budget"
+                    type="number"
+                    min="5000"
+                    step="500"
+                    label="Target Freight Budget (PKR)"
+                    placeholder="e.g., 185000"
+                    required
+                    hint="Carrier operators submit PKR bids aligned with your target budget."
+                    value={form.budgetPkr}
+                    onChange={(e) => updateField('budgetPkr', e.target.value)}
+                    error={errors.budgetPkr}
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  leftIcon={Sparkles}
+                  disabled={estimatingRate}
+                  onClick={handleEstimateRate}
+                  className="shrink-0 sm:mb-[22px] border-[#E0A82E] bg-[#FEF9EC] text-[#0B192C] hover:bg-[#FDE68A]/50"
+                >
+                  {estimatingRate ? 'Analyzing Route & Diesel...' : 'Estimate Fair Rate with AI'}
+                </Button>
+              </div>
+
+              {estimateError ? (
+                <div
+                  role="alert"
+                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#B91C1C]"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{estimateError}</span>
+                </div>
+              ) : null}
+
+              {rateEstimate ? (
+                <div className="rounded-[4px] border border-[#E0A82E] bg-[#FEF9EC]/70 p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B47B14]">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        AI Market Freight Benchmark ({form.pickupCity} → {form.deliveryCity})
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold text-[#0B192C] font-mono tabular-nums">
+                        PKR {Number(rateEstimate.recommendedMinPkr).toLocaleString()} –{' '}
+                        {Number(rateEstimate.recommendedMaxPkr).toLocaleString()}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="accent"
+                      size="sm"
+                      onClick={() =>
+                        updateField('budgetPkr', String(rateEstimate.suggestedTargetPkr))
+                      }
+                    >
+                      Use Suggested PKR {Number(rateEstimate.suggestedTargetPkr).toLocaleString()}
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#0F1E33] bg-white/80 rounded-[4px] border border-[#E2E8F0] p-3">
+                    <div>
+                      <span className="text-[#64748B] font-semibold">Est. Distance: </span>
+                      <span className="font-mono font-bold tabular-nums">
+                        ~{Number(rateEstimate.estimatedDistanceKm).toLocaleString()} km
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#64748B] font-semibold">Est. Transit: </span>
+                      <span className="font-semibold">{rateEstimate.estimatedTransitTime}</span>
+                    </div>
+                    <div className="sm:col-span-2 text-[#475569]">
+                      <span className="font-semibold text-[#0B192C]">Corridor &amp; Tolls: </span>
+                      {rateEstimate.fuelAndTollNotes}
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    {rateEstimate.pricingRationale}
+                  </p>
+                </div>
+              ) : null}
             </div>
 
             <div className="md:col-span-2">
@@ -380,6 +510,8 @@ export function PostLoadPage() {
                 handleRemoveImage();
                 setErrors({});
                 setBannerError('');
+                setRateEstimate(null);
+                setEstimateError('');
               }}
             >
               Reset Form
