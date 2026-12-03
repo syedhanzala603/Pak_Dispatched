@@ -59,7 +59,7 @@ export function CarrierCompletedPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search route, shipper, or plate..."
               aria-label="Search completed deliveries"
-              className="h-9 w-full sm:w-64 rounded-[4px] border border-[#CBD5E1] bg-white pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] transition-all duration-150 focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
             />
           </div>
         </div>

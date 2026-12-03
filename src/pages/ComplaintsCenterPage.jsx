@@ -296,7 +296,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       {/* Support Desk Guidance Banner */}
       <div
         role="note"
-        className="rounded-[4px] bg-white border border-[#D8E0E8] px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#475569]"
+        className="rounded-xl bg-white border border-[#D8E0E8] px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#475569]"
       >
         <AlertCircle className="h-4 w-4 text-[#B47B14] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
@@ -307,9 +307,9 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       </div>
 
       {/* Compact 4-Column Operational Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-[4px] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#D8E0E8]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-xl bg-white shadow-[0_1px_2px_rgba(11,25,44,0.03)] overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#D8E0E8]">
         {summaryItems.map((item) => (
-          <div key={item.label} className="px-5 py-4">
+          <div key={item.label} className="px-5 py-4 transition-colors hover:bg-[#FAFBFD]">
             <p className="text-xs font-semibold text-[#64748B]">{item.label}</p>
             <p className="mt-1 font-display text-2xl font-bold text-[#0B192C] tabular-nums">
               {item.value}
@@ -323,7 +323,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       {createdComplaint ? (
         <div
           role="status"
-          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter"
+          className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter"
         >
           <div className="flex items-start gap-3 text-sm text-[#0F766E]">
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -347,7 +347,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               type="button"
               onClick={() => setCreatedComplaint(null)}
               aria-label="Dismiss confirmation"
-              className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:bg-white hover:text-[#0B192C] cursor-pointer"
+              className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-white hover:text-[#0B192C] transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -376,7 +376,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
             {bannerError ? (
               <div
                 role="alert"
-                className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C] animate-pd-enter"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{bannerError}</span>
@@ -414,9 +414,9 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                         aria-checked={selected}
                         onClick={() => updateField('priority', level)}
                         className={[
-                          'min-h-[40px] rounded-[4px] border text-xs font-bold transition-colors cursor-pointer',
+                          'min-h-[40px] rounded-lg border text-xs font-bold transition-all duration-150 cursor-pointer active:scale-[0.98]',
                           selected
-                            ? 'bg-[#0B192C] border-[#0B192C] text-[#E0A82E]'
+                            ? 'bg-[#0B192C] border-[#0B192C] text-[#E0A82E] shadow-[0_1px_2px_rgba(11,25,44,0.12)]'
                             : 'bg-white border-[#CBD5E1] text-[#475569] hover:text-[#0B192C] hover:border-[#94A3B8]',
                         ].join(' ')}
                       >
@@ -457,7 +457,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                         key={id}
                         type="button"
                         onClick={() => updateField('relatedShipmentId', id)}
-                        className="px-2 py-0.5 rounded-[3px] border border-[#D8E0E8] bg-[#F4F6F8] hover:border-[#0B192C] text-[11px] font-mono text-[#475569] hover:text-[#0B192C] transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded-md border border-[#D8E0E8] bg-[#F4F6F8] hover:border-[#0B192C] text-[11px] font-mono text-[#475569] hover:text-[#0B192C] transition-colors cursor-pointer"
                       >
                         {id}
                       </button>
@@ -488,10 +488,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 {!attachment ? (
                   <label
                     htmlFor="complaint-attachment"
-                    className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] hover:bg-[#EEF2F6] hover:border-[#0B192C] p-4 cursor-pointer transition-colors"
+                    className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] hover:bg-[#EEF2F6] hover:border-[#0B192C] p-4 cursor-pointer transition-all duration-200"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="h-10 w-10 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                      <span className="h-10 w-10 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                         <Paperclip className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
@@ -503,7 +503,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-[4px] bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0B192C] whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0B192C] whitespace-nowrap shrink-0">
                       Choose File
                     </span>
                     <input
@@ -516,16 +516,16 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                     />
                   </label>
                 ) : (
-                  <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter">
                     <div className="flex items-center gap-3.5 min-w-0">
                       {attachment.mimeType.startsWith('image/') && attachment.dataUrl ? (
                         <img
                           src={attachment.dataUrl}
                           alt={`Preview of ${attachment.name}`}
-                          className="h-14 w-18 rounded-[4px] object-cover border border-[#D8E0E8] shrink-0"
+                          className="h-14 w-18 rounded-lg object-cover border border-[#D8E0E8] shrink-0"
                         />
                       ) : (
-                        <span className="h-12 w-12 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                        <span className="h-12 w-12 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                           <FileText className="h-5 w-5" aria-hidden="true" />
                         </span>
                       )}
@@ -605,7 +605,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ID, subject, shipment..."
                 aria-label="Search complaints"
-                className="h-9 w-full sm:w-64 rounded-[4px] border border-[#CBD5E1] bg-[#F4F6F8] pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:border-[#0B192C] focus:outline-none"
+                className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-[#F4F6F8] pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#64748B] transition-all duration-150 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
               />
             </div>
           </div>
@@ -614,7 +614,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           <div
             role="group"
             aria-label="Filter complaints by status"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-[4px] self-start"
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-lg self-start"
           >
             {['All', ...COMPLAINT_STATUSES].map((tab) => (
               <button
@@ -622,9 +622,9 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 type="button"
                 onClick={() => setStatusFilter(tab)}
                 className={[
-                  'min-h-[32px] px-2.5 rounded-[3px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                  'min-h-[32px] px-2.5 rounded-md text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   statusFilter === tab
-                    ? 'bg-[#0B192C] text-[#E0A82E]'
+                    ? 'bg-[#0B192C] text-[#E0A82E] shadow-[0_1px_2px_rgba(11,25,44,0.12)]'
                     : 'text-[#475569] hover:text-[#0B192C] hover:bg-white',
                 ].join(' ')}
               >

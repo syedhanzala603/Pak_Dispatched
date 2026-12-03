@@ -183,7 +183,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
       {/* Status Notice Banner */}
       <div className="mt-4">
         {status === 'Verified' ? (
-          <div className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex items-start gap-3 text-xs text-[#0F766E]">
+          <div className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex items-start gap-3 text-xs text-[#0F766E]">
             <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
@@ -197,7 +197,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             </div>
           </div>
         ) : status === 'Pending' ? (
-          <div className="rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-3 text-xs text-[#854D0E]">
+          <div className="rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-3 text-xs text-[#854D0E]">
             <Clock className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
@@ -209,7 +209,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             </div>
           </div>
         ) : status === 'Rejected' ? (
-          <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-start gap-3 text-xs text-[#B91C1C]">
+          <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-start gap-3 text-xs text-[#B91C1C]">
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
@@ -222,7 +222,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             </div>
           </div>
         ) : (
-          <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-4 py-3 flex items-start gap-3 text-xs text-[#475569]">
+          <div className="rounded-lg bg-[#F4F6F8] border border-[#D8E0E8] px-4 py-3 flex items-start gap-3 text-xs text-[#475569]">
             <FileText className="h-4 w-4 shrink-0 mt-0.5 text-[#0B192C]" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
@@ -240,7 +240,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
         {bannerError ? (
           <div
             role="alert"
-            className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+            className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{bannerError}</span>
@@ -250,7 +250,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
         {successMsg ? (
           <div
             role="status"
-            className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+            className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-[#0B192C]">{successMsg}</span>
@@ -305,9 +305,9 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             </span>
           </div>
 
-          <div className="rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors hover:border-[#94A3B8]">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="h-9 w-9 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+              <span className="h-9 w-9 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                 <Upload className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -344,7 +344,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
                   type="button"
                   onClick={handleClearNewFile}
                   aria-label="Remove verification document"
-                  className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] cursor-pointer"
+                  className="h-8 w-8 rounded-lg inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] transition-colors cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -357,7 +357,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
           ) : null}
 
           {previewDoc && (isSafeImageDoc(previewDoc) || isSafePdfDoc(previewDoc)) ? (
-            <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-3 space-y-2.5">
+            <div className="rounded-xl border border-[#D8E0E8] bg-white p-3 space-y-2.5 animate-pd-enter">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#0B192C] truncate">
                   Attached Preview: {previewDoc.name}
@@ -375,13 +375,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
                 <img
                   src={previewDoc.dataUrl}
                   alt="Uploaded company verification certificate"
-                  className="max-h-56 w-auto rounded-[4px] border border-[#E2E8F0] object-contain"
+                  className="max-h-56 w-auto rounded-lg border border-[#E2E8F0] object-contain"
                 />
               ) : (
                 <iframe
                   src={previewDoc.dataUrl}
                   title="Verification PDF Preview"
-                  className="w-full h-56 rounded-[4px] border border-[#E2E8F0]"
+                  className="w-full h-56 rounded-lg border border-[#E2E8F0]"
                 />
               )}
             </div>

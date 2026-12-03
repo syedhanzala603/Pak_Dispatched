@@ -161,13 +161,13 @@ export function SignInPage() {
       <div className="max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Left Deep Navy Corporate Panel */}
-          <div className="lg:col-span-5 rounded-[4px] bg-[#0B192C] text-white border border-[#223650] overflow-hidden flex flex-col justify-between">
+          <div className="group lg:col-span-5 rounded-2xl bg-[#0B192C] text-white border border-[#223650] overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_-12px_rgba(11,25,44,0.35)]">
             <div>
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#223650]">
                 <img
                   src="/src/assets/images/corp_highway_convoy_1795869264032.jpg"
                   alt="Commercial container semi-trucks operating on a divided expressway in Pakistan"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                 />
               </div>
               <div className="p-6 sm:p-8">
@@ -216,7 +216,7 @@ export function SignInPage() {
                 {requestedFrom ? (
                   <div
                     role="status"
-                    className="mt-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                    className="mt-5 rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
                   >
                     <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                     <span>
@@ -229,7 +229,7 @@ export function SignInPage() {
                 {inAppBrowser ? (
                   <div
                     role="note"
-                    className="mt-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                    className="mt-5 rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
                   >
                     <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                     <span>
@@ -242,7 +242,7 @@ export function SignInPage() {
                   <div
                     ref={alertBannerRef}
                     role="alert"
-                    className="mt-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-3 space-y-2.5 text-sm text-[#B91C1C]"
+                    className="mt-5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-3 space-y-2.5 text-sm text-[#B91C1C]"
                   >
                     <div className="flex items-start gap-2.5">
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -270,7 +270,7 @@ export function SignInPage() {
                 {successMessage ? (
                   <div
                     role="status"
-                    className="mt-5 rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                    className="mt-5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#0F766E]"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="font-medium">{successMessage}</span>
@@ -310,13 +310,13 @@ export function SignInPage() {
                           setPassword(e.target.value);
                           if (formBannerError) setFormBannerError('');
                         }}
-                        className="w-full min-h-[42px] px-3.5 pr-10 rounded-[4px] bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C]"
+                        className="w-full min-h-[42px] px-3.5 pr-10 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -363,7 +363,7 @@ export function SignInPage() {
                     : 'Continue with Google'}
                 </Button>
 
-                <div className="mt-5 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-3 flex items-start gap-2.5 text-xs text-[#475569]">
+                <div className="mt-5 rounded-lg bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-3 flex items-start gap-2.5 text-xs text-[#475569]">
                   <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
                     Both Email/Password and Google accounts are protected with server-verified sessions and role-based portal access.

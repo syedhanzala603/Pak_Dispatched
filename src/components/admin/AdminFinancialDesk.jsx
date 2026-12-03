@@ -80,7 +80,7 @@ export function AdminFinancialDesk() {
       {error ? (
         <div
           role="alert"
-          className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+          className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-start gap-2.5 text-sm text-[#B91C1C]"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
@@ -89,7 +89,7 @@ export function AdminFinancialDesk() {
 
       {/* Top Financial KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card padding="md" surface="white">
+        <Card hoverable padding="md" surface="white">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#475569]">Gross Freight Volume</p>
             <Banknote className="h-4 w-4 text-[#0B192C]" aria-hidden="true" />
@@ -103,7 +103,7 @@ export function AdminFinancialDesk() {
           </p>
         </Card>
 
-        <Card padding="md" surface="white">
+        <Card hoverable padding="md" surface="white">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#0F766E]">
               Platform Commission ({metrics.commissionRatePercent}%)
@@ -118,7 +118,7 @@ export function AdminFinancialDesk() {
           </p>
         </Card>
 
-        <Card padding="md" surface="white">
+        <Card hoverable padding="md" surface="white">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#B45309]">Escrow Funds in Custody</p>
             <ShieldCheck className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function AdminFinancialDesk() {
           </p>
         </Card>
 
-        <Card padding="md" surface="white">
+        <Card hoverable padding="md" surface="white">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#475569]">Carrier Payouts Disbursed</p>
             <Wallet className="h-4 w-4 text-[#0B192C]" aria-hidden="true" />
@@ -150,7 +150,7 @@ export function AdminFinancialDesk() {
       {escrowAccount ? (
         <Card padding="md" surface="white">
           <div className="flex items-start gap-3">
-            <span className="h-9 w-9 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-lg bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
               <Landmark className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
@@ -158,23 +158,23 @@ export function AdminFinancialDesk() {
                 <h3 className="font-display text-sm font-bold text-[#0B192C]">
                   Official Pak Dispatched Escrow Receiving Account
                 </h3>
-                <span className="text-[11px] font-mono font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 rounded-[4px]">
+                <span className="text-[11px] font-mono font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 rounded-md">
                   Shipper Deposits Verified Here
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
+                <div className="rounded-lg bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
                   <p className="text-[#64748B]">Bank &amp; Branch</p>
                   <p className="mt-0.5 font-semibold text-[#0B192C]">{escrowAccount.bankName}</p>
                   <p className="text-[11px] text-[#475569] mt-0.5">{escrowAccount.branch}</p>
                 </div>
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
+                <div className="rounded-lg bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
                   <p className="text-[#64748B]">Account Title</p>
                   <p className="mt-0.5 font-semibold text-[#0B192C]">
                     {escrowAccount.accountTitle}
                   </p>
                 </div>
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
+                <div className="rounded-lg bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
                   <p className="text-[#64748B]">Account No. / IBAN</p>
                   <p className="mt-0.5 font-mono font-semibold text-[#0B192C]">
                     {escrowAccount.accountNumber}
@@ -183,7 +183,7 @@ export function AdminFinancialDesk() {
                     {escrowAccount.iban}
                   </p>
                 </div>
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
+                <div className="rounded-lg bg-[#F4F6F8] border border-[#E2E8F0] p-2.5">
                   <p className="text-[#64748B]">Raast ID &amp; Desk</p>
                   <p className="mt-0.5 font-mono font-semibold text-[#0B192C]">
                     {escrowAccount.raastId}
@@ -263,7 +263,7 @@ export function AdminFinancialDesk() {
                       {formatPkr((tx.carrierAdvancePkr || 0) + (tx.carrierBalancePkr || 0))}
                     </td>
                     <td className="py-3 px-4 align-top">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] font-semibold">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] font-semibold">
                         {tx.status}
                       </span>
                     </td>

@@ -342,7 +342,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
         </div>
 
         {user?.isAdmin ? (
-          <div className="mb-6 rounded-[4px] bg-[#FEF9EC] border border-[#E0A82E] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#0B192C]">
+          <div className="mb-6 rounded-lg bg-[#FEF9EC] border border-[#E0A82E] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#0B192C]">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
               <span>
@@ -360,7 +360,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
             {inAppBrowser ? (
               <div
                 role="note"
-                className="mb-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                className="mb-5 rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
               >
                 <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                 <span>
@@ -373,7 +373,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
               <div
                 ref={alertBannerRef}
                 role="alert"
-                className="mb-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                className="mb-5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{bannerError}</span>
@@ -386,9 +386,9 @@ export function SignUpPage({ defaultAccountType = '' }) {
                 onClick={() => handleSelectType('shipper')}
                 aria-pressed={accountType === 'shipper'}
                 className={[
-                  'text-left p-5 rounded-[4px] border-2 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-5',
+                  'text-left p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-5 pd-card-interactive',
                   accountType === 'shipper'
-                    ? 'bg-[#F4F6F8] border-[#0B192C]'
+                    ? 'bg-[#F4F6F8] border-[#0B192C] shadow-[0_8px_20px_-8px_rgba(11,25,44,0.16)]'
                     : 'bg-white border-[#D8E0E8] hover:border-[#94A3B8]',
                 ].join(' ')}
               >
@@ -396,7 +396,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
                   <div className="flex items-center justify-between gap-4">
                     <span
                       className={[
-                        'h-10 w-10 rounded-[4px] flex items-center justify-center transition-colors',
+                        'h-10 w-10 rounded-lg flex items-center justify-center transition-colors',
                         accountType === 'shipper'
                           ? 'bg-[#0B192C] text-[#E0A82E]'
                           : 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]',
@@ -426,9 +426,9 @@ export function SignUpPage({ defaultAccountType = '' }) {
                 onClick={() => handleSelectType('carrier')}
                 aria-pressed={accountType === 'carrier'}
                 className={[
-                  'text-left p-5 rounded-[4px] border-2 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-5',
+                  'text-left p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-5 pd-card-interactive',
                   accountType === 'carrier'
-                    ? 'bg-[#F4F6F8] border-[#0B192C]'
+                    ? 'bg-[#F4F6F8] border-[#0B192C] shadow-[0_8px_20px_-8px_rgba(11,25,44,0.16)]'
                     : 'bg-white border-[#D8E0E8] hover:border-[#94A3B8]',
                 ].join(' ')}
               >
@@ -436,7 +436,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
                   <div className="flex items-center justify-between gap-4">
                     <span
                       className={[
-                        'h-10 w-10 rounded-[4px] flex items-center justify-center transition-colors',
+                        'h-10 w-10 rounded-lg flex items-center justify-center transition-colors',
                         accountType === 'carrier'
                           ? 'bg-[#0B192C] text-[#E0A82E]'
                           : 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]',
@@ -527,17 +527,17 @@ export function SignUpPage({ defaultAccountType = '' }) {
                             if (bannerError) setBannerError('');
                           }}
                           className={[
-                            'w-full min-h-[42px] px-3.5 pr-10 rounded-[4px] bg-white border text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none',
+                            'w-full min-h-[42px] px-3.5 pr-10 rounded-lg bg-white border text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:ring-2 transition-all duration-150',
                             errors.regPassword
-                              ? 'border-[#B91C1C] focus:border-[#B91C1C]'
-                              : 'border-[#CBD5E1] focus:border-[#0B192C]',
+                              ? 'border-[#B91C1C] focus:border-[#B91C1C] focus:ring-[#B91C1C]/15'
+                              : 'border-[#CBD5E1] focus:border-[#0B192C] focus:ring-[#0B192C]/10',
                           ].join(' ')}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
                         >
                           {showPassword ? (
                             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -615,7 +615,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
           <Card padding="lg" surface="white">
             <div className="pb-5 mb-6 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="h-9 w-9 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-lg bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
                   {accountType === 'shipper' ? (
                     <Building2 className="h-4 w-4" aria-hidden="true" />
                   ) : (
@@ -667,7 +667,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
                 <div
                   ref={alertBannerRef}
                   role="alert"
-                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{bannerError}</span>
@@ -677,7 +677,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
               {successMessage ? (
                 <div
                   role="status"
-                  className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-3 flex items-start gap-2.5 text-sm text-[#0F766E]"
+                  className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-3 flex items-start gap-2.5 text-sm text-[#0F766E]"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
@@ -825,7 +825,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
                 onError={(msg) => setErrors((prev) => ({ ...prev, verificationDoc: msg }))}
               />
 
-              <div className="rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-2.5 text-xs text-[#854D0E]">
+              <div className="rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-2.5 text-xs text-[#854D0E]">
                 <ShieldCheck className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   New accounts enter <strong>Administrator Compliance Review</strong> after submission. Your dashboard unlocks automatically upon Admin approval, with live tracker updates and email notifications at <span className="font-mono text-[#0B192C]">{connectedEmail}</span>.

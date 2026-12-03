@@ -214,7 +214,7 @@ export function PostLoadPage() {
       {createdLoad ? (
         <div
           role="status"
-          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter"
         >
           <div className="flex items-start gap-3 text-sm text-[#0F766E]">
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -253,7 +253,7 @@ export function PostLoadPage() {
           {bannerError ? (
             <div
               role="alert"
-              className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+              className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C] animate-pd-enter"
             >
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{bannerError}</span>
@@ -361,7 +361,7 @@ export function PostLoadPage() {
               {estimateError ? (
                 <div
                   role="alert"
-                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#B91C1C]"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#B91C1C] animate-pd-enter"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{estimateError}</span>
@@ -369,7 +369,7 @@ export function PostLoadPage() {
               ) : null}
 
               {rateEstimate ? (
-                <div className="rounded-[4px] border border-[#E0A82E] bg-[#FEF9EC]/70 p-4 space-y-3">
+                <div className="rounded-xl border border-[#E0A82E] bg-[#FEF9EC]/70 p-4 space-y-3 shadow-[0_1px_3px_rgba(11,25,44,0.04)] animate-pd-enter">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B47B14]">
@@ -393,7 +393,7 @@ export function PostLoadPage() {
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#0F1E33] bg-white/80 rounded-[4px] border border-[#E2E8F0] p-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#0F1E33] bg-white/80 rounded-lg border border-[#E2E8F0] p-3">
                     <div>
                       <span className="text-[#64748B] font-semibold">Est. Distance: </span>
                       <span className="font-mono font-bold tabular-nums">
@@ -437,10 +437,10 @@ export function PostLoadPage() {
               {!cargoImage ? (
                 <label
                   htmlFor="cargo-image-upload"
-                  className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] hover:bg-[#EEF2F6] hover:border-[#0B192C]/40 p-4 cursor-pointer transition-colors"
+                  className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] hover:bg-[#EEF2F6] hover:border-[#0B192C]/40 p-4 cursor-pointer transition-all duration-200"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="h-10 w-10 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                    <span className="h-10 w-10 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                       <ImagePlus className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -452,7 +452,7 @@ export function PostLoadPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-[4px] bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0F1E33] whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0F1E33] whitespace-nowrap shrink-0">
                     Choose File
                   </span>
                   <input
@@ -464,12 +464,12 @@ export function PostLoadPage() {
                   />
                 </label>
               ) : (
-                <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={cargoImage.previewUrl}
                       alt="Cargo preview"
-                      className="h-14 w-18 rounded-[4px] object-cover border border-[#D8E0E8] shrink-0"
+                      className="h-14 w-18 rounded-lg object-cover border border-[#D8E0E8] shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0B192C] truncate">

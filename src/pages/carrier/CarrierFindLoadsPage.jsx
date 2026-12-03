@@ -163,7 +163,7 @@ export function CarrierFindLoadsPage() {
                 onClick={handleResetFilters}
                 aria-label="Reset filters"
                 title="Reset filters"
-                className="min-h-[40px] min-w-[40px] rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
+                className="min-h-[40px] min-w-[40px] rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] transition-all duration-150 active:scale-[0.98] cursor-pointer shrink-0"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>

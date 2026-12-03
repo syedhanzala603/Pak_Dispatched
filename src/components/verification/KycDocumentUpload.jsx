@@ -85,12 +85,12 @@ export function KycDocumentUpload({
 
       <div
         className={[
-          'rounded-[4px] border border-dashed bg-[#F4F6F8] p-3 flex items-center justify-between gap-3',
-          error ? 'border-[#FECACA] bg-[#FEF2F2]/40' : 'border-[#CBD5E1]',
+          'rounded-xl border border-dashed bg-[#F4F6F8] p-3 flex items-center justify-between gap-3 transition-colors duration-150',
+          error ? 'border-[#FECACA] bg-[#FEF2F2]/40' : 'border-[#CBD5E1] hover:border-[#94A3B8]',
         ].join(' ')}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="h-8 w-8 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+          <span className="h-8 w-8 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
             {displayName ? (
               <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
             ) : (
@@ -133,7 +133,7 @@ export function KycDocumentUpload({
               type="button"
               onClick={handleClear}
               aria-label={`Remove ${label}`}
-              className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] cursor-pointer"
+              className="h-8 w-8 rounded-lg inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] transition-colors cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -145,7 +145,7 @@ export function KycDocumentUpload({
         <img
           src={value.dataUrl}
           alt={`${label} preview`}
-          className="h-24 w-auto rounded-[4px] border border-[#D8E0E8] bg-white object-contain p-1"
+          className="h-24 w-auto rounded-lg border border-[#D8E0E8] bg-white object-contain p-1 animate-pd-enter"
         />
       ) : null}
 

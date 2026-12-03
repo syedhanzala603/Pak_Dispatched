@@ -196,7 +196,7 @@ export function VerificationStatusPage() {
           {/* Dashboard Gate Status Strip */}
           <div className="mt-5 pt-5 border-t border-[#E2E8F0]">
             {status === 'Verified' ? (
-              <div className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3 text-sm text-[#0F766E]">
                   <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
@@ -217,7 +217,7 @@ export function VerificationStatusPage() {
                 </Link>
               </div>
             ) : status === 'Rejected' ? (
-              <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3.5 flex items-start gap-3 text-sm text-[#B91C1C]">
+              <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-4 py-3.5 flex items-start gap-3 text-sm text-[#B91C1C]">
                 <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-bold text-[#0B192C]">
@@ -230,7 +230,7 @@ export function VerificationStatusPage() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3 text-sm text-[#854D0E]">
                   <Lock className="h-5 w-5 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                   <div>
@@ -253,7 +253,7 @@ export function VerificationStatusPage() {
         {loadError ? (
           <div
             role="alert"
-            className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-center gap-2.5 text-sm text-[#B91C1C]"
+            className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 flex items-center gap-2.5 text-sm text-[#B91C1C]"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{loadError}</span>
@@ -280,7 +280,7 @@ export function VerificationStatusPage() {
             {/* Step 1 */}
             <div
               className={[
-                'rounded-[4px] border p-4 space-y-2',
+                'rounded-xl border p-4 space-y-2',
                 step1Done
                   ? 'bg-[#F0FDFA]/60 border-[#99F6E4]'
                   : 'bg-[#F4F6F8] border-[#D8E0E8]',
@@ -312,7 +312,7 @@ export function VerificationStatusPage() {
             {/* Step 2 */}
             <div
               className={[
-                'rounded-[4px] border p-4 space-y-2',
+                'rounded-xl border p-4 space-y-2',
                 step2State === 'done'
                   ? 'bg-[#F0FDFA]/60 border-[#99F6E4]'
                   : step2State === 'active'
@@ -349,7 +349,7 @@ export function VerificationStatusPage() {
             {/* Step 3 */}
             <div
               className={[
-                'rounded-[4px] border p-4 space-y-2',
+                'rounded-xl border p-4 space-y-2',
                 step3State === 'approved'
                   ? 'bg-[#F0FDFA] border-[#0F766E]'
                   : step3State === 'rejected'
@@ -398,7 +398,7 @@ export function VerificationStatusPage() {
         <Card padding="lg" surface="white">
           <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="h-8 w-8 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
+              <span className="h-8 w-8 rounded-lg bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
                 <Bell className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
@@ -413,7 +413,7 @@ export function VerificationStatusPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] text-[11px] font-semibold text-[#0B192C]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D8E0E8] bg-[#F4F6F8] text-[11px] font-semibold text-[#0B192C]">
                 <Mail className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                 {smtpConfigured
                   ? 'SMTP Email Delivery Active'
@@ -448,21 +448,21 @@ export function VerificationStatusPage() {
               </p>
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-[#E2E8F0] border border-[#D8E0E8] rounded-[4px]">
+            <div className="mt-4 divide-y divide-[#E2E8F0] border border-[#D8E0E8] rounded-xl overflow-hidden">
               {notifications.map((item) => {
                 const { Icon, bg } = getNotificationIcon(item.stage);
                 return (
                   <div
                     key={item.id}
                     className={[
-                      'p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3',
+                      'p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition-colors',
                       item.isRead ? 'bg-white' : 'bg-[#FEF9EC]/45',
                     ].join(' ')}
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <span
                         className={[
-                          'h-8 w-8 rounded-[4px] border flex items-center justify-center shrink-0 mt-0.5',
+                          'h-8 w-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5',
                           bg,
                         ].join(' ')}
                       >
@@ -474,7 +474,7 @@ export function VerificationStatusPage() {
                             {item.title}
                           </h3>
                           {!item.isRead ? (
-                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#E0A82E] text-[#0B192C] font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded-md bg-[#E0A82E] text-[#0B192C] font-mono text-[10px] font-bold">
                               NEW
                             </span>
                           ) : null}

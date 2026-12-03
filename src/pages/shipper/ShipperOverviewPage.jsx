@@ -73,9 +73,9 @@ export function ShipperOverviewPage() {
       </div>
 
       {/* Compact 4-Column Operational Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-[4px] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-xl bg-white shadow-[0_1px_2px_rgba(11,25,44,0.03)] overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
         {summaryItems.map((item) => (
-          <div key={item.label} className="px-5 py-4">
+          <div key={item.label} className="px-5 py-4 transition-colors hover:bg-[#FAFBFD]">
             <p className="text-xs font-semibold text-[#64748B]">
               {item.label}
             </p>
@@ -112,7 +112,7 @@ export function ShipperOverviewPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter by city or ID..."
                   aria-label="Filter recent loads"
-                  className="h-9 w-full sm:w-52 rounded-[4px] border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                  className="h-9 w-full sm:w-52 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] transition-all duration-150 focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
                 />
               </div>
 

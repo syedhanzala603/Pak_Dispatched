@@ -37,7 +37,7 @@ export function AdminGuard({ children }) {
       <section className="py-16 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
         <div className="max-w-[560px] mx-auto px-4">
           <Card padding="lg" surface="white" className="text-center space-y-4">
-            <div className="mx-auto h-11 w-11 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center">
+            <div className="mx-auto h-11 w-11 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center">
               <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>

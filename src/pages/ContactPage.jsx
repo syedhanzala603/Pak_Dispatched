@@ -120,7 +120,7 @@ export function ContactPage() {
               {Object.keys(errors).length > 0 ? (
                 <div
                   role="alert"
-                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Please complete all required fields to submit your inquiry.</span>
@@ -130,7 +130,7 @@ export function ContactPage() {
               {submitError ? (
                 <div
                   role="alert"
-                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-start gap-2 text-xs text-[#B91C1C]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{submitError}</span>
@@ -140,7 +140,7 @@ export function ContactPage() {
               {submitted ? (
                 <div
                   role="status"
-                  className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-start gap-2.5 text-xs text-[#0F766E]"
+                  className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3.5 flex items-start gap-2.5 text-xs text-[#0F766E]"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
@@ -214,9 +214,9 @@ export function ContactPage() {
           </Card>
 
           {/* Regional Office Directory */}
-          <div className="lg:col-span-5 border border-[#D8E0E8] rounded-[4px] bg-white divide-y divide-[#E2E8F0]">
+          <div className="lg:col-span-5 border border-[#D8E0E8] rounded-xl overflow-hidden bg-white divide-y divide-[#E2E8F0] shadow-[0_1px_2px_rgba(11,25,44,0.04)]">
             {REGIONAL_OFFICES.map((office) => (
-              <div key={office.city} className="p-5">
+              <div key={office.city} className="p-5 hover:bg-[#F8FAFC] transition-colors">
                 <h3 className="font-display text-sm font-bold text-[#0B192C]">
                   {office.city}
                 </h3>

@@ -59,15 +59,15 @@ export function Navbar() {
     : '/';
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#D8E0E8]">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#D8E0E8] shadow-[0_1px_3px_rgba(11,25,44,0.04)]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         {/* Left: Corporate Wordmark */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex items-center gap-2.5 text-[#0B192C] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 text-[#0B192C] whitespace-nowrap shrink-0 group"
         >
-          <span className="h-8 w-8 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center">
+          <span className="h-8 w-8 rounded-lg bg-[#0B192C] text-[#E0A82E] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
             <Truck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="font-display text-[17px] font-bold tracking-tight text-[#0B192C]">
@@ -110,7 +110,7 @@ export function Navbar() {
               {user.isAdmin ? (
                 <Link
                   to="/admin"
-                  className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[36px] px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                   <span>Admin Portal</span>
@@ -119,7 +119,7 @@ export function Navbar() {
               {!needsOnboarding || !user.isAdmin ? (
                 <Link
                   to={dashboardPath}
-                  className="min-h-[36px] px-3 rounded-[4px] inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] transition-colors whitespace-nowrap shrink-0 max-w-[210px]"
+                  className="min-h-[36px] px-3 rounded-lg inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] hover:bg-white transition-all duration-150 whitespace-nowrap shrink-0 max-w-[210px]"
                   title={
                     needsOnboarding
                       ? 'Complete Account Setup'
@@ -164,7 +164,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
+            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function Navbar() {
       {mobileOpen ? (
         <div
           id="mobile-navigation"
-          className="lg:hidden bg-white border-b border-[#D8E0E8] px-4 py-4 animate-pd-enter"
+          className="lg:hidden bg-white border-b border-[#D8E0E8] px-4 py-4 shadow-lg animate-pd-enter"
         >
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -190,7 +190,7 @@ export function Navbar() {
                 onClick={(e) => handleNavClick(item, e)}
                 className={({isActive}) =>
                   [
-                    'min-h-[42px] px-3 rounded-[4px] flex items-center text-sm font-semibold transition-colors',
+                    'min-h-[42px] px-3 rounded-lg flex items-center text-sm font-semibold transition-colors',
                     isActive && !item.to.includes('#')
                       ? 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]'
                       : 'text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C]',
@@ -208,7 +208,7 @@ export function Navbar() {
                 <Link
                   to="/admin"
                   onClick={() => setMobileOpen(false)}
-                  className="min-h-[42px] px-3 rounded-[4px] bg-[#FEF9EC] border border-[#E0A82E] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
+                  className="min-h-[42px] px-3 rounded-lg bg-[#FEF9EC] border border-[#E0A82E] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function Navbar() {
                 <Link
                   to={dashboardPath}
                   onClick={() => setMobileOpen(false)}
-                  className="min-h-[42px] px-3 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
+                  className="min-h-[42px] px-3 rounded-lg bg-[#F4F6F8] border border-[#D8E0E8] flex items-center justify-between text-sm font-semibold text-[#0B192C]"
                 >
                   <span className="inline-flex items-center gap-2 truncate">
                     <User className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />

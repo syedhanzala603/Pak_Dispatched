@@ -219,7 +219,7 @@ export function CarrierLoadDetailsPage() {
                 <div className="mt-5 space-y-4">
                   <div
                     role="status"
-                    className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-start gap-3 text-sm text-[#0F766E]"
+                    className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-4 flex items-start gap-3 text-sm text-[#0F766E] animate-pd-enter"
                   >
                     <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
@@ -258,7 +258,7 @@ export function CarrierLoadDetailsPage() {
                   {submitError || Object.keys(errors).length > 0 ? (
                     <div
                       role="alert"
-                      className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                      className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C] animate-pd-enter"
                     >
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>

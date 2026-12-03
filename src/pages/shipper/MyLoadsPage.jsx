@@ -68,7 +68,7 @@ export function MyLoadsPage() {
           <div
             role="group"
             aria-label="Filter loads by status"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-[4px] self-start"
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-lg self-start"
           >
             {STATUS_TABS.map((tab) => (
               <button
@@ -76,9 +76,9 @@ export function MyLoadsPage() {
                 type="button"
                 onClick={() => setStatusFilter(tab)}
                 className={[
-                  'min-h-[34px] px-3 rounded-[3px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                  'min-h-[34px] px-3 rounded-md text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   statusFilter === tab
-                    ? 'bg-[#0B192C] text-[#E0A82E] border border-[#0B192C]'
+                    ? 'bg-[#0B192C] text-[#E0A82E] border border-[#0B192C] shadow-[0_1px_2px_rgba(11,25,44,0.12)]'
                     : 'text-[#475569] hover:text-[#0B192C]',
                 ].join(' ')}
               >
@@ -98,7 +98,7 @@ export function MyLoadsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search city, cargo, or ID..."
               aria-label="Search loads"
-              className="h-9 w-full lg:w-64 rounded-[4px] border border-[#CBD5E1] bg-white pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+              className="h-9 w-full lg:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] transition-all duration-150 focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
             />
           </div>
         </div>
@@ -190,7 +190,7 @@ export function MyLoadsPage() {
                             disabled={deletingId === load.id}
                             onClick={() => handleDelete(load.id)}
                             aria-label={`Delete load ${load.id}`}
-                            className="min-h-[32px] min-w-[32px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
+                            className="min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>

@@ -66,9 +66,9 @@ export function CarrierOverviewPage() {
       </div>
 
       {/* Compact 4-Column Operational Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-[4px] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-xl bg-white shadow-[0_1px_2px_rgba(11,25,44,0.03)] overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
         {summaryItems.map((item) => (
-          <div key={item.label} className="px-5 py-4">
+          <div key={item.label} className="px-5 py-4 transition-colors hover:bg-[#FAFBFD]">
             <p className="text-xs font-semibold text-[#64748B]">
               {item.label}
             </p>
@@ -176,9 +176,9 @@ export function CarrierOverviewPage() {
                     {booking.route}
                   </p>
                   <p className="mt-0.5 text-xs text-[#475569]">{booking.checkpoint}</p>
-                  <div className="mt-2.5 h-2 w-full rounded-[3px] bg-[#EEF2F6] border border-[#D8E0E8] overflow-hidden">
+                  <div className="mt-2.5 h-2 w-full rounded-full bg-[#EEF2F6] border border-[#D8E0E8] overflow-hidden">
                     <div
-                      className="h-full bg-[#0B192C]"
+                      className="h-full rounded-full bg-[#0B192C] transition-all duration-300"
                       style={{width: `${booking.progressPercent}%`}}
                     />
                   </div>

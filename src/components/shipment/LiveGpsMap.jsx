@@ -112,7 +112,7 @@ function LiveTruckMarker({
       >
         <div
           className={[
-            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] border-2 shadow-md cursor-pointer select-none',
+            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 shadow-md cursor-pointer select-none transition-transform duration-150 hover:scale-105',
             isLiveGps
               ? 'bg-[#0B192C] border-[#E0A82E] text-white'
               : 'bg-[#1E293B] border-white text-white',
@@ -130,7 +130,7 @@ function LiveTruckMarker({
           <div className="text-xs text-[#0B192C] space-y-1.5 p-0.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono font-bold text-sm">{vehiclePlate}</span>
-              <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-[#FEF9EC] text-[#92400E] border border-[#E0A82E]">
+              <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#FEF9EC] text-[#92400E] border border-[#E0A82E]">
                 {speedKmh > 0 ? `${speedKmh} km/h` : 'Stationary'}
               </span>
             </div>
@@ -538,7 +538,7 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
     typeof shipment.gps?.currentLng === 'number';
 
   return (
-    <div className="rounded-[4px] border border-[#D8E0E8] bg-white overflow-hidden">
+    <div className="rounded-xl border border-[#D8E0E8] bg-white overflow-hidden shadow-[0_1px_2px_rgba(11,25,44,0.04)]">
       {/* Header Bar */}
       <div className="px-4 py-3 bg-[#F4F6F8] border-b border-[#D8E0E8] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-[#0B192C]">
@@ -555,7 +555,7 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
 
           <span
             className={[
-              'inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[11px] font-bold border',
+              'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border',
               hasLiveGps
                 ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
                 : 'bg-[#FEF9EC] text-[#92400E] border-[#E0A82E]',

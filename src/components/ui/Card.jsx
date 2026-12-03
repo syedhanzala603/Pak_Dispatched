@@ -20,19 +20,21 @@ export function Card({
     navy: 'bg-[#0B192C] text-white border border-[#223650]',
   };
 
-  const hoverBorder =
-    surface === 'navy' ? 'hover:border-[#3A5A84]' : 'hover:border-[#94A3B8]';
+  const hoverClasses =
+    surface === 'navy'
+      ? 'hover:border-[#3A5A84] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-10px_rgba(7,18,32,0.45)]'
+      : 'hover:border-[#94A3B8] hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-10px_rgba(11,25,44,0.13)]';
 
   return (
     <div
       onClick={onClick}
       className={[
-        'rounded-[4px]',
+        'rounded-xl shadow-[0_1px_2px_rgba(11,25,44,0.04)]',
         surfaceClasses[surface] || surfaceClasses.white,
         paddingClasses[padding] || paddingClasses.md,
         hoverable
-          ? `transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${hoverBorder}`
-          : '',
+          ? `transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${hoverClasses}`
+          : 'transition-colors duration-150',
         onClick ? 'cursor-pointer' : '',
         className,
       ]

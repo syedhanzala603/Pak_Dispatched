@@ -35,7 +35,7 @@ export function ActiveShipmentsPage() {
       {confirmedId ? (
         <div
           role="status"
-          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#0F766E]"
+          className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#0F766E] animate-pd-enter"
         >
           <span className="inline-flex items-center gap-2 font-semibold text-[#0B192C]">
             <CheckCircle2 className="h-4 w-4 text-[#0F766E] shrink-0" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function ActiveShipmentsPage() {
           {activeShipments.map((shipment) => {
             const progress = shipment.progressPercent || 45;
             return (
-              <Card key={shipment.id} padding="md">
+              <Card key={shipment.id} padding="md" hoverable>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                   <div>
                     <div className="flex items-center gap-3">
@@ -137,9 +137,9 @@ export function ActiveShipmentsPage() {
                       {progress}%
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-[3px] bg-[#EEF2F6] border border-[#D8E0E8] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#EEF2F6] border border-[#D8E0E8] overflow-hidden">
                     <div
-                      className="h-full bg-[#0B192C] transition-all duration-300"
+                      className="h-full rounded-full bg-[#0B192C] transition-all duration-300"
                       style={{width: `${progress}%`}}
                     />
                   </div>

@@ -90,14 +90,14 @@ export function ForBusinessesPage() {
                 </Button>
               </div>
 
-              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-white h-56 sm:h-64">
+              <div className="group rounded-2xl overflow-hidden border border-[#D8E0E8] bg-white h-56 sm:h-64 shadow-[0_6px_20px_-8px_rgba(11,25,44,0.1)]">
                 {!imgFailed ? (
                   <img
                     src={FLEET_YARD_IMAGE}
                     alt="Commercial box trucks and flatbed trailers staged at a regional fleet terminal"
                     referrerPolicy="no-referrer"
                     onError={() => setImgFailed(true)}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="w-full h-full bg-[#E9EEF2]" />
@@ -172,9 +172,9 @@ export function ForBusinessesPage() {
             description="Clear operational steps from load creation to archived consignment records."
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#D8E0E8] rounded-[4px] bg-white divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8]">
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#D8E0E8] rounded-2xl overflow-hidden bg-white divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8] shadow-[0_2px_10px_-4px_rgba(11,25,44,0.06)]">
             {BUSINESS_CAPABILITIES.map((item, idx) => (
-              <div key={item.title} className="p-6">
+              <div key={item.title} className="p-6 hover:bg-[#F8FAFC] transition-colors">
                 <p className="font-mono text-xs font-bold text-[#B47B14] tabular-nums">
                   0{idx + 1}
                 </p>
@@ -188,7 +188,7 @@ export function ForBusinessesPage() {
             ))}
           </div>
 
-          <div className="rounded-[4px] bg-[#0B192C] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#0B192C] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_14px_34px_-12px_rgba(11,25,44,0.35)]">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
                 Preview Dispatch &amp; Tracking Workflows

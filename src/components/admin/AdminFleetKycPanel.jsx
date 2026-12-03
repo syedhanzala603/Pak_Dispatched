@@ -41,7 +41,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
     <div className="space-y-2">
       <p className="text-xs font-semibold text-[#0B192C]">{title}</p>
       {doc ? (
-        <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-3 space-y-2">
+        <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3 space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B192C] truncate">
               <FileText className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
@@ -66,13 +66,13 @@ function DocumentPreviewBox({ title, doc, altText }) {
             <img
               src={doc.dataUrl}
               alt={altText}
-              className="max-h-52 w-auto rounded-[4px] border border-[#D8E0E8] bg-white object-contain"
+              className="max-h-52 w-auto rounded-lg border border-[#D8E0E8] bg-white object-contain"
             />
           ) : isSafePdfDoc(doc) ? (
             <iframe
               src={doc.dataUrl}
               title={altText}
-              className="w-full h-52 rounded-[4px] border border-[#D8E0E8] bg-white"
+              className="w-full h-52 rounded-lg border border-[#D8E0E8] bg-white"
             />
           ) : (
             <p className="text-xs text-[#64748B]">
@@ -81,7 +81,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
           )}
         </div>
       ) : (
-        <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] px-3.5 py-3 text-xs text-[#64748B]">
+        <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] px-3.5 py-3 text-xs text-[#64748B]">
           No file uploaded yet.
         </div>
       )}
@@ -226,7 +226,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
       <Card padding="sm" surface="white">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 bg-[#F4F6F8] p-1 rounded-[4px] border border-[#D8E0E8]">
+            <div className="flex items-center gap-1 bg-[#F4F6F8] p-1 rounded-lg border border-[#D8E0E8]">
               <button
                 type="button"
                 onClick={() => {
@@ -235,9 +235,9 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                   setActionError('');
                 }}
                 className={[
-                  'px-3 py-1 rounded-[3px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                  'px-3 py-1 rounded-md text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   entityType === 'drivers'
-                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1]'
+                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
@@ -251,9 +251,9 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                   setActionError('');
                 }}
                 className={[
-                  'px-3 py-1 rounded-[3px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                  'px-3 py-1 rounded-md text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   entityType === 'vehicles'
-                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1]'
+                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
@@ -270,10 +270,10 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     type="button"
                     onClick={() => setStatusFilter(tab)}
                     className={[
-                      'px-3 py-1.5 rounded-[4px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border',
+                      'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer border',
                       active
-                        ? 'bg-[#0B192C] text-white border-[#0B192C]'
-                        : 'bg-[#F4F6F8] text-[#475569] border-[#D8E0E8] hover:text-[#0B192C]',
+                        ? 'bg-[#0B192C] text-white border-[#0B192C] shadow-xs'
+                        : 'bg-[#F4F6F8] text-[#475569] border-[#D8E0E8] hover:text-[#0B192C] hover:bg-white',
                     ].join(' ')}
                   >
                     {tab}
@@ -298,7 +298,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                   : 'Search plate, permit, carrier...'
               }
               aria-label="Search fleet KYC records"
-              className="h-9 w-full sm:w-64 rounded-[4px] border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </div>
         </div>
@@ -423,19 +423,19 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
 
               {selectedItem.kind === 'driver' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-[4px] border border-[#D8E0E8] p-3">
+                  <div className="rounded-lg border border-[#D8E0E8] p-3">
                     <p className="text-[11px] font-semibold text-[#64748B]">CNIC Number</p>
                     <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
                       {selectedItem.cnicNumber || 'Not provided'}
                     </p>
                   </div>
-                  <div className="rounded-[4px] border border-[#D8E0E8] p-3">
+                  <div className="rounded-lg border border-[#D8E0E8] p-3">
                     <p className="text-[11px] font-semibold text-[#64748B]">HTV License No.</p>
                     <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
                       {selectedItem.licenseNumber || 'Not provided'}
                     </p>
                   </div>
-                  <div className="rounded-[4px] border border-[#D8E0E8] p-3">
+                  <div className="rounded-lg border border-[#D8E0E8] p-3">
                     <p className="text-[11px] font-semibold text-[#64748B]">License Expiry</p>
                     <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums">
                       {selectedItem.licenseExpiry || 'Not provided'}
@@ -444,13 +444,13 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-[4px] border border-[#D8E0E8] p-3">
+                  <div className="rounded-lg border border-[#D8E0E8] p-3">
                     <p className="text-[11px] font-semibold text-[#64748B]">Route Permit No.</p>
                     <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
                       {selectedItem.routePermitNumber || 'Not provided'}
                     </p>
                   </div>
-                  <div className="rounded-[4px] border border-[#D8E0E8] p-3">
+                  <div className="rounded-lg border border-[#D8E0E8] p-3">
                     <p className="text-[11px] font-semibold text-[#64748B]">Fitness Expiry</p>
                     <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums">
                       {selectedItem.fitnessExpiry || 'Not provided'}
@@ -513,7 +513,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
               </div>
 
               {/* AI Fleet KYC Audit & Official Lookup Links */}
-              <div className="rounded-[4px] border border-[#E0A82E]/70 bg-[#FEF9EC]/60 p-4 space-y-3">
+              <div className="rounded-xl border border-[#E0A82E]/70 bg-[#FEF9EC]/60 p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
@@ -586,7 +586,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 {aiError ? (
                   <div
                     role="alert"
-                    className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]"
+                    className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]"
                   >
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{aiError}</span>
@@ -594,12 +594,12 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 ) : null}
 
                 {currentAiReport?.analysis ? (
-                  <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-3.5 space-y-3 text-xs">
+                  <div className="rounded-xl border border-[#D8E0E8] bg-white p-3.5 space-y-3 text-xs animate-pd-enter">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={[
-                            'px-2 py-0.5 rounded-[3px] font-bold border',
+                            'px-2 py-0.5 rounded-md font-bold border',
                             currentAiReport.analysis.riskLevel === 'Low'
                               ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
                               : currentAiReport.analysis.riskLevel === 'Medium'
@@ -609,13 +609,13 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         >
                           Risk: {currentAiReport.analysis.riskLevel}
                         </span>
-                        <span className="px-2 py-0.5 rounded-[3px] bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
                           Expiry: {currentAiReport.analysis.expiryStatus}
                         </span>
-                        <span className="px-2 py-0.5 rounded-[3px] bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
                           Match: {currentAiReport.analysis.formMatchStatus}
                         </span>
-                        <span className="px-2 py-0.5 rounded-[3px] bg-[#0B192C] text-white font-semibold">
+                        <span className="px-2 py-0.5 rounded-md bg-[#0B192C] text-white font-semibold">
                           Suggested: {currentAiReport.analysis.recommendedAdminAction}
                         </span>
                       </div>
@@ -632,7 +632,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#F8FAFC] p-2.5 rounded-[4px] border border-[#E2E8F0]">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
                       <div>
                         <span className="text-[#64748B]">Detected: </span>
                         <span className="font-semibold text-[#0B192C]">
@@ -654,7 +654,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     </div>
 
                     {currentAiReport.duplicateFlags?.length > 0 ? (
-                      <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] p-2.5 space-y-1 text-[#B91C1C]">
+                      <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-2.5 space-y-1 text-[#B91C1C]">
                         <p className="font-bold">Cross-Account Database Duplicates Found:</p>
                         <ul className="list-disc pl-4 space-y-0.5">
                           {currentAiReport.duplicateFlags.map((dup, idx) => (
@@ -690,7 +690,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 {actionError ? (
                   <div
                     role="alert"
-                    className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#B91C1C]"
+                    className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#B91C1C]"
                   >
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{actionError}</span>
@@ -700,7 +700,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 {actionSuccess ? (
                   <div
                     role="status"
-                    className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#0F766E]"
+                    className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#0F766E]"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="font-semibold text-[#0B192C]">{actionSuccess}</span>

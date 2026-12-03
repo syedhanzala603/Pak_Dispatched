@@ -87,7 +87,7 @@
 @keyframes pd-fade-up {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -95,8 +95,64 @@
   }
 }
 
+@keyframes pd-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pd-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .animate-pd-enter {
-  animation: pd-fade-up 180ms var(--ease-settle) both;
+  animation: pd-fade-up 220ms var(--ease-settle) both;
+}
+
+.animate-pd-modal {
+  animation: pd-modal-in 220ms var(--ease-settle) both;
+}
+
+.animate-pd-backdrop {
+  animation: pd-fade-in 180ms ease-out both;
+}
+
+.animate-pd-drawer {
+  animation: pd-drawer-in 220ms var(--ease-settle) both;
+}
+
+.pd-card-interactive {
+  transition:
+    transform 200ms var(--ease-settle),
+    box-shadow 200ms var(--ease-settle),
+    border-color 200ms var(--ease-settle),
+    background-color 200ms var(--ease-settle);
+}
+
+.pd-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -10px rgba(11, 25, 44, 0.14);
 }
 
 .tabular-nums {
@@ -107,10 +163,17 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-pd-enter {
+  .animate-pd-enter,
+  .animate-pd-modal,
+  .animate-pd-backdrop,
+  .animate-pd-drawer {
     animation: none;
+  }
+  .pd-card-interactive:hover {
+    transform: none;
   }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
   }
 }
+

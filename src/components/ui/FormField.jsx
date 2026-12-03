@@ -1,12 +1,12 @@
 import {AlertCircle, ChevronDown} from 'lucide-react';
 
 const LIGHT_INPUT_CLASSES =
-  'w-full rounded-[4px] bg-white border px-3 py-2 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] transition-colors duration-150 focus:outline-none';
+  'w-full rounded-lg bg-white border px-3 py-2 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] transition-all duration-150 focus:outline-none focus:ring-2';
 
 function getBorderState(error) {
   return error
-    ? 'border-[#DC2626] focus:border-[#DC2626]'
-    : 'border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#0B192C]';
+    ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+    : 'border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#0B192C] focus:ring-[#0B192C]/10';
 }
 
 function FieldWrapper({id, label, required, hint, error, children}) {
@@ -176,7 +176,7 @@ export function Checkbox({id, label, checked, onChange, className = '', ...props
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-4 w-4 rounded-[3px] border-[#CBD5E1] bg-white text-[#0B192C] accent-[#0B192C] cursor-pointer"
+        className="h-4 w-4 rounded-[5px] border-[#CBD5E1] bg-white text-[#0B192C] accent-[#0B192C] cursor-pointer transition-colors"
         {...props}
       />
       <span>{label}</span>

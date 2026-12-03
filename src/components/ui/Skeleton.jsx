@@ -44,7 +44,7 @@ export function CardGridSkeleton({count = 4}) {
           </div>
           <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
             <div className="h-6 w-28 rounded bg-[#E2E8F0]" />
-            <div className="h-9 w-28 rounded-[4px] bg-[#E2E8F0]" />
+            <div className="h-9 w-28 rounded-lg bg-[#E2E8F0]" />
           </div>
         </Card>
       ))}

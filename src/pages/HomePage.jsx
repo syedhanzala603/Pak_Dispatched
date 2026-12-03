@@ -54,7 +54,7 @@ export function HomePage() {
 
           <div className="absolute inset-0 flex items-center">
             <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl">
+              <div className="max-w-2xl animate-pd-enter">
                 <p className="font-display text-xs sm:text-[13px] font-semibold tracking-wide text-[#E0A82E]">
                   Pakistan Digital Freight Marketplace
                 </p>
@@ -131,7 +131,7 @@ export function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-9 grid grid-cols-1 md:grid-cols-4 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8]">
+          <div className="mt-9 grid grid-cols-1 md:grid-cols-4 border border-[#D8E0E8] rounded-2xl overflow-hidden bg-white shadow-[0_2px_10px_-4px_rgba(11,25,44,0.06)] divide-y md:divide-y-0 md:divide-x divide-[#D8E0E8]">
             {HOW_IT_WORKS_STEPS.map((item, index) => {
               const isSelected = activeStepIndex === index;
               return (
@@ -141,7 +141,7 @@ export function HomePage() {
                   onClick={() => setActiveStepIndex(index)}
                   aria-pressed={isSelected}
                   className={[
-                    'text-left p-6 transition-colors cursor-pointer flex flex-col justify-between gap-4 border-t-[3px]',
+                    'text-left p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 border-t-[3px]',
                     isSelected
                       ? 'bg-[#F4F6F8] border-t-[#E0A82E]'
                       : 'bg-white border-t-transparent hover:bg-[#F4F6F8]/60',
@@ -169,7 +169,10 @@ export function HomePage() {
           </div>
 
           {/* Interactive Dispatch Preview Strip */}
-          <div className="mt-4 rounded-[4px] bg-[#0B192C] text-white px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div
+            key={activeStep.step}
+            className="mt-4 rounded-2xl bg-[#0B192C] text-white px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_12px_28px_-12px_rgba(11,25,44,0.35)] animate-pd-enter"
+          >
             <div>
               <p className="font-display text-xs font-semibold text-[#E0A82E] tabular-nums">
                 Workflow Stage {activeStep.step} Output
@@ -207,7 +210,7 @@ export function HomePage() {
               <div className="border-t border-[#D8E0E8] divide-y divide-[#D8E0E8]">
                 {SHIPPER_CAPABILITIES.map((cap) => (
                   <div key={cap.title} className="py-4 flex items-start gap-3">
-                    <span className="mt-1 h-5 w-5 rounded-[3px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
+                    <span className="mt-1 h-5 w-5 rounded-md bg-[#0B192C] text-[#E0A82E] flex items-center justify-center shrink-0">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <div>
@@ -242,15 +245,17 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-white">
+              <div className="group rounded-2xl overflow-hidden border border-[#D8E0E8] bg-white shadow-[0_6px_22px_-8px_rgba(11,25,44,0.1)] transition-all duration-300 hover:shadow-[0_14px_30px_-10px_rgba(11,25,44,0.16)]">
                 {!shipperImgFailed ? (
-                  <img
-                    src={SHIPPER_DOCK_IMAGE}
-                    alt="Commercial distribution warehouse bays with trucks loading palletized freight"
-                    referrerPolicy="no-referrer"
-                    onError={() => setShipperImgFailed(true)}
-                    className="w-full h-[340px] sm:h-[400px] object-cover"
-                  />
+                  <div className="overflow-hidden">
+                    <img
+                      src={SHIPPER_DOCK_IMAGE}
+                      alt="Commercial distribution warehouse bays with trucks loading palletized freight"
+                      referrerPolicy="no-referrer"
+                      onError={() => setShipperImgFailed(true)}
+                      className="w-full h-[340px] sm:h-[400px] object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                    />
+                  </div>
                 ) : (
                   <div className="w-full h-[340px] sm:h-[400px] bg-[#E9EEF2] flex flex-col items-center justify-center p-6 text-center">
                     <Truck className="h-8 w-8 text-[#0B192C] mb-2" aria-hidden="true" />
@@ -274,15 +279,17 @@ export function HomePage() {
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 order-2 lg:order-1">
-              <div className="rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-[#F4F6F8]">
+              <div className="group rounded-2xl overflow-hidden border border-[#D8E0E8] bg-[#F4F6F8] shadow-[0_6px_22px_-8px_rgba(11,25,44,0.1)] transition-all duration-300 hover:shadow-[0_14px_30px_-10px_rgba(11,25,44,0.16)]">
                 {!carrierImgFailed ? (
-                  <img
-                    src={CARRIER_YARD_IMAGE}
-                    alt="Independent transport tractors and trailers staged in a commercial freight yard"
-                    referrerPolicy="no-referrer"
-                    onError={() => setCarrierImgFailed(true)}
-                    className="w-full h-[340px] sm:h-[400px] object-cover"
-                  />
+                  <div className="overflow-hidden">
+                    <img
+                      src={CARRIER_YARD_IMAGE}
+                      alt="Independent transport tractors and trailers staged in a commercial freight yard"
+                      referrerPolicy="no-referrer"
+                      onError={() => setCarrierImgFailed(true)}
+                      className="w-full h-[340px] sm:h-[400px] object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                    />
+                  </div>
                 ) : (
                   <div className="w-full h-[340px] sm:h-[400px] bg-[#E9EEF2] flex flex-col items-center justify-center p-6 text-center">
                     <Truck className="h-8 w-8 text-[#0B192C] mb-2" aria-hidden="true" />
@@ -308,7 +315,7 @@ export function HomePage() {
               <div className="border-t border-[#D8E0E8] divide-y divide-[#D8E0E8]">
                 {CARRIER_CAPABILITIES.map((cap) => (
                   <div key={cap.title} className="py-4 flex items-start gap-3">
-                    <span className="mt-1 h-5 w-5 rounded-[3px] bg-[#E0A82E] text-[#0B192C] flex items-center justify-center shrink-0">
+                    <span className="mt-1 h-5 w-5 rounded-md bg-[#E0A82E] text-[#0B192C] flex items-center justify-center shrink-0">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <div>
@@ -366,11 +373,11 @@ export function HomePage() {
           </div>
 
           {/* Crisp Structured 6-Cell Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#223650] border border-[#223650] rounded-[4px] overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#223650] border border-[#223650] rounded-2xl overflow-hidden">
             {TRUCK_CATEGORIES.map((truck, index) => (
               <div
                 key={truck.id}
-                className="p-6 bg-[#0F233C] flex flex-col justify-between gap-4 hover:bg-[#132B49] transition-colors"
+                className="p-6 bg-[#0F233C] flex flex-col justify-between gap-4 hover:bg-[#153154] transition-colors duration-200"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -432,15 +439,17 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-4 rounded-[4px] overflow-hidden border border-[#D8E0E8] bg-[#0B192C] flex flex-col">
+            <div className="group lg:col-span-4 rounded-2xl overflow-hidden border border-[#D8E0E8] bg-[#0B192C] flex flex-col shadow-[0_6px_22px_-8px_rgba(11,25,44,0.14)]">
               {!portImgFailed ? (
-                <img
-                  src={CONTAINER_PORT_IMAGE}
-                  alt="Container freight terminal and gantry cranes at Karachi port hub"
-                  referrerPolicy="no-referrer"
-                  onError={() => setPortImgFailed(true)}
-                  className="w-full h-56 lg:h-64 object-cover"
-                />
+                <div className="overflow-hidden">
+                  <img
+                    src={CONTAINER_PORT_IMAGE}
+                    alt="Container freight terminal and gantry cranes at Karachi port hub"
+                    referrerPolicy="no-referrer"
+                    onError={() => setPortImgFailed(true)}
+                    className="w-full h-56 lg:h-64 object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                  />
+                </div>
               ) : (
                 <div className="w-full h-56 lg:h-64 bg-[#10243E] flex items-center justify-center">
                   <MapPin className="h-8 w-8 text-[#E0A82E]" aria-hidden="true" />
@@ -462,7 +471,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white">
+            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-2xl overflow-hidden bg-white shadow-[0_2px_10px_-4px_rgba(11,25,44,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -520,7 +529,7 @@ export function HomePage() {
                 title="Built as a Neutral Freight Brokerage Layer"
                 description="Commercial logistics in Pakistan often relies on fragmented phone chains and opaque pricing. Pak Dispatched organizes both sides of the haul onto one verifiable record."
               />
-              <div className="mt-6 p-5 rounded-[4px] bg-white border border-[#D8E0E8] flex items-start gap-3">
+              <div className="mt-6 p-5 rounded-xl bg-white border border-[#D8E0E8] shadow-[0_1px_2px_rgba(11,25,44,0.04)] flex items-start gap-3">
                 <ShieldCheck className="h-5 w-5 text-[#B47B14] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-bold text-[#0B192C]">
@@ -534,11 +543,11 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border border-[#D8E0E8] rounded-[4px] overflow-hidden bg-white">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border border-[#D8E0E8] rounded-2xl overflow-hidden bg-white shadow-[0_2px_10px_-4px_rgba(11,25,44,0.06)]">
               {WHY_CHOOSE_ITEMS.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="p-6 border-b border-[#E2E8F0] sm:border-r border-r-[#E2E8F0] flex flex-col gap-2"
+                  className="p-6 border-b border-[#E2E8F0] sm:border-r border-r-[#E2E8F0] flex flex-col gap-2 hover:bg-[#F8FAFC] transition-colors duration-150"
                 >
                   <span className="font-mono text-xs font-bold text-[#B47B14] tabular-nums">
                     0{idx + 1}
@@ -571,7 +580,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-[4px] divide-y divide-[#E2E8F0] bg-white">
+            <div className="lg:col-span-8 border border-[#D8E0E8] rounded-2xl overflow-hidden divide-y divide-[#E2E8F0] bg-white shadow-[0_2px_10px_-4px_rgba(11,25,44,0.05)]">
               {HOMEPAGE_FAQS.map((faq) => {
                 const isOpen = openFaqId === faq.id;
                 return (
@@ -587,14 +596,14 @@ export function HomePage() {
                       </span>
                       <ChevronDown
                         className={[
-                          'h-4 w-4 text-[#475569] shrink-0 transition-transform duration-150',
+                          'h-4 w-4 text-[#475569] shrink-0 transition-transform duration-200',
                           isOpen ? 'rotate-180 text-[#0B192C]' : '',
                         ].join(' ')}
                         aria-hidden="true"
                       />
                     </button>
                     {isOpen ? (
-                      <div className="px-6 pb-5 pt-1 text-sm text-[#475569] leading-relaxed bg-[#F4F6F8]/50">
+                      <div className="px-6 pb-5 pt-1 text-sm text-[#475569] leading-relaxed bg-[#F4F6F8]/50 animate-pd-enter">
                         {faq.answer}
                       </div>
                     ) : null}
@@ -609,7 +618,7 @@ export function HomePage() {
       {/* 9. Corporate Closing CTA */}
       <section className="py-14 bg-[#F4F6F8]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[4px] bg-[#0B192C] text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="rounded-2xl bg-[#0B192C] text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_14px_34px_-12px_rgba(11,25,44,0.4)]">
             <div className="max-w-2xl">
               <p className="font-display text-xs font-semibold text-[#E0A82E]">
                 Ready to Dispatch

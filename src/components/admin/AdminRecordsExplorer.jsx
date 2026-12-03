@@ -189,14 +189,14 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           {activeSection === 'fleet' ? (
-            <div className="flex items-center gap-1 bg-[#F4F6F8] p-1 rounded-[4px] border border-[#D8E0E8]">
+            <div className="flex items-center gap-1 bg-[#F4F6F8] p-1 rounded-lg border border-[#D8E0E8]">
               <button
                 type="button"
                 onClick={() => setFleetView('vehicles')}
                 className={[
-                  'px-3 py-1 rounded-[3px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                  'px-3 py-1 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap',
                   fleetView === 'vehicles'
-                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1]'
+                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
@@ -206,9 +206,9 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
                 type="button"
                 onClick={() => setFleetView('drivers')}
                 className={[
-                  'px-3 py-1 rounded-[3px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                  'px-3 py-1 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap',
                   fleetView === 'drivers'
-                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1]'
+                    ? 'bg-white text-[#0B192C] border border-[#CBD5E1] shadow-xs'
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
@@ -228,7 +228,7 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter records..."
               aria-label="Filter database records"
-              className="h-9 w-full sm:w-64 rounded-[4px] border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </div>
         </div>

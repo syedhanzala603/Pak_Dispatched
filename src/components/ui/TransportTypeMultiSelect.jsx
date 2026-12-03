@@ -95,7 +95,7 @@ export function TransportTypeMultiSelect({
 
       <div
         className={[
-          'grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-[4px] border bg-[#F8FAFC]',
+          'grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl border bg-[#F8FAFC]',
           error ? 'border-[#B91C1C]' : 'border-[#CBD5E1]',
         ].join(' ')}
       >
@@ -109,16 +109,16 @@ export function TransportTypeMultiSelect({
               aria-checked={isChecked}
               onClick={() => toggleType(option)}
               className={[
-                'text-left px-3 py-2.5 rounded-[4px] border transition-colors cursor-pointer flex items-center justify-between gap-2.5 text-xs',
+                'text-left px-3 py-2.5 rounded-lg border transition-all duration-150 cursor-pointer flex items-center justify-between gap-2.5 text-xs active:scale-[0.99]',
                 isChecked
-                  ? 'bg-[#0B192C] text-white border-[#0B192C] font-semibold'
-                  : 'bg-white text-[#0F1E33] border-[#D8E0E8] hover:border-[#0B192C]',
+                  ? 'bg-[#0B192C] text-white border-[#0B192C] font-semibold shadow-xs'
+                  : 'bg-white text-[#0F1E33] border-[#D8E0E8] hover:border-[#0B192C] hover:bg-[#F8FAFC]',
               ].join(' ')}
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <Truck
                   className={[
-                    'h-3.5 w-3.5 shrink-0',
+                    'h-3.5 w-3.5 shrink-0 transition-colors',
                     isChecked ? 'text-[#E0A82E]' : 'text-[#64748B]',
                   ].join(' ')}
                   aria-hidden="true"
@@ -127,7 +127,7 @@ export function TransportTypeMultiSelect({
               </span>
               <span
                 className={[
-                  'h-4 w-4 rounded-[3px] border flex items-center justify-center shrink-0',
+                  'h-4 w-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-colors',
                   isChecked
                     ? 'bg-[#E0A82E] border-[#E0A82E] text-[#0B192C]'
                     : 'bg-white border-[#94A3B8]',
@@ -145,7 +145,7 @@ export function TransportTypeMultiSelect({
           {customSelected.map((item) => (
             <span
               key={item}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#FEF9EC] border border-[#E0A82E] text-xs font-semibold text-[#0B192C]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEF9EC] border border-[#E0A82E] text-xs font-semibold text-[#0B192C]"
             >
               <span>{item}</span>
               <button
@@ -174,13 +174,13 @@ export function TransportTypeMultiSelect({
           }}
           placeholder="Other fleet type (e.g., Car Carrier, Dumper, Low-Bed Trailer)..."
           aria-label="Add custom fleet vehicle type"
-          className="flex-1 min-h-[38px] px-3 rounded-[4px] bg-white border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C]"
+          className="flex-1 min-h-[38px] px-3 rounded-lg bg-white border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
         />
         <button
           type="button"
           onClick={handleAddCustom}
           disabled={!customInput.trim()}
-          className="min-h-[38px] px-3 rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] disabled:opacity-50 text-xs font-semibold text-[#0B192C] inline-flex items-center gap-1 cursor-pointer shrink-0"
+          className="min-h-[38px] px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] disabled:opacity-50 text-xs font-semibold text-[#0B192C] inline-flex items-center gap-1 cursor-pointer shrink-0 transition-all duration-150 active:scale-[0.98]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>

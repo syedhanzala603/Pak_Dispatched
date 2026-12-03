@@ -178,7 +178,7 @@ export function PublicFindLoadsPage() {
                   type="button"
                   onClick={handleReset}
                   aria-label="Reset load filters"
-                  className="min-h-[40px] min-w-[40px] rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] cursor-pointer shrink-0 transition-colors"
+                  className="min-h-[40px] min-w-[40px] rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] cursor-pointer shrink-0 transition-all duration-150 active:scale-[0.98]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -189,7 +189,7 @@ export function PublicFindLoadsPage() {
 
         {fetchError ? (
           <Card padding="lg" surface="white" className="text-center">
-            <div className="mx-auto h-10 w-10 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3">
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-base font-bold text-[#0B192C]">

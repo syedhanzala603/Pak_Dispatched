@@ -141,10 +141,10 @@ export function DashboardShell({
                   }}
                   className={({isActive}) =>
                     [
-                      'group min-h-[38px] rounded-[4px] flex items-center text-[13px] font-medium transition-colors duration-150 whitespace-nowrap border',
+                      'group min-h-[38px] rounded-lg flex items-center text-[13px] font-medium transition-all duration-150 whitespace-nowrap border',
                       isCollapsed ? 'justify-center px-2' : 'justify-between px-2.5 gap-2.5',
                       isActive
-                        ? 'bg-[#152D4B] text-[#E0A82E] border-[#2B4B75] font-semibold'
+                        ? 'bg-[#152D4B] text-[#E0A82E] border-[#2B4B75] font-semibold shadow-xs'
                         : 'border-transparent text-[#CBD5E1] hover:bg-[#10243E] hover:text-white',
                     ].join(' ')
                   }
@@ -189,13 +189,13 @@ export function DashboardShell({
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6F8] text-[#0F1E33]">
       {/* Crisp Corporate TMS Top Navbar */}
-      <header className="sticky top-0 z-40 h-14 bg-white border-b border-[#D8E0E8] px-3 sm:px-5 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur-sm border-b border-[#D8E0E8] px-3 sm:px-5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(11,25,44,0.03)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
             aria-label="Open sidebar navigation"
-            className="lg:hidden h-9 w-9 rounded-[4px] inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
+            className="lg:hidden h-9 w-9 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -205,7 +205,7 @@ export function DashboardShell({
             onClick={() => setSidebarCollapsed((prev) => !prev)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:inline-flex h-8 w-8 rounded-[4px] items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
+            className="hidden lg:inline-flex h-8 w-8 rounded-lg items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -216,9 +216,9 @@ export function DashboardShell({
 
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-[#0B192C] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-[#0B192C] whitespace-nowrap shrink-0 group"
           >
-            <span className="h-7 w-7 rounded-[4px] bg-[#0B192C] text-[#E0A82E] flex items-center justify-center">
+            <span className="h-7 w-7 rounded-lg bg-[#0B192C] text-[#E0A82E] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
               <Truck className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="font-display text-sm font-bold tracking-tight text-[#0B192C]">
@@ -250,7 +250,7 @@ export function DashboardShell({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label="Search workspace"
-              className="h-8 w-52 lg:w-64 pl-8 pr-3 rounded-[4px] bg-[#F4F6F8] border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] transition-colors"
+              className="h-8 w-52 lg:w-64 pl-8 pr-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </form>
 
@@ -258,7 +258,7 @@ export function DashboardShell({
             type="button"
             onClick={() => setMobileSearchOpen((prev) => !prev)}
             aria-label="Toggle search"
-            className="md:hidden h-8 w-8 rounded-[4px] inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
+            className="md:hidden h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -266,7 +266,7 @@ export function DashboardShell({
           {isAdmin ? (
             <Link
               to="/admin"
-              className="h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
+              className="h-8 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Admin Portal</span>
@@ -283,7 +283,7 @@ export function DashboardShell({
               }}
               aria-label="Notifications"
               aria-expanded={notificationsOpen}
-              className="relative h-8 w-8 rounded-[4px] inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] border border-transparent hover:border-[#D8E0E8] transition-colors cursor-pointer"
+              className="relative h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] border border-transparent hover:border-[#D8E0E8] transition-colors cursor-pointer"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               {unreadCount > 0 ? (
@@ -298,7 +298,7 @@ export function DashboardShell({
               <div
                 role="menu"
                 aria-label="Workspace notifications"
-                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-[4px] bg-white border border-[#D8E0E8] shadow-lg overflow-hidden animate-pd-enter z-50"
+                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
               >
                 <div className="px-4 py-2.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F8]">
                   <div className="flex items-center gap-2">
@@ -378,9 +378,9 @@ export function DashboardShell({
               }}
               aria-expanded={profileMenuOpen}
               aria-haspopup="menu"
-              className="h-9 px-2 rounded-[4px] inline-flex items-center gap-2 hover:bg-[#F4F6F8] transition-colors cursor-pointer"
+              className="h-9 px-2 rounded-lg inline-flex items-center gap-2 hover:bg-[#F4F6F8] transition-colors cursor-pointer"
             >
-              <span className="h-7 w-7 rounded-[4px] bg-[#0B192C] text-[#E0A82E] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+              <span className="h-7 w-7 rounded-lg bg-[#0B192C] text-[#E0A82E] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
                 {getInitials(userName)}
               </span>
 
@@ -406,7 +406,7 @@ export function DashboardShell({
               <div
                 role="menu"
                 aria-label="User account menu"
-                className="absolute right-0 mt-2 w-56 rounded-[4px] bg-white border border-[#D8E0E8] shadow-lg overflow-hidden animate-pd-enter z-50"
+                className="absolute right-0 mt-2 w-56 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
               >
                 <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#F4F6F8]">
                   <p className="text-xs font-bold text-[#0B192C] truncate">
@@ -430,7 +430,7 @@ export function DashboardShell({
                       setProfileMenuOpen(false);
                       navigate(profilePath);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-[4px] flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
                   >
                     <User className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                     <span>Profile</span>
@@ -443,7 +443,7 @@ export function DashboardShell({
                       setProfileMenuOpen(false);
                       navigate(settingsPath);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-[4px] flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
                   >
                     <Settings className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                     <span>Settings</span>
@@ -457,7 +457,7 @@ export function DashboardShell({
                         setProfileMenuOpen(false);
                         navigate('/admin');
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-[4px] flex items-center gap-2 text-xs font-semibold text-[#B47B14] hover:bg-[#FEF9EC] transition-colors cursor-pointer"
+                      className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#B47B14] hover:bg-[#FEF9EC] transition-colors cursor-pointer"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Admin Verification Portal</span>
@@ -473,7 +473,7 @@ export function DashboardShell({
                       setProfileMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-[4px] flex items-center gap-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Logout</span>
@@ -500,12 +500,12 @@ export function DashboardShell({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 autoFocus
-                className="h-9 w-full pl-9 pr-3 rounded-[4px] bg-[#F4F6F8] border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C]"
+                className="h-9 w-full pl-9 pr-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10"
               />
             </div>
             <button
               type="submit"
-              className="h-9 px-3 rounded-[4px] bg-[#E0A82E] text-[#0B192C] text-xs font-bold cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-[#E0A82E] text-[#0B192C] text-xs font-bold cursor-pointer"
             >
               Go
             </button>
@@ -518,7 +518,7 @@ export function DashboardShell({
         {/* Desktop Sidebar */}
         <aside
           className={[
-            'hidden lg:flex flex-col shrink-0 bg-[#0B192C] border-r border-[#223650] sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-150',
+            'hidden lg:flex flex-col shrink-0 bg-[#0B192C] border-r border-[#223650] sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-200',
             sidebarCollapsed ? 'w-[68px]' : 'w-60',
           ].join(' ')}
         >
@@ -530,7 +530,7 @@ export function DashboardShell({
               onClick={onLogout}
               title={sidebarCollapsed ? 'Logout' : undefined}
               className={[
-                'w-full min-h-[38px] rounded-[4px] flex items-center text-[13px] font-medium text-[#CBD5E1] hover:bg-[#10243E] hover:text-[#FCA5A5] transition-colors cursor-pointer',
+                'w-full min-h-[38px] rounded-lg flex items-center text-[13px] font-medium text-[#CBD5E1] hover:bg-[#10243E] hover:text-[#FCA5A5] transition-colors cursor-pointer',
                 sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5',
               ].join(' ')}
             >
@@ -544,18 +544,18 @@ export function DashboardShell({
         {mobileSidebarOpen ? (
           <div className="lg:hidden fixed inset-0 z-50 flex">
             <div
-              className="fixed inset-0 bg-[#071220]/70"
+              className="fixed inset-0 bg-[#071220]/70 backdrop-blur-[2px] animate-pd-backdrop"
               onClick={() => setMobileSidebarOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 w-68 max-w-[82vw] h-full bg-[#0B192C] border-r border-[#223650] flex flex-col">
+            <aside className="relative z-10 w-68 max-w-[82vw] h-full bg-[#0B192C] border-r border-[#223650] flex flex-col shadow-2xl animate-pd-drawer">
               <div className="h-14 px-4 flex items-center justify-between border-b border-[#223650] shrink-0">
                 <Link
                   to="/"
                   onClick={() => setMobileSidebarOpen(false)}
                   className="inline-flex items-center gap-2 text-white"
                 >
-                  <span className="h-7 w-7 rounded-[4px] bg-[#E0A82E] text-[#0B192C] flex items-center justify-center">
+                  <span className="h-7 w-7 rounded-lg bg-[#E0A82E] text-[#0B192C] flex items-center justify-center">
                     <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="font-display text-sm font-bold tracking-tight">
@@ -567,7 +567,7 @@ export function DashboardShell({
                   type="button"
                   onClick={() => setMobileSidebarOpen(false)}
                   aria-label="Close sidebar"
-                  className="h-8 w-8 rounded-[4px] inline-flex items-center justify-center text-[#CBD5E1] hover:bg-[#10243E] hover:text-white cursor-pointer"
+                  className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#CBD5E1] hover:bg-[#10243E] hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -589,7 +589,7 @@ export function DashboardShell({
                     setMobileSidebarOpen(false);
                     onLogout();
                   }}
-                  className="w-full min-h-[38px] px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-medium text-[#FCA5A5] hover:bg-[#31181D] transition-colors cursor-pointer"
+                  className="w-full min-h-[38px] px-2.5 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[#FCA5A5] hover:bg-[#31181D] transition-colors cursor-pointer"
                 >
                   <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Logout</span>

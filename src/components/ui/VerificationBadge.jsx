@@ -61,7 +61,7 @@ export function VerificationBadge({
   return (
     <span
       className={[
-        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border text-xs font-semibold whitespace-nowrap shrink-0',
+        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150',
         config.classes,
         className,
       ]

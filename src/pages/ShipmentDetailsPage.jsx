@@ -778,7 +778,7 @@ export function ShipmentDetailsPage({
           </Link>
 
           <Card padding="lg" surface="white" className="text-center py-12">
-            <div className="mx-auto h-11 w-11 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3.5">
+            <div className="mx-auto h-11 w-11 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mb-3.5">
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h1 className="font-display text-lg font-bold text-[#0B192C]">
@@ -837,7 +837,7 @@ export function ShipmentDetailsPage({
                 <div
                   role="group"
                   aria-label="Switch shipment"
-                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[4px] bg-white border border-[#D8E0E8]"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-white border border-[#D8E0E8]"
                 >
                   {shipments.map((item) => (
                     <button
@@ -845,9 +845,9 @@ export function ShipmentDetailsPage({
                       type="button"
                       onClick={() => handleSelectShipment(item.id)}
                       className={[
-                        'min-h-[32px] px-2.5 rounded-[3px] font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
+                        'min-h-[32px] px-2.5 rounded-md font-mono text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
                         selectedId === item.id
-                          ? 'bg-[#0B192C] text-[#E0A82E]'
+                          ? 'bg-[#0B192C] text-[#E0A82E] shadow-[0_1px_2px_rgba(11,25,44,0.12)]'
                           : 'text-[#475569] hover:text-[#0B192C] hover:bg-[#F4F6F8]',
                       ].join(' ')}
                     >
@@ -899,7 +899,7 @@ export function ShipmentDetailsPage({
         {actionError ? (
           <div
             role="alert"
-            className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-sm text-[#B91C1C]"
+            className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-sm text-[#B91C1C] animate-pd-enter"
           >
             {actionError}
           </div>
@@ -908,7 +908,7 @@ export function ShipmentDetailsPage({
         {actionNotice ? (
           <div
             role="status"
-            className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 text-xs font-semibold text-[#0F766E] flex items-center justify-between gap-3"
+            className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 text-xs font-semibold text-[#0F766E] flex items-center justify-between gap-3 animate-pd-enter"
           >
             <span>{actionNotice}</span>
             <button
@@ -935,7 +935,7 @@ export function ShipmentDetailsPage({
                 </span>
                 <ShipmentStatus status={shipment.status} />
                 {activeDisruptions.length > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#B91C1C]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#B91C1C]">
                     <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                     <span>
                       {activeDisruptions.length} Active Disruption
@@ -975,7 +975,7 @@ export function ShipmentDetailsPage({
 
           {/* Live GPS Telemetry & Dynamic Route ETA Strip */}
           <dl className="mt-5 pb-5 border-b border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-            <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                 <span>Dynamic Route ETA</span>
@@ -985,7 +985,7 @@ export function ShipmentDetailsPage({
               </dd>
             </div>
 
-            <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Navigation className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>Route Distance</span>
@@ -999,7 +999,7 @@ export function ShipmentDetailsPage({
               </dd>
             </div>
 
-            <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-[#0B192C]" aria-hidden="true" />
                 <span>GPS Speed &amp; Signal</span>
@@ -1011,7 +1011,7 @@ export function ShipmentDetailsPage({
               </dd>
             </div>
 
-            <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <ShieldAlert
                   className={`h-3.5 w-3.5 ${
@@ -1099,7 +1099,7 @@ export function ShipmentDetailsPage({
                 <li
                   key={item.step}
                   className={[
-                    'rounded-[4px] border p-3.5 flex flex-col justify-between transition-colors',
+                    'rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-200',
                     isCompleted
                       ? 'bg-[#F0FDFA] border-[#99F6E4]'
                       : isCurrent
@@ -1237,7 +1237,7 @@ export function ShipmentDetailsPage({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {shipment.escrow?.unverifiedDelayPenaltyPkr > 0 ? (
-                    <span className="px-2 py-0.5 rounded-[3px] border border-[#FECACA] bg-[#FEF2F2] font-mono text-[11px] font-bold text-[#B91C1C] tabular-nums">
+                    <span className="px-2 py-0.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] font-mono text-[11px] font-bold text-[#B91C1C] tabular-nums">
                       SLA Hold: PKR {Number(shipment.escrow.unverifiedDelayPenaltyPkr).toLocaleString()}
                     </span>
                   ) : null}
@@ -1277,7 +1277,7 @@ export function ShipmentDetailsPage({
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={[
-                                'px-2 py-0.5 rounded-[3px] border text-[11px] font-bold',
+                                'px-2 py-0.5 rounded-md border text-[11px] font-bold',
                                 getSeverityTone(alert.severity),
                               ].join(' ')}
                             >
@@ -1285,7 +1285,7 @@ export function ShipmentDetailsPage({
                             </span>
                             <span
                               className={[
-                                'px-2 py-0.5 rounded-[3px] border text-[11px] font-bold',
+                                'px-2 py-0.5 rounded-md border text-[11px] font-bold',
                                 isAiVerified
                                   ? 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]'
                                   : isAiFlagged
@@ -1316,7 +1316,7 @@ export function ShipmentDetailsPage({
 
                             <span
                               className={[
-                                'px-2 py-0.5 rounded-[3px] border text-[11px] font-bold',
+                                'px-2 py-0.5 rounded-md border text-[11px] font-bold',
                                 isActive
                                   ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
                                   : 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
@@ -1345,7 +1345,7 @@ export function ShipmentDetailsPage({
                               <img
                                 src={alert.proofPhoto.dataUrl}
                                 alt={`Disruption proof for ${alert.title}`}
-                                className="h-24 w-32 rounded-[4px] object-cover border border-[#CBD5E1] bg-[#F8FAFC]"
+                                className="h-24 w-32 rounded-lg object-cover border border-[#CBD5E1] bg-[#F8FAFC]"
                               />
                               <p className="font-mono text-[10px] text-[#64748B]">
                                 {alert.proofPhoto.captureMode === 'live_camera'
@@ -1383,7 +1383,7 @@ export function ShipmentDetailsPage({
                         {alert.aiReasoning || (alert.aiRedFlags && alert.aiRedFlags.length > 0) ? (
                           <div
                             className={[
-                              'rounded-[4px] border px-3 py-2.5 text-xs space-y-1',
+                              'rounded-xl border px-3 py-2.5 text-xs space-y-1 animate-pd-enter',
                               isAiFlagged
                                 ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
                                 : isAiVerified
@@ -1579,7 +1579,7 @@ export function ShipmentDetailsPage({
 
               {isDelivered && shipment.deliveryProof ? (
                 <div className="mt-4 space-y-3 text-xs">
-                  <div className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 text-[#0F766E] flex items-center gap-2 font-bold">
+                  <div className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 text-[#0F766E] flex items-center gap-2 font-bold">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Signed Proof of Delivery Logged</span>
                   </div>
@@ -1610,7 +1610,7 @@ export function ShipmentDetailsPage({
                   </dl>
                 </div>
               ) : (
-                <div className="mt-4 rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center">
+                <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center">
                   <FileCheck2
                     className="h-7 w-7 text-[#64748B] mx-auto mb-2"
                     aria-hidden="true"
@@ -1634,9 +1634,9 @@ export function ShipmentDetailsPage({
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-disruption-title"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071220]/70 animate-pd-enter"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071220]/70 backdrop-blur-[2px] animate-pd-backdrop"
           >
-            <div className="w-full max-w-lg rounded-[4px] bg-white border border-[#D8E0E8] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="w-full max-w-lg rounded-2xl bg-white border border-[#D8E0E8] p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pd-modal">
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div>
                   <h2
@@ -1653,7 +1653,7 @@ export function ShipmentDetailsPage({
                   type="button"
                   onClick={closeDisruptionModal}
                   aria-label="Close disruption report modal"
-                  className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] cursor-pointer"
+                  className="min-h-[34px] min-w-[34px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1663,7 +1663,7 @@ export function ShipmentDetailsPage({
                 {disruptionFormError ? (
                   <div
                     role="alert"
-                    className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]"
+                    className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C] animate-pd-enter"
                   >
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{disruptionFormError}</span>
@@ -1767,7 +1767,7 @@ export function ShipmentDetailsPage({
                 />
 
                 {/* Live Camera Anti-Fraud Proof Capture */}
-                <div className="rounded-[4px] border border-[#E0A82E]/80 bg-[#FEF9EC]/60 p-3.5 space-y-2.5">
+                <div className="rounded-xl border border-[#E0A82E]/80 bg-[#FEF9EC]/60 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
                       <Camera className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
@@ -1788,7 +1788,7 @@ export function ShipmentDetailsPage({
                         autoPlay
                         playsInline
                         muted
-                        className="w-full max-h-52 rounded-[4px] bg-[#0B192C] object-cover border border-[#CBD5E1]"
+                        className="w-full max-h-52 rounded-xl bg-[#0B192C] object-cover border border-[#CBD5E1]"
                       />
                       <div className="flex items-center gap-2">
                         <Button
@@ -1811,12 +1811,12 @@ export function ShipmentDetailsPage({
                       </div>
                     </div>
                   ) : disruptionProof ? (
-                    <div className="rounded-[4px] border border-[#D8E0E8] bg-white p-2.5 flex items-center justify-between gap-3">
+                    <div className="rounded-xl border border-[#D8E0E8] bg-white p-2.5 flex items-center justify-between gap-3 animate-pd-enter">
                       <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={disruptionProof.dataUrl}
                           alt="Captured disruption proof"
-                          className="h-14 w-20 rounded-[4px] object-cover border border-[#CBD5E1] shrink-0"
+                          className="h-14 w-20 rounded-lg object-cover border border-[#CBD5E1] shrink-0"
                         />
                         <div className="min-w-0 text-xs">
                           <p className="font-bold text-[#0F766E] truncate">
@@ -1853,7 +1853,7 @@ export function ShipmentDetailsPage({
                       >
                         Open Live Camera
                       </Button>
-                      <label className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-[4px] border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B192C] cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B192C] transition-colors cursor-pointer">
                         <Camera className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                         <span>Rear Camera Snapshot</span>
                         <input
@@ -1921,9 +1921,9 @@ export function ShipmentDetailsPage({
             role="dialog"
             aria-modal="true"
             aria-labelledby="contact-carrier-title"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071220]/70 animate-pd-enter"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071220]/70 backdrop-blur-[2px] animate-pd-backdrop"
           >
-            <div className="w-full max-w-md rounded-[4px] bg-white border border-[#D8E0E8] p-6 shadow-2xl">
+            <div className="w-full max-w-md rounded-2xl bg-white border border-[#D8E0E8] p-6 shadow-2xl animate-pd-modal">
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div>
                   <h2
@@ -1941,14 +1941,14 @@ export function ShipmentDetailsPage({
                   type="button"
                   onClick={() => setContactOpen(false)}
                   aria-label="Close contact carrier dialog"
-                  className="min-h-[34px] min-w-[34px] rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] cursor-pointer"
+                  className="min-h-[34px] min-w-[34px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="mt-4 space-y-3">
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs text-[#64748B]">Carrier Dispatch Desk</p>
                     <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
@@ -1965,7 +1965,7 @@ export function ShipmentDetailsPage({
                   </Button>
                 </div>
 
-                <div className="rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs text-[#64748B]">
                       Driver ({shipment.driver.name})
@@ -2001,7 +2001,7 @@ export function ShipmentDetailsPage({
                 {messageSent ? (
                   <div
                     role="status"
-                    className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2"
+                    className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2 animate-pd-enter"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Dispatch note queued for {shipment.carrier.companyName}.</span>

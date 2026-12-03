@@ -201,7 +201,7 @@ export function CarrierDriversPage() {
       {addedName ? (
         <div
           role="status"
-          className="rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E]"
+          className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2.5 text-sm text-[#0F766E] animate-pd-enter"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-[#0B192C]">{addedName}</span>
@@ -209,7 +209,7 @@ export function CarrierDriversPage() {
       ) : null}
 
       {showAdd ? (
-        <Card padding="lg">
+        <Card padding="lg" className="animate-pd-enter">
           <form onSubmit={handleAddDriver} noValidate className="space-y-5">
             <div className="pb-3 border-b border-[#E2E8F0]">
               <h2 className="font-display text-base font-bold text-[#0B192C]">
@@ -223,7 +223,7 @@ export function CarrierDriversPage() {
             {submitError ? (
               <div
                 role="alert"
-                className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-sm text-[#B91C1C]"
+                className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2 text-sm text-[#B91C1C] animate-pd-enter"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{submitError}</span>
@@ -380,7 +380,7 @@ export function CarrierDriversPage() {
               <Card key={driver.id} hoverable padding="md" className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="h-9 w-9 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                    <span className="h-9 w-9 rounded-lg bg-[#F4F6F8] border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                       <User className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -440,7 +440,7 @@ export function CarrierDriversPage() {
                 </div>
 
                 {driver.kycStatus === 'Rejected' && driver.kycNotes ? (
-                  <div className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C]">
+                  <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 flex items-start gap-2 text-xs text-[#B91C1C] animate-pd-enter">
                     <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{driver.kycNotes}</span>
                   </div>
@@ -450,12 +450,12 @@ export function CarrierDriversPage() {
                   <form
                     onSubmit={(e) => handleUpdateKyc(e, driver)}
                     noValidate
-                    className="pt-4 border-t border-[#D8E0E8] space-y-4"
+                    className="pt-4 border-t border-[#D8E0E8] space-y-4 animate-pd-enter"
                   >
                     {kycSubmitError ? (
                       <div
                         role="alert"
-                        className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs text-[#B91C1C]"
+                        className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs text-[#B91C1C] animate-pd-enter"
                       >
                         {kycSubmitError}
                       </div>

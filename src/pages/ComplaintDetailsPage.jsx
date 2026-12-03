@@ -53,7 +53,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
         </Link>
 
         <Card padding="lg" surface="white" className="text-center py-12">
-          <div className="mx-auto h-11 w-11 rounded-[4px] bg-[#F4F6F8] border border-[#D8E0E8] text-[#B47B14] flex items-center justify-center mb-3.5">
+          <div className="mx-auto h-11 w-11 rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] text-[#B47B14] flex items-center justify-center mb-3.5">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </div>
           <h1 className="font-display text-lg font-bold text-[#0B192C]">
@@ -299,16 +299,16 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
             </div>
 
             {!attachment ? (
-              <div className="rounded-[4px] border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center text-xs text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center text-xs text-[#64748B]">
                 No screenshot or supporting document was attached to this complaint.
               </div>
             ) : isImageAttachment ? (
               <div className="space-y-2.5">
-                <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-3 flex items-center justify-center overflow-hidden">
+                <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3 flex items-center justify-center overflow-hidden">
                   <img
                     src={attachment.dataUrl}
                     alt={`Attachment ${attachment.name}`}
-                    className="max-h-80 w-auto rounded-[4px] object-contain"
+                    className="max-h-80 w-auto rounded-lg object-contain"
                   />
                 </div>
                 <p className="font-mono text-xs text-[#475569]">
@@ -317,7 +317,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               </div>
             ) : isPdfAttachment ? (
               <div className="space-y-2.5">
-                <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] overflow-hidden">
+                <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] overflow-hidden">
                   <iframe
                     src={attachment.dataUrl}
                     title={`PDF preview ${attachment.name}`}
@@ -329,9 +329,9 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 </p>
               </div>
             ) : (
-              <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-4 flex items-center justify-between gap-4">
+              <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="h-10 w-10 rounded-[4px] bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
+                  <span className="h-10 w-10 rounded-lg bg-white border border-[#D8E0E8] text-[#0B192C] flex items-center justify-center shrink-0">
                     <FileText className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -366,7 +366,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
 
             <div className="space-y-3.5">
               {(complaint.replies || []).length === 0 ? (
-                <div className="rounded-[4px] border border-[#D8E0E8] bg-[#F4F6F8] p-4 text-xs text-[#475569]">
+                <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-4 text-xs text-[#475569]">
                   No support responses logged yet. Add additional details below.
                 </div>
               ) : (
@@ -376,7 +376,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                     <div
                       key={reply.id}
                       className={[
-                        'rounded-[4px] border p-4',
+                        'rounded-xl border p-4 transition-colors',
                         isSupport
                           ? 'bg-[#F4F6F8] border-[#CBD5E1]'
                           : 'bg-white border-[#D8E0E8]',
@@ -412,7 +412,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
             {replyFeedback ? (
               <div
                 role="status"
-                className="mt-4 rounded-[4px] bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#0F766E]"
+                className="mt-4 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#0F766E] animate-pd-enter"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{replyFeedback}</span>
@@ -424,7 +424,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               {replyError ? (
                 <div
                   role="alert"
-                  className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#B91C1C]"
+                  className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#B91C1C] animate-pd-enter"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{replyError}</span>

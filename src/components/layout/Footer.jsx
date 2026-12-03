@@ -19,8 +19,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Company Info */}
           <div className="lg:col-span-4 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-white">
-              <span className="h-8 w-8 rounded-[4px] bg-[#E0A82E] text-[#0B192C] flex items-center justify-center">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-white group">
+              <span className="h-8 w-8 rounded-lg bg-[#E0A82E] text-[#0B192C] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
                 <Truck className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="font-display text-lg font-bold tracking-tight">
