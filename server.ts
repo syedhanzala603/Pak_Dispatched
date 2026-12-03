@@ -12,6 +12,7 @@ import {
   createCarrierVehicle,
   createComplaintInDb,
   createContactInquiryInDb,
+  createShipmentDisruption,
   createShipperLoad,
   declineShipperBid,
   deleteShipperLoad,
@@ -23,10 +24,13 @@ import {
   getTrackableShipmentsForUser,
   getUserComplaintsFromDb,
   markLoadDeliveredByUser,
+  resolveShipmentDisruption,
   submitCarrierBid,
+  syncShipmentRouteMetrics,
   updateCarrierDriverKyc,
   updateCarrierVehicleKyc,
   updateComplaintStatusInDb,
+  updateShipmentGpsTelemetry,
   withdrawCarrierBid,
   type UploadedComplianceDoc,
 } from './src/db/marketplace.ts';
@@ -67,6 +71,15 @@ const ALLOWED_USER_COMPLAINT_STATUSES = new Set([
   'Under Review',
 ]);
 const ALLOWED_VERIFICATION_STATUSES = new Set(['Verified', 'Rejected', 'Pending']);
+const ALLOWED_DISRUPTION_SEVERITIES = new Set(['Low', 'Medium', 'High', 'Critical']);
+const ALLOWED_DISRUPTION_CATEGORIES = new Set([
+  'Highway Closure',
+  'Traffic Congestion',
+  'Fog / Weather Hold',
+  'Mechanical Inspection',
+  'Toll / Customs Hold',
+  'Security / Checkpost Delay',
+]);
 const SAFE_VERIFICATION_MIME_TYPES = new Set([
   'image/png',
   'image/jpeg',
@@ -1434,6 +1447,224 @@ async function startServer() {
       res.status(500).json({ error: 'Failed to update shipment milestone.' });
     }
   });
+
+  app.post('/api/shipments/:code/gps', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!requireVerifiedCompany(dbUser, res)) return;
+
+      const {
+        lat,
+        lng,
+        speedKmh,
+        headingDeg,
+        checkpoint,
+        source,
+        remainingDistanceKm,
+        routeDistanceKm,
+        routeDurationMin,
+      } = req.body || {};
+
+      const parsedLat = Number(lat);
+      const parsedLng = Number(lng);
+      if (
+        Number.isNaN(parsedLat) ||
+        Number.isNaN(parsedLng) ||
+        parsedLat < -90 ||
+        parsedLat > 90 ||
+        parsedLng < -180 ||
+        parsedLng > 180
+      ) {
+        return res.status(400).json({
+          error: 'Valid GPS latitude and longitude coordinates are required.',
+        });
+      }
+
+      const result = await updateShipmentGpsTelemetry(
+        { id: dbUser.id, isAdmin: Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email)) },
+        getParam(req.params.code),
+        {
+          lat: parsedLat,
+          lng: parsedLng,
+          speedKmh: speedKmh !== undefined && !Number.isNaN(Number(speedKmh)) ? Number(speedKmh) : undefined,
+          headingDeg:
+            headingDeg !== undefined && !Number.isNaN(Number(headingDeg))
+              ? Number(headingDeg)
+              : undefined,
+          checkpoint: typeof checkpoint === 'string' ? checkpoint.slice(0, 140) : undefined,
+          source: typeof source === 'string' ? source.slice(0, 60) : undefined,
+          remainingDistanceKm:
+            remainingDistanceKm !== undefined && !Number.isNaN(Number(remainingDistanceKm))
+              ? Number(remainingDistanceKm)
+              : undefined,
+          routeDistanceKm:
+            routeDistanceKm !== undefined && !Number.isNaN(Number(routeDistanceKm))
+              ? Number(routeDistanceKm)
+              : undefined,
+          routeDurationMin:
+            routeDurationMin !== undefined && !Number.isNaN(Number(routeDurationMin))
+              ? Number(routeDurationMin)
+              : undefined,
+        }
+      );
+
+      if (!result.ok) {
+        return res.status(result.status).json({ error: result.error });
+      }
+      res.json({ shipment: result.shipment });
+    } catch (error) {
+      console.error('Error in POST /api/shipments/:code/gps:', error);
+      res.status(500).json({ error: 'Failed to update live GPS telemetry.' });
+    }
+  });
+
+  app.patch('/api/shipments/:code/route-telemetry', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!requireVerifiedCompany(dbUser, res)) return;
+
+      const {
+        originLat,
+        originLng,
+        destLat,
+        destLng,
+        routeDistanceKm,
+        routeDurationMin,
+      } = req.body || {};
+
+      const distKm = Number(routeDistanceKm);
+      const durMin = Number(routeDurationMin);
+      if (Number.isNaN(distKm) || distKm <= 0 || Number.isNaN(durMin) || durMin <= 0) {
+        return res.status(400).json({
+          error: 'Valid route distance (km) and duration (minutes) are required.',
+        });
+      }
+
+      const result = await syncShipmentRouteMetrics(
+        { id: dbUser.id, isAdmin: Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email)) },
+        getParam(req.params.code),
+        {
+          originLat:
+            originLat !== undefined && !Number.isNaN(Number(originLat))
+              ? Number(originLat)
+              : undefined,
+          originLng:
+            originLng !== undefined && !Number.isNaN(Number(originLng))
+              ? Number(originLng)
+              : undefined,
+          destLat:
+            destLat !== undefined && !Number.isNaN(Number(destLat)) ? Number(destLat) : undefined,
+          destLng:
+            destLng !== undefined && !Number.isNaN(Number(destLng)) ? Number(destLng) : undefined,
+          routeDistanceKm: distKm,
+          routeDurationMin: durMin,
+        }
+      );
+
+      if (!result.ok) {
+        return res.status(result.status).json({ error: result.error });
+      }
+      res.json({ shipment: result.shipment });
+    } catch (error) {
+      console.error('Error in PATCH /api/shipments/:code/route-telemetry:', error);
+      res.status(500).json({ error: 'Failed to sync route metrics.' });
+    }
+  });
+
+  app.post('/api/shipments/:code/disruptions', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      if (!requireVerifiedCompany(dbUser, res)) return;
+
+      const { category, severity, title, description, locationLabel, lat, lng, delayMinutes } =
+        req.body || {};
+
+      const cleanTitle = typeof title === 'string' ? title.trim() : '';
+      const cleanDesc = typeof description === 'string' ? description.trim() : '';
+      const cleanLoc = typeof locationLabel === 'string' ? locationLabel.trim() : '';
+      const parsedDelay = Number(delayMinutes ?? 0);
+
+      if (
+        typeof category !== 'string' ||
+        !ALLOWED_DISRUPTION_CATEGORIES.has(category) ||
+        typeof severity !== 'string' ||
+        !ALLOWED_DISRUPTION_SEVERITIES.has(severity) ||
+        cleanTitle.length < 4 ||
+        cleanTitle.length > 120 ||
+        cleanDesc.length < 8 ||
+        cleanDesc.length > 500 ||
+        cleanLoc.length < 3 ||
+        cleanLoc.length > 140 ||
+        Number.isNaN(parsedDelay) ||
+        parsedDelay < 0 ||
+        parsedDelay > 1440
+      ) {
+        return res.status(400).json({
+          error:
+            'Valid disruption category, severity, title (4–120 chars), checkpoint location, description (min 8 chars), and delay minutes (0–1440) are required.',
+        });
+      }
+
+      const result = await createShipmentDisruption(
+        {
+          id: dbUser.id,
+          isAdmin: Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email)),
+          accountType: dbUser.accountType,
+          contactPerson: dbUser.contactPerson,
+          companyName: dbUser.companyName,
+        },
+        getParam(req.params.code),
+        {
+          category,
+          severity,
+          title: cleanTitle,
+          description: cleanDesc,
+          locationLabel: cleanLoc,
+          lat: lat !== undefined && lat !== null && !Number.isNaN(Number(lat)) ? Number(lat) : null,
+          lng: lng !== undefined && lng !== null && !Number.isNaN(Number(lng)) ? Number(lng) : null,
+          delayMinutes: parsedDelay,
+        }
+      );
+
+      if (!result.ok) {
+        return res.status(result.status).json({ error: result.error });
+      }
+      res.status(201).json({ shipment: result.shipment, alertCode: result.alertCode });
+    } catch (error) {
+      console.error('Error in POST /api/shipments/:code/disruptions:', error);
+      res.status(500).json({ error: 'Failed to create route disruption alert.' });
+    }
+  });
+
+  app.patch(
+    '/api/shipments/:code/disruptions/:alertCode/resolve',
+    requireAuth,
+    async (req: AuthRequest, res) => {
+      try {
+        const dbUser = await resolveCurrentUser(req);
+        if (!requireVerifiedCompany(dbUser, res)) return;
+
+        const result = await resolveShipmentDisruption(
+          {
+            id: dbUser.id,
+            isAdmin: Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email)),
+            companyName: dbUser.companyName,
+            contactPerson: dbUser.contactPerson,
+          },
+          getParam(req.params.code),
+          getParam(req.params.alertCode)
+        );
+
+        if (!result.ok) {
+          return res.status(result.status).json({ error: result.error });
+        }
+        res.json({ shipment: result.shipment });
+      } catch (error) {
+        console.error('Error in PATCH /api/shipments/:code/disruptions/:alertCode/resolve:', error);
+        res.status(500).json({ error: 'Failed to resolve disruption alert.' });
+      }
+    }
+  );
 
   app.get('/api/complaints', requireAuth, async (req: AuthRequest, res) => {
     try {

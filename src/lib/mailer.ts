@@ -179,3 +179,107 @@ export async function sendVerificationStatusEmail(
     };
   }
 }
+
+export interface DisruptionAlertEmailPayload {
+  toEmail: string;
+  recipientName: string;
+  shipmentCode: string;
+  routeLabel: string;
+  severity: string;
+  category: string;
+  title: string;
+  description: string;
+  locationLabel: string;
+  delayMinutes: number;
+  reportedByName: string;
+}
+
+export async function sendDisruptionAlertEmail(
+  payload: DisruptionAlertEmailPayload
+): Promise<EmailDispatchResult> {
+  const smtp = getSmtpConfig();
+  if (!smtp.configured) {
+    return { sent: false, emailStatus: 'Email queued (SMTP not configured)', emailError: '' };
+  }
+
+  const cleanTo = payload.toEmail.trim();
+  if (
+    !cleanTo ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanTo) ||
+    cleanTo.endsWith('.pk') ||
+    cleanTo.endsWith('.invalid')
+  ) {
+    return { sent: false, emailStatus: 'Skipped placeholder recipient', emailError: '' };
+  }
+
+  const accentColor =
+    payload.severity === 'Critical'
+      ? '#991B1B'
+      : payload.severity === 'High'
+      ? '#B91C1C'
+      : '#B45309';
+
+  const subject = `[Pak Dispatched] ${payload.severity} Route Disruption Alert: ${payload.shipmentCode}`;
+  const safeRecipient = escapeHtml(payload.recipientName || 'Dispatch Partner');
+  const safeShipment = escapeHtml(payload.shipmentCode);
+  const safeRoute = escapeHtml(payload.routeLabel);
+  const safeSeverity = escapeHtml(payload.severity);
+  const safeCategory = escapeHtml(payload.category);
+  const safeTitle = escapeHtml(payload.title);
+  const safeDesc = escapeHtml(payload.description);
+  const safeLoc = escapeHtml(payload.locationLabel);
+  const safeReporter = escapeHtml(payload.reportedByName);
+
+  const html = `
+    <div style="font-family: Inter, Arial, sans-serif; background: #F4F6F8; padding: 24px; color: #0F1E33;">
+      <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border: 1px solid #D8E0E8; border-radius: 4px; overflow: hidden;">
+        <div style="background: #0B192C; color: #FFFFFF; padding: 18px 24px; border-bottom: 3px solid #E0A82E;">
+          <div style="font-size: 16px; font-weight: 700;">Pak Dispatched · Live Transit Control</div>
+          <div style="font-size: 12px; color: #CBD5E1; margin-top: 2px;">Corridor Disruption &amp; ETA Alert</div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: ${accentColor};">
+            ${safeSeverity} · ${safeCategory}
+          </div>
+          <h1 style="font-size: 19px; font-weight: 700; color: #0B192C; margin: 14px 0 8px 0;">
+            ${safeTitle}
+          </h1>
+          <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
+            Assalam-o-Alaikum ${safeRecipient},<br/><br/>
+            ${safeDesc}
+          </p>
+          <div style="background: #F4F6F8; border: 1px solid #D8E0E8; border-radius: 4px; padding: 14px 16px; font-size: 13px;">
+            <div style="margin-bottom: 6px;"><strong>Shipment:</strong> <span style="font-family: monospace;">${safeShipment}</span> (${safeRoute})</div>
+            <div style="margin-bottom: 6px;"><strong>Location / Checkpoint:</strong> ${safeLoc}</div>
+            <div style="margin-bottom: 6px;"><strong>Estimated Delay Impact:</strong> +${payload.delayMinutes} minutes</div>
+            <div><strong>Reported By:</strong> ${safeReporter}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `.trim();
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    });
+    await transporter.sendMail({
+      from: smtp.from,
+      to: cleanTo,
+      subject,
+      text: `${subject}\n\n${payload.title} (${payload.locationLabel})\nDelay Impact: +${payload.delayMinutes} min\n${payload.description}`,
+      html,
+    });
+    return { sent: true, emailStatus: `Sent to ${cleanTo}`, emailError: '' };
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 180) : 'SMTP transport error.';
+    return { sent: false, emailStatus: 'Email delivery failed', emailError: message };
+  }
+}
+

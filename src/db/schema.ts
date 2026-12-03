@@ -1,6 +1,7 @@
 import { relations } from 'drizzle-orm';
 import {
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -56,6 +57,15 @@ export type VerificationDocument = {
   sizeKb: number;
   mimeType: string;
   dataUrl: string | null;
+};
+
+export type GpsTrailPoint = {
+  lat: number;
+  lng: number;
+  speedKmh: number;
+  checkpoint: string;
+  source: string;
+  timestamp: string;
 };
 
 export const users = pgTable('users', {
@@ -166,6 +176,21 @@ export const shipments = pgTable('shipments', {
     .notNull()
     .default([]),
   deliveryProof: jsonb('delivery_proof').$type<DeliveryProof | null>(),
+  currentLat: doublePrecision('current_lat'),
+  currentLng: doublePrecision('current_lng'),
+  originLat: doublePrecision('origin_lat'),
+  originLng: doublePrecision('origin_lng'),
+  destLat: doublePrecision('dest_lat'),
+  destLng: doublePrecision('dest_lng'),
+  speedKmh: integer('speed_kmh').notNull().default(0),
+  headingDeg: integer('heading_deg').notNull().default(0),
+  gpsSource: text('gps_source').notNull().default('Awaiting GPS Ping'),
+  gpsUpdatedAt: text('gps_updated_at').notNull().default(''),
+  routeDistanceKm: doublePrecision('route_distance_km'),
+  routeDurationMin: integer('route_duration_min'),
+  remainingDistanceKm: doublePrecision('remaining_distance_km'),
+  etaDelayMinutes: integer('eta_delay_minutes').notNull().default(0),
+  gpsTrail: jsonb('gps_trail').$type<GpsTrailPoint[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -266,6 +291,31 @@ export const verificationNotifications = pgTable('verification_notifications', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+export const shipmentDisruptions = pgTable('shipment_disruptions', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  shipmentId: integer('shipment_id')
+    .references(() => shipments.id, { onDelete: 'cascade' })
+    .notNull(),
+  reportedByUserId: integer('reported_by_user_id').references(() => users.id, {
+    onDelete: 'set null',
+  }),
+  reportedByName: text('reported_by_name').notNull(),
+  reportedByRole: text('reported_by_role').notNull().default('carrier'),
+  category: text('category').notNull(),
+  severity: text('severity').notNull().default('Medium'),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  locationLabel: text('location_label').notNull(),
+  lat: doublePrecision('lat'),
+  lng: doublePrecision('lng'),
+  delayMinutes: integer('delay_minutes').notNull().default(0),
+  status: text('status').notNull().default('Active'),
+  createdAtLabel: text('created_at_label').notNull(),
+  resolvedAtLabel: text('resolved_at_label').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   postedLoads: many(loads),
   bids: many(bids),
@@ -295,10 +345,22 @@ export const bidsRelations = relations(bids, ({ one }) => ({
   }),
 }));
 
-export const shipmentsRelations = relations(shipments, ({ one }) => ({
+export const shipmentsRelations = relations(shipments, ({ one, many }) => ({
   load: one(loads, {
     fields: [shipments.loadId],
     references: [loads.id],
+  }),
+  disruptions: many(shipmentDisruptions),
+}));
+
+export const shipmentDisruptionsRelations = relations(shipmentDisruptions, ({ one }) => ({
+  shipment: one(shipments, {
+    fields: [shipmentDisruptions.shipmentId],
+    references: [shipments.id],
+  }),
+  reporter: one(users, {
+    fields: [shipmentDisruptions.reportedByUserId],
+    references: [users.id],
   }),
 }));
 

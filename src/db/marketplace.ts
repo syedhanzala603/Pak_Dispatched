@@ -1,20 +1,101 @@
-import { and, desc, eq, ne, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
 import { db } from './index.ts';
+import { sendDisruptionAlertEmail } from '../lib/mailer.ts';
 import {
   bids,
   complaints,
   contactInquiries,
   drivers,
   loads,
+  shipmentDisruptions,
   shipments,
   users,
   vehicles,
   type ComplaintAttachment,
   type ComplaintReply,
   type ComplaintTimelineEntry,
+  type GpsTrailPoint,
 } from './schema.ts';
 
 let marketplaceSeeded = false;
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+function formatDurationMinutes(totalMinutes: number): string {
+  const safeMin = Math.max(5, Math.round(totalMinutes));
+  const hrs = Math.floor(safeMin / 60);
+  const mins = safeMin % 60;
+  if (hrs <= 0) return `${mins} min`;
+  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+}
+
+function buildDynamicEtaText(params: {
+  status: string;
+  remainingDistanceKm?: number | null;
+  routeDistanceKm?: number | null;
+  routeDurationMin?: number | null;
+  speedKmh?: number;
+  etaDelayMinutes?: number;
+  progressPercent?: number;
+  fallbackEta?: string;
+}): string {
+  if (params.status === 'Delivered') return 'Delivered';
+  const delay = Math.max(0, Math.round(params.etaDelayMinutes || 0));
+
+  let baseRemainingMin: number | null = null;
+  if (
+    typeof params.remainingDistanceKm === 'number' &&
+    params.remainingDistanceKm > 0
+  ) {
+    const speed =
+      typeof params.speedKmh === 'number' && params.speedKmh >= 25
+        ? params.speedKmh
+        : 62;
+    if (
+      typeof params.routeDistanceKm === 'number' &&
+      params.routeDistanceKm > 0 &&
+      typeof params.routeDurationMin === 'number' &&
+      params.routeDurationMin > 0 &&
+      (!params.speedKmh || params.speedKmh < 20)
+    ) {
+      const ratio = Math.min(1, params.remainingDistanceKm / params.routeDistanceKm);
+      baseRemainingMin = Math.round(params.routeDurationMin * ratio);
+    } else {
+      baseRemainingMin = Math.round((params.remainingDistanceKm / speed) * 60);
+    }
+  } else if (
+    typeof params.routeDurationMin === 'number' &&
+    params.routeDurationMin > 0
+  ) {
+    const remainingRatio = Math.max(
+      0.08,
+      1 - Math.min(95, params.progressPercent || 25) / 100
+    );
+    baseRemainingMin = Math.round(params.routeDurationMin * remainingRatio);
+  }
+
+  if (baseRemainingMin === null) {
+    return delay > 0
+      ? `${params.fallbackEta || 'In Transit'} (+${delay}m delay)`
+      : params.fallbackEta || 'Scheduled';
+  }
+
+  const totalMin = baseRemainingMin + delay;
+  const formatted = formatDurationMinutes(totalMin);
+  return delay > 0
+    ? `~${formatted} remaining (incl. +${delay}m alert delay)`
+    : `~${formatted} remaining`;
+}
 
 export function formatPktTimestamp(date = new Date()) {
   const yyyy = date.getFullYear();
@@ -119,6 +200,50 @@ export async function ensureMarketplaceSeeded() {
       .limit(1);
 
     if (existingSeed.length > 0) {
+      const [shp9405] = await db
+        .select()
+        .from(shipments)
+        .where(eq(shipments.code, 'SHP-9405'))
+        .limit(1);
+
+      if (shp9405) {
+        const existingAlert = await db
+          .select({ id: shipmentDisruptions.id })
+          .from(shipmentDisruptions)
+          .where(eq(shipmentDisruptions.shipmentId, shp9405.id))
+          .limit(1);
+
+        if (existingAlert.length === 0) {
+          await db
+            .insert(shipmentDisruptions)
+            .values({
+              code: 'ALT-9405',
+              shipmentId: shp9405.id,
+              reportedByUserId: null,
+              reportedByName: 'M-2 Motorway Traffic Control',
+              reportedByRole: 'system',
+              category: 'Fog / Weather Hold',
+              severity: 'Medium',
+              title: 'Salt Range Fog Advisory & Convoy Speed Limit',
+              description:
+                'Reduced visibility between Kallar Kahar and Balkasar on M-2 northbound; heavy vehicles restricted to 55 km/h convoy lane.',
+              locationLabel: 'Kallar Kahar M-2 Interchange',
+              lat: null,
+              lng: null,
+              delayMinutes: 35,
+              status: 'Active',
+              createdAtLabel: 'Nov 26, 11:45 PKT',
+              resolvedAtLabel: '',
+            })
+            .onConflictDoNothing();
+
+          await db
+            .update(shipments)
+            .set({ etaDelayMinutes: 35 })
+            .where(eq(shipments.id, shp9405.id));
+        }
+      }
+
       marketplaceSeeded = true;
       return;
     }
@@ -483,6 +608,50 @@ export async function ensureMarketplaceSeeded() {
           },
         })
         .onConflictDoNothing();
+    }
+
+    const [shp9405] = await db
+      .select()
+      .from(shipments)
+      .where(eq(shipments.code, 'SHP-9405'))
+      .limit(1);
+
+    if (shp9405) {
+      const existingAlert = await db
+        .select({ id: shipmentDisruptions.id })
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shp9405.id))
+        .limit(1);
+
+      if (existingAlert.length === 0) {
+        await db
+          .insert(shipmentDisruptions)
+          .values({
+            code: 'ALT-9405',
+            shipmentId: shp9405.id,
+            reportedByUserId: null,
+            reportedByName: 'M-2 Motorway Traffic Control',
+            reportedByRole: 'system',
+            category: 'Fog / Weather Hold',
+            severity: 'Medium',
+            title: 'Salt Range Fog Advisory & Convoy Speed Limit',
+            description:
+              'Reduced visibility between Kallar Kahar and Balkasar on M-2 northbound; heavy vehicles restricted to 55 km/h convoy lane.',
+            locationLabel: 'Kallar Kahar M-2 Interchange',
+            lat: null,
+            lng: null,
+            delayMinutes: 35,
+            status: 'Active',
+            createdAtLabel: 'Nov 26, 11:45 PKT',
+            resolvedAtLabel: '',
+          })
+          .onConflictDoNothing();
+
+        await db
+          .update(shipments)
+          .set({ etaDelayMinutes: 35 })
+          .where(eq(shipments.id, shp9405.id));
+      }
     }
 
     marketplaceSeeded = true;
@@ -1466,15 +1635,47 @@ export async function updateCarrierDriverKyc(
   }
 }
 
+function formatDisruptionRecord(d: typeof shipmentDisruptions.$inferSelect) {
+  return {
+    id: d.code,
+    category: d.category,
+    severity: d.severity,
+    title: d.title,
+    description: d.description,
+    locationLabel: d.locationLabel,
+    lat: d.lat,
+    lng: d.lng,
+    delayMinutes: d.delayMinutes,
+    status: d.status,
+    reportedByName: d.reportedByName,
+    reportedByRole: d.reportedByRole,
+    createdAt: d.createdAtLabel,
+    resolvedAt: d.resolvedAtLabel,
+  };
+}
+
 function formatShipmentRecord(
   s: typeof shipments.$inferSelect,
-  l: typeof loads.$inferSelect
+  l: typeof loads.$inferSelect,
+  disruptionsList: (typeof shipmentDisruptions.$inferSelect)[] = []
 ) {
+  const sortedDisruptions = [...disruptionsList]
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'Active' ? -1 : 1;
+      return b.id - a.id;
+    })
+    .map(formatDisruptionRecord);
+
+  const activeAlertsCount = sortedDisruptions.filter((d) => d.status === 'Active').length;
+
   return {
     id: s.code,
     loadRef: l.code,
     status: s.status,
     currentStep: s.currentStep,
+    progressPercent: s.progressPercent,
+    eta: s.eta,
+    currentCheckpoint: s.currentCheckpoint || l.currentCheckpoint || `${l.pickupCity} Dispatch Gate`,
     pickupLocation: {
       city: l.pickupCity,
       address: l.pickupAddress || `${l.pickupCity} Industrial Freight Zone`,
@@ -1484,7 +1685,6 @@ function formatShipmentRecord(
       address: l.deliveryAddress || `${l.deliveryCity} Logistics Terminal`,
     },
     corridor: l.highway || `${l.pickupCity} – ${l.deliveryCity} Highway Corridor`,
-    currentCheckpoint: s.currentCheckpoint || l.currentCheckpoint || `${l.pickupCity} Dispatch Gate`,
     cargo: {
       category: l.cargoCategory,
       weightTons: l.cargoWeight,
@@ -1512,6 +1712,25 @@ function formatShipmentRecord(
     timeline: s.timeline || [],
     activityHistory: s.activityHistory || [],
     deliveryProof: s.deliveryProof || null,
+    gps: {
+      currentLat: s.currentLat,
+      currentLng: s.currentLng,
+      originLat: s.originLat,
+      originLng: s.originLng,
+      destLat: s.destLat,
+      destLng: s.destLng,
+      speedKmh: s.speedKmh,
+      headingDeg: s.headingDeg,
+      source: s.gpsSource || 'Awaiting GPS Ping',
+      updatedAt: s.gpsUpdatedAt || '',
+      routeDistanceKm: s.routeDistanceKm,
+      routeDurationMin: s.routeDurationMin,
+      remainingDistanceKm: s.remainingDistanceKm,
+      etaDelayMinutes: s.etaDelayMinutes,
+      trail: s.gpsTrail || [],
+    },
+    disruptions: sortedDisruptions,
+    activeAlertsCount,
     canAdvance: true,
     ownerShipperId: l.shipperUserId,
     ownerCarrierId: l.assignedCarrierUserId,
@@ -1535,7 +1754,29 @@ export async function getTrackableShipmentsForUser(userId: number) {
       )
       .orderBy(desc(shipments.id));
 
-    return rows.map(({ shipment, load }) => formatShipmentRecord(shipment, load));
+    const shipmentIds = rows.map((r) => r.shipment.id);
+    const allDisruptions =
+      shipmentIds.length > 0
+        ? await db
+            .select()
+            .from(shipmentDisruptions)
+            .where(inArray(shipmentDisruptions.shipmentId, shipmentIds))
+            .orderBy(desc(shipmentDisruptions.id))
+        : [];
+
+    const disruptionsByShipment = new Map<
+      number,
+      (typeof shipmentDisruptions.$inferSelect)[]
+    >();
+    for (const d of allDisruptions) {
+      const existing = disruptionsByShipment.get(d.shipmentId) || [];
+      existing.push(d);
+      disruptionsByShipment.set(d.shipmentId, existing);
+    }
+
+    return rows.map(({ shipment, load }) =>
+      formatShipmentRecord(shipment, load, disruptionsByShipment.get(shipment.id) || [])
+    );
   } catch (error) {
     console.error('Database error in getTrackableShipmentsForUser:', error);
     throw new Error('Failed to load shipment tracking records.', { cause: error });
@@ -1555,7 +1796,12 @@ export async function getShipmentByCodeOrLoad(refCode: string) {
       .limit(1);
 
     if (joined.length > 0) {
-      return formatShipmentRecord(joined[0].shipment, joined[0].load);
+      const disruptionsList = await db
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, joined[0].shipment.id))
+        .orderBy(desc(shipmentDisruptions.id));
+      return formatShipmentRecord(joined[0].shipment, joined[0].load, disruptionsList);
     }
 
     const [openLoad] = await db
@@ -1572,6 +1818,8 @@ export async function getShipmentByCodeOrLoad(refCode: string) {
       loadRef: openLoad.code,
       status: openLoad.status,
       currentStep: isOpen ? 1 : openLoad.status === 'Delivered' ? 5 : 3,
+      progressPercent: openLoad.progressPercent || (isOpen ? 10 : 50),
+      eta: isOpen ? 'Awaiting Dispatch' : 'Scheduled',
       pickupLocation: {
         city: openLoad.pickupCity,
         address: openLoad.pickupAddress || `${openLoad.pickupCity} Industrial Freight Zone`,
@@ -1648,6 +1896,26 @@ export async function getShipmentByCodeOrLoad(refCode: string) {
         },
       ],
       deliveryProof: null,
+      gps: {
+        currentLat: null,
+        currentLng: null,
+        originLat: null,
+        originLng: null,
+        destLat: null,
+        destLng: null,
+        speedKmh: 0,
+        headingDeg: 0,
+        source: 'Awaiting Carrier Dispatch',
+        updatedAt: '',
+        routeDistanceKm: null,
+        routeDurationMin: null,
+        remainingDistanceKm: null,
+        etaDelayMinutes: 0,
+        trail: [],
+      },
+      disruptions: [],
+      activeAlertsCount: 0,
+      canAdvance: false,
       ownerShipperId: openLoad.shipperUserId,
       ownerCarrierId: openLoad.assignedCarrierUserId,
     };
@@ -1684,8 +1952,17 @@ export async function advanceShipmentMilestone(userId: number, shipmentCode: str
         };
       }
 
+      const disruptionsList = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+        .orderBy(desc(shipmentDisruptions.id));
+
       if (shipment.currentStep >= 5) {
-        return { ok: true as const, shipment: formatShipmentRecord(shipment, load) };
+        return {
+          ok: true as const,
+          shipment: formatShipmentRecord(shipment, load, disruptionsList),
+        };
       }
 
       const nextStep = shipment.currentStep + 1;
@@ -1733,6 +2010,8 @@ export async function advanceShipmentMilestone(userId: number, shipmentCode: str
           status: isNowDelivered ? 'Delivered' : 'In Transit',
           currentCheckpoint: nextCheckpoint,
           progressPercent: isNowDelivered ? 100 : Math.min(90, nextStep * 20),
+          eta: isNowDelivered ? 'Delivered' : shipment.eta,
+          remainingDistanceKm: isNowDelivered ? 0 : shipment.remainingDistanceKm,
           timeline: nextTimeline,
           activityHistory: nextActivity,
           deliveryProof: nextDeliveryProof,
@@ -1753,12 +2032,583 @@ export async function advanceShipmentMilestone(userId: number, shipmentCode: str
 
       return {
         ok: true as const,
-        shipment: formatShipmentRecord(updatedShipment, updatedLoad),
+        shipment: formatShipmentRecord(updatedShipment, updatedLoad, disruptionsList),
       };
     });
   } catch (error) {
     console.error('Database error in advanceShipmentMilestone:', error);
     throw new Error('Failed to update shipment milestone.', { cause: error });
+  }
+}
+
+export async function updateShipmentGpsTelemetry(
+  user: { id: number; isAdmin: boolean },
+  shipmentCode: string,
+  payload: {
+    lat: number;
+    lng: number;
+    speedKmh?: number;
+    headingDeg?: number;
+    checkpoint?: string;
+    source?: string;
+    remainingDistanceKm?: number;
+    routeDistanceKm?: number;
+    routeDurationMin?: number;
+  }
+) {
+  try {
+    return await db.transaction(async (tx) => {
+      const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+      const joined = await tx
+        .select({ shipment: shipments, load: loads })
+        .from(shipments)
+        .innerJoin(loads, eq(shipments.loadId, loads.id))
+        .where(
+          or(
+            eq(shipments.code, shipmentCode),
+            eq(loads.code, shipmentCode),
+            eq(loads.code, normalized)
+          )
+        )
+        .limit(1);
+
+      if (joined.length === 0) {
+        return { ok: false as const, status: 404, error: 'Shipment not found.' };
+      }
+
+      const { shipment, load } = joined[0];
+      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
+      const isAuthorized =
+        user.isAdmin || load.assignedCarrierUserId === user.id || isSeededReference;
+
+      if (!isAuthorized) {
+        return {
+          ok: false as const,
+          status: 403,
+          error: 'Only the assigned carrier or platform admin can push live GPS telemetry.',
+        };
+      }
+
+      if (shipment.status === 'Delivered' || shipment.currentStep >= 5) {
+        return {
+          ok: false as const,
+          status: 400,
+          error: 'Shipment is already delivered; GPS tracking session is archived.',
+        };
+      }
+
+      const disruptionsList = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+        .orderBy(desc(shipmentDisruptions.id));
+
+      const nowStamp = formatPktTimestamp();
+      const cleanSpeed = Math.max(0, Math.min(140, Math.round(payload.speedKmh ?? 64)));
+      const cleanHeading = Math.max(0, Math.min(359, Math.round(payload.headingDeg ?? 0)));
+      const cleanSource = (payload.source || 'Live GPS Telemetry').slice(0, 60);
+      const nextCheckpoint =
+        (payload.checkpoint || '').trim() ||
+        shipment.currentCheckpoint ||
+        `${load.pickupCity} – ${load.deliveryCity} Corridor`;
+
+      const routeDist =
+        typeof payload.routeDistanceKm === 'number' && payload.routeDistanceKm > 0
+          ? payload.routeDistanceKm
+          : shipment.routeDistanceKm;
+      const routeDur =
+        typeof payload.routeDurationMin === 'number' && payload.routeDurationMin > 0
+          ? Math.round(payload.routeDurationMin)
+          : shipment.routeDurationMin;
+
+      let remainingKm: number | null =
+        typeof payload.remainingDistanceKm === 'number' && payload.remainingDistanceKm >= 0
+          ? Math.round(payload.remainingDistanceKm * 10) / 10
+          : null;
+
+      if (
+        remainingKm === null &&
+        typeof shipment.destLat === 'number' &&
+        typeof shipment.destLng === 'number'
+      ) {
+        remainingKm = haversineKm(payload.lat, payload.lng, shipment.destLat, shipment.destLng);
+      }
+
+      let nextProgress = shipment.progressPercent;
+      if (typeof routeDist === 'number' && routeDist > 0 && typeof remainingKm === 'number') {
+        const computed = Math.round(((routeDist - remainingKm) / routeDist) * 100);
+        nextProgress = Math.max(15, Math.min(96, computed));
+      }
+
+      const nextEta = buildDynamicEtaText({
+        status: shipment.status,
+        remainingDistanceKm: remainingKm,
+        routeDistanceKm: routeDist,
+        routeDurationMin: routeDur,
+        speedKmh: cleanSpeed,
+        etaDelayMinutes: shipment.etaDelayMinutes,
+        progressPercent: nextProgress,
+        fallbackEta: shipment.eta,
+      });
+
+      const newPoint: GpsTrailPoint = {
+        lat: Number(payload.lat.toFixed(6)),
+        lng: Number(payload.lng.toFixed(6)),
+        speedKmh: cleanSpeed,
+        checkpoint: nextCheckpoint,
+        source: cleanSource,
+        timestamp: nowStamp,
+      };
+
+      const nextTrail = [...(shipment.gpsTrail || []), newPoint].slice(-40);
+      const checkpointChanged =
+        nextCheckpoint !== shipment.currentCheckpoint || (shipment.gpsTrail || []).length === 0;
+
+      const nextActivity = checkpointChanged
+        ? [
+            {
+              id: `EVT-GPS-${Date.now()}`,
+              time: nowStamp,
+              title: `GPS Telemetry Ping · ${nextCheckpoint}`,
+              description: `${cleanSource} (${newPoint.lat.toFixed(4)}, ${newPoint.lng.toFixed(
+                4
+              )}) at ${cleanSpeed} km/h.${
+                remainingKm !== null ? ` ~${remainingKm} km remaining.` : ''
+              }`,
+            },
+            ...(shipment.activityHistory || []),
+          ]
+        : shipment.activityHistory || [];
+
+      const [updatedShipment] = await tx
+        .update(shipments)
+        .set({
+          currentLat: newPoint.lat,
+          currentLng: newPoint.lng,
+          speedKmh: cleanSpeed,
+          headingDeg: cleanHeading,
+          gpsSource: cleanSource,
+          gpsUpdatedAt: nowStamp,
+          currentCheckpoint: nextCheckpoint,
+          progressPercent: nextProgress,
+          routeDistanceKm: routeDist,
+          routeDurationMin: routeDur,
+          remainingDistanceKm: remainingKm,
+          eta: nextEta,
+          gpsTrail: nextTrail,
+          activityHistory: nextActivity,
+        })
+        .where(eq(shipments.id, shipment.id))
+        .returning();
+
+      const [updatedLoad] = await tx
+        .update(loads)
+        .set({
+          currentCheckpoint: nextCheckpoint,
+          progressPercent: nextProgress,
+        })
+        .where(eq(loads.id, load.id))
+        .returning();
+
+      return {
+        ok: true as const,
+        shipment: formatShipmentRecord(updatedShipment, updatedLoad, disruptionsList),
+      };
+    });
+  } catch (error) {
+    console.error('Database error in updateShipmentGpsTelemetry:', error);
+    throw new Error('Failed to update shipment GPS telemetry.', { cause: error });
+  }
+}
+
+export async function syncShipmentRouteMetrics(
+  user: { id: number; isAdmin: boolean },
+  shipmentCode: string,
+  payload: {
+    originLat?: number;
+    originLng?: number;
+    destLat?: number;
+    destLng?: number;
+    routeDistanceKm: number;
+    routeDurationMin: number;
+  }
+) {
+  try {
+    const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+    const joined = await db
+      .select({ shipment: shipments, load: loads })
+      .from(shipments)
+      .innerJoin(loads, eq(shipments.loadId, loads.id))
+      .where(
+        or(
+          eq(shipments.code, shipmentCode),
+          eq(loads.code, shipmentCode),
+          eq(loads.code, normalized)
+        )
+      )
+      .limit(1);
+
+    if (joined.length === 0) {
+      return { ok: false as const, status: 404, error: 'Shipment not found.' };
+    }
+
+    const { shipment, load } = joined[0];
+    const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
+    const isAuthorized =
+      user.isAdmin ||
+      load.shipperUserId === user.id ||
+      load.assignedCarrierUserId === user.id ||
+      isSeededReference;
+
+    if (!isAuthorized) {
+      return { ok: false as const, status: 403, error: 'Unauthorized shipment access.' };
+    }
+
+    const destLat = typeof payload.destLat === 'number' ? payload.destLat : shipment.destLat;
+    const destLng = typeof payload.destLng === 'number' ? payload.destLng : shipment.destLng;
+
+    let remainingKm = shipment.remainingDistanceKm;
+    if (
+      typeof shipment.currentLat === 'number' &&
+      typeof shipment.currentLng === 'number' &&
+      typeof destLat === 'number' &&
+      typeof destLng === 'number'
+    ) {
+      remainingKm = haversineKm(shipment.currentLat, shipment.currentLng, destLat, destLng);
+    } else if (remainingKm === null || remainingKm === undefined) {
+      const doneFraction = Math.min(0.95, Math.max(0.1, (shipment.progressPercent || 25) / 100));
+      remainingKm = Math.round(payload.routeDistanceKm * (1 - doneFraction) * 10) / 10;
+    }
+
+    const nextEta = buildDynamicEtaText({
+      status: shipment.status,
+      remainingDistanceKm: remainingKm,
+      routeDistanceKm: payload.routeDistanceKm,
+      routeDurationMin: payload.routeDurationMin,
+      speedKmh: shipment.speedKmh,
+      etaDelayMinutes: shipment.etaDelayMinutes,
+      progressPercent: shipment.progressPercent,
+      fallbackEta: shipment.eta,
+    });
+
+    const [updatedShipment] = await db
+      .update(shipments)
+      .set({
+        originLat: typeof payload.originLat === 'number' ? payload.originLat : shipment.originLat,
+        originLng: typeof payload.originLng === 'number' ? payload.originLng : shipment.originLng,
+        destLat,
+        destLng,
+        routeDistanceKm: Math.round(payload.routeDistanceKm * 10) / 10,
+        routeDurationMin: Math.round(payload.routeDurationMin),
+        remainingDistanceKm: remainingKm,
+        eta: nextEta,
+      })
+      .where(eq(shipments.id, shipment.id))
+      .returning();
+
+    const disruptionsList = await db
+      .select()
+      .from(shipmentDisruptions)
+      .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+      .orderBy(desc(shipmentDisruptions.id));
+
+    return {
+      ok: true as const,
+      shipment: formatShipmentRecord(updatedShipment, load, disruptionsList),
+    };
+  } catch (error) {
+    console.error('Database error in syncShipmentRouteMetrics:', error);
+    throw new Error('Failed to sync route telemetry.', { cause: error });
+  }
+}
+
+export async function createShipmentDisruption(
+  user: {
+    id: number;
+    isAdmin: boolean;
+    accountType: string | null;
+    contactPerson: string;
+    companyName: string;
+  },
+  shipmentCode: string,
+  payload: {
+    category: string;
+    severity: string;
+    title: string;
+    description: string;
+    locationLabel: string;
+    lat?: number | null;
+    lng?: number | null;
+    delayMinutes: number;
+  }
+) {
+  try {
+    const txResult = await db.transaction(async (tx) => {
+      const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+      const joined = await tx
+        .select({ shipment: shipments, load: loads })
+        .from(shipments)
+        .innerJoin(loads, eq(shipments.loadId, loads.id))
+        .where(
+          or(
+            eq(shipments.code, shipmentCode),
+            eq(loads.code, shipmentCode),
+            eq(loads.code, normalized)
+          )
+        )
+        .limit(1);
+
+      if (joined.length === 0) {
+        return { ok: false as const, status: 404, error: 'Shipment not found.' };
+      }
+
+      const { shipment, load } = joined[0];
+      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
+      const isAuthorized =
+        user.isAdmin ||
+        load.shipperUserId === user.id ||
+        load.assignedCarrierUserId === user.id ||
+        isSeededReference;
+
+      if (!isAuthorized) {
+        return {
+          ok: false as const,
+          status: 403,
+          error: 'Only the shipper, assigned carrier, or admin can report route disruptions.',
+        };
+      }
+
+      const nowStamp = formatPktTimestamp();
+      const alertCode = `ALT-${Math.floor(10000 + Math.random() * 89999)}`;
+      const reporterName =
+        user.companyName || user.contactPerson || 'Verified Dispatch Partner';
+      const reporterRole = user.isAdmin ? 'admin' : user.accountType || 'carrier';
+      const delayMin = Math.max(0, Math.min(1440, Math.round(payload.delayMinutes)));
+
+      await tx.insert(shipmentDisruptions).values({
+        code: alertCode,
+        shipmentId: shipment.id,
+        reportedByUserId: user.id,
+        reportedByName: reporterName,
+        reportedByRole: reporterRole,
+        category: payload.category,
+        severity: payload.severity,
+        title: payload.title.trim(),
+        description: payload.description.trim(),
+        locationLabel: payload.locationLabel.trim(),
+        lat: typeof payload.lat === 'number' ? payload.lat : shipment.currentLat,
+        lng: typeof payload.lng === 'number' ? payload.lng : shipment.currentLng,
+        delayMinutes: delayMin,
+        status: 'Active',
+        createdAtLabel: nowStamp,
+        resolvedAtLabel: '',
+      });
+
+      const disruptionsList = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+        .orderBy(desc(shipmentDisruptions.id));
+
+      const totalDelayMinutes = disruptionsList
+        .filter((d) => d.status === 'Active')
+        .reduce((acc, d) => acc + (d.delayMinutes || 0), 0);
+
+      const nextEta = buildDynamicEtaText({
+        status: shipment.status,
+        remainingDistanceKm: shipment.remainingDistanceKm,
+        routeDistanceKm: shipment.routeDistanceKm,
+        routeDurationMin: shipment.routeDurationMin,
+        speedKmh: shipment.speedKmh,
+        etaDelayMinutes: totalDelayMinutes,
+        progressPercent: shipment.progressPercent,
+        fallbackEta: shipment.eta,
+      });
+
+      const nextActivity = [
+        {
+          id: `EVT-ALT-${Date.now()}`,
+          time: nowStamp,
+          title: `${payload.severity} Disruption Alert: ${payload.title.trim()}`,
+          description: `${payload.category} at ${payload.locationLabel.trim()} (+${delayMin} min delay). ${payload.description.trim()}`,
+        },
+        ...(shipment.activityHistory || []),
+      ];
+
+      const [updatedShipment] = await tx
+        .update(shipments)
+        .set({
+          etaDelayMinutes: totalDelayMinutes,
+          eta: nextEta,
+          activityHistory: nextActivity,
+        })
+        .where(eq(shipments.id, shipment.id))
+        .returning();
+
+      return {
+        ok: true as const,
+        shipment: formatShipmentRecord(updatedShipment, load, disruptionsList),
+        alertCode,
+        load,
+        reporterName,
+      };
+    });
+
+    if (!txResult.ok) return txResult;
+
+    // Best-effort email alert to counterparty on High / Critical disruptions
+    if (payload.severity === 'High' || payload.severity === 'Critical') {
+      const targetUserId =
+        txResult.load.shipperUserId === user.id
+          ? txResult.load.assignedCarrierUserId
+          : txResult.load.shipperUserId;
+
+      if (targetUserId && targetUserId !== user.id) {
+        const [recipient] = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, targetUserId))
+          .limit(1);
+
+        if (recipient?.email) {
+          sendDisruptionAlertEmail({
+            toEmail: recipient.email,
+            recipientName: recipient.contactPerson || recipient.companyName || 'Dispatch Partner',
+            shipmentCode: txResult.shipment.id,
+            routeLabel: `${txResult.load.pickupCity} → ${txResult.load.deliveryCity}`,
+            severity: payload.severity,
+            category: payload.category,
+            title: payload.title.trim(),
+            description: payload.description.trim(),
+            locationLabel: payload.locationLabel.trim(),
+            delayMinutes: Math.max(0, Math.round(payload.delayMinutes)),
+            reportedByName: txResult.reporterName,
+          }).catch((err) => console.error('Disruption email error:', err));
+        }
+      }
+    }
+
+    return { ok: true as const, shipment: txResult.shipment, alertCode: txResult.alertCode };
+  } catch (error) {
+    console.error('Database error in createShipmentDisruption:', error);
+    throw new Error('Failed to create route disruption alert.', { cause: error });
+  }
+}
+
+export async function resolveShipmentDisruption(
+  user: { id: number; isAdmin: boolean; companyName: string; contactPerson: string },
+  shipmentCode: string,
+  alertCode: string
+) {
+  try {
+    return await db.transaction(async (tx) => {
+      const normalized = shipmentCode.replace(/^BK-/, 'LD-');
+      const joined = await tx
+        .select({ shipment: shipments, load: loads })
+        .from(shipments)
+        .innerJoin(loads, eq(shipments.loadId, loads.id))
+        .where(
+          or(
+            eq(shipments.code, shipmentCode),
+            eq(loads.code, shipmentCode),
+            eq(loads.code, normalized)
+          )
+        )
+        .limit(1);
+
+      if (joined.length === 0) {
+        return { ok: false as const, status: 404, error: 'Shipment not found.' };
+      }
+
+      const { shipment, load } = joined[0];
+      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
+      const isAuthorized =
+        user.isAdmin ||
+        load.shipperUserId === user.id ||
+        load.assignedCarrierUserId === user.id ||
+        isSeededReference;
+
+      if (!isAuthorized) {
+        return {
+          ok: false as const,
+          status: 403,
+          error: 'Only the shipper, assigned carrier, or admin can resolve disruption alerts.',
+        };
+      }
+
+      const [targetAlert] = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(
+          and(
+            eq(shipmentDisruptions.shipmentId, shipment.id),
+            eq(shipmentDisruptions.code, alertCode)
+          )
+        )
+        .limit(1);
+
+      if (!targetAlert) {
+        return { ok: false as const, status: 404, error: 'Disruption alert not found.' };
+      }
+
+      const nowStamp = formatPktTimestamp();
+      if (targetAlert.status !== 'Resolved') {
+        await tx
+          .update(shipmentDisruptions)
+          .set({ status: 'Resolved', resolvedAtLabel: nowStamp })
+          .where(eq(shipmentDisruptions.id, targetAlert.id));
+      }
+
+      const disruptionsList = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shipment.id))
+        .orderBy(desc(shipmentDisruptions.id));
+
+      const totalDelayMinutes = disruptionsList
+        .filter((d) => d.status === 'Active')
+        .reduce((acc, d) => acc + (d.delayMinutes || 0), 0);
+
+      const nextEta = buildDynamicEtaText({
+        status: shipment.status,
+        remainingDistanceKm: shipment.remainingDistanceKm,
+        routeDistanceKm: shipment.routeDistanceKm,
+        routeDurationMin: shipment.routeDurationMin,
+        speedKmh: shipment.speedKmh,
+        etaDelayMinutes: totalDelayMinutes,
+        progressPercent: shipment.progressPercent,
+        fallbackEta: shipment.eta,
+      });
+
+      const resolver = user.companyName || user.contactPerson || 'Dispatch Control';
+      const nextActivity = [
+        {
+          id: `EVT-RES-${Date.now()}`,
+          time: nowStamp,
+          title: `Disruption Cleared: ${targetAlert.title}`,
+          description: `Marked resolved by ${resolver}. Corridor ETA recalculated.`,
+        },
+        ...(shipment.activityHistory || []),
+      ];
+
+      const [updatedShipment] = await tx
+        .update(shipments)
+        .set({
+          etaDelayMinutes: totalDelayMinutes,
+          eta: nextEta,
+          activityHistory: nextActivity,
+        })
+        .where(eq(shipments.id, shipment.id))
+        .returning();
+
+      return {
+        ok: true as const,
+        shipment: formatShipmentRecord(updatedShipment, load, disruptionsList),
+      };
+    });
+  } catch (error) {
+    console.error('Database error in resolveShipmentDisruption:', error);
+    throw new Error('Failed to resolve disruption alert.', { cause: error });
   }
 }
 
