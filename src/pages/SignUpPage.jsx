@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -8,13 +8,14 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Info,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import { Button, Card, Input, Select } from '../components/ui/index.js';
+import { Button, Card, Input, Select, TransportTypeMultiSelect } from '../components/ui/index.js';
 import { KycDocumentUpload } from '../components/verification/KycDocumentUpload.jsx';
-import { getPostLoginPath, useAuth } from '../context/AuthContext.jsx';
-import { PAKISTAN_CITIES, TRANSPORT_TYPES } from '../data/freightData.js';
+import { getPostLoginPath, isInAppMobileBrowser, useAuth } from '../context/AuthContext.jsx';
+import { PAKISTAN_CITIES } from '../data/freightData.js';
 import { BRAND } from '../styles/tokens.js';
 
 const INITIAL_SHIPPER = {
@@ -82,6 +83,14 @@ export function SignUpPage({ defaultAccountType = '' }) {
   const [submittingMethod, setSubmittingMethod] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const alertBannerRef = useRef(null);
+  const inAppBrowser = isInAppMobileBrowser();
+
+  useEffect(() => {
+    if (bannerError && alertBannerRef.current) {
+      alertBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [bannerError]);
 
   useEffect(() => {
     const param = searchParams.get('type') || defaultAccountType;
@@ -227,8 +236,8 @@ export function SignUpPage({ defaultAccountType = '' }) {
     }
 
     if (accountType === 'carrier') {
-      if (!data.transportType) {
-        nextErrors.transportType = 'Select your primary transport type.';
+      if (!data.transportType || !data.transportType.trim()) {
+        nextErrors.transportType = 'Select at least one vehicle type in your fleet.';
       }
       const count = Number(data.vehicleCount);
       if (!data.vehicleCount || Number.isNaN(count) || count < 1) {
@@ -348,8 +357,21 @@ export function SignUpPage({ defaultAccountType = '' }) {
 
         {step === 1 ? (
           <Card padding="lg" surface="white">
+            {inAppBrowser ? (
+              <div
+                role="note"
+                className="mb-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+              >
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+                <span>
+                  Opened inside an in-app browser (WhatsApp / Facebook)? Tap the browser menu and select <strong>Open in Chrome / Safari</strong> before using Google Sign-In.
+                </span>
+              </div>
+            ) : null}
+
             {bannerError ? (
               <div
+                ref={alertBannerRef}
                 role="alert"
                 className="mb-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
               >
@@ -643,6 +665,7 @@ export function SignUpPage({ defaultAccountType = '' }) {
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               {bannerError ? (
                 <div
+                  ref={alertBannerRef}
                   role="alert"
                   className="rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
                 >
@@ -742,23 +765,23 @@ export function SignUpPage({ defaultAccountType = '' }) {
 
                 {accountType === 'carrier' ? (
                   <>
-                    <Select
-                      id="transport-type"
-                      label="Transport Type"
-                      required
-                      options={TRANSPORT_TYPES}
-                      placeholder="Select primary fleet type"
-                      value={carrierForm.transportType}
-                      onChange={(e) => updateField('transportType', e.target.value)}
-                      error={errors.transportType}
-                    />
+                    <div className="md:col-span-2">
+                      <TransportTypeMultiSelect
+                        id="transport-type"
+                        label="Fleet Vehicle Types (Select all that apply)"
+                        required
+                        value={carrierForm.transportType}
+                        onChange={(val) => updateField('transportType', val)}
+                        error={errors.transportType}
+                      />
+                    </div>
 
                     <Input
                       id="vehicle-count"
                       type="number"
                       min="1"
                       max="500"
-                      label="Number of Vehicles"
+                      label="Total Number of Vehicles"
                       placeholder="e.g., 12"
                       required
                       value={carrierForm.vehicleCount}

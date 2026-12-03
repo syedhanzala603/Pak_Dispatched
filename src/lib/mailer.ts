@@ -283,3 +283,105 @@ export async function sendDisruptionAlertEmail(
   }
 }
 
+export interface EscrowDepositEmailPayload {
+  toEmail: string;
+  recipientName: string;
+  role: 'shipper' | 'carrier';
+  shipmentCode: string;
+  loadCode: string;
+  route: string;
+  totalAmountPkr: number;
+  platformFeePkr: number;
+  carrierNetPayoutPkr: number;
+  carrierAdvancePkr: number;
+  unlockedPhone: string;
+  txRef: string;
+}
+
+export async function sendEscrowDepositEmail(
+  payload: EscrowDepositEmailPayload
+): Promise<EmailDispatchResult> {
+  const smtp = getSmtpConfig();
+  if (!smtp.configured) {
+    return {
+      sent: false,
+      emailStatus: 'Email queued (SMTP not configured)',
+      emailError: '',
+    };
+  }
+
+  const cleanTo = payload.toEmail.trim();
+  if (!cleanTo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanTo)) {
+    return { sent: false, emailStatus: 'Skipped invalid email', emailError: '' };
+  }
+
+  const safeRecipient = escapeHtml(payload.recipientName || 'Valued Partner');
+  const safeShipment = escapeHtml(payload.shipmentCode);
+  const safeRoute = escapeHtml(payload.route);
+  const safeTxRef = escapeHtml(payload.txRef);
+  const safePhone = escapeHtml(payload.unlockedPhone);
+  const isShipper = payload.role === 'shipper';
+
+  const subject = `[Pak Dispatched] Escrow Secured & Direct Contacts Unlocked · ${payload.shipmentCode}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F4F6F8; padding: 24px;">
+      <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border: 1px solid #D8E0E8; border-radius: 6px; overflow: hidden;">
+        <div style="background: #0B192C; padding: 18px 24px; border-bottom: 3px solid #E0A82E;">
+          <span style="color: #E0A82E; font-weight: 800; font-size: 15px; letter-spacing: 0.5px;">PAK DISPATCHED</span>
+          <span style="color: #94A3B8; font-size: 12px; margin-left: 8px;">· Escrow Payment Desk</span>
+        </div>
+        <div style="padding: 24px;">
+          <div style="display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #0F766E; background: #F0FDFA; border: 1px solid #99F6E4;">
+            ✓ Payment Locked in Escrow & Contacts Unlocked
+          </div>
+          <h1 style="font-size: 19px; font-weight: 700; color: #0B192C; margin: 14px 0 8px 0;">
+            ${isShipper ? 'Your Freight Payment is Secured in Escrow' : 'Freight Payment Guaranteed in Escrow'}
+          </h1>
+          <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
+            Assalam-o-Alaikum ${safeRecipient},<br/><br/>
+            ${isShipper 
+              ? `Your payment of <strong>PKR ${payload.totalAmountPkr.toLocaleString()}</strong> has been secured in Pak Dispatched official Escrow. Direct Driver and Transporter dispatch contacts are now unlocked.`
+              : `Shipper has deposited <strong>PKR ${payload.totalAmountPkr.toLocaleString()}</strong> into Pak Dispatched Escrow. 50% fuel advance (PKR ${payload.carrierAdvancePkr.toLocaleString()}) has been queued upon loading.`
+            }
+          </p>
+          <div style="background: #F4F6F8; border: 1px solid #D8E0E8; border-radius: 4px; padding: 14px 16px; font-size: 13px; margin-bottom: 16px;">
+            <div style="margin-bottom: 6px;"><strong>Shipment / Route:</strong> <span style="font-family: monospace;">${safeShipment}</span> (${safeRoute})</div>
+            <div style="margin-bottom: 6px;"><strong>Escrow Reference:</strong> <span style="font-family: monospace;">${safeTxRef}</span></div>
+            <div style="margin-bottom: 6px;"><strong>Total Fare:</strong> PKR ${payload.totalAmountPkr.toLocaleString()}</div>
+            <div style="margin-bottom: 6px;"><strong>Platform Fee (3%):</strong> PKR ${payload.platformFeePkr.toLocaleString()}</div>
+            <div style="margin-bottom: 6px;"><strong>Transporter Net:</strong> PKR ${payload.carrierNetPayoutPkr.toLocaleString()} (50% Advance: PKR ${payload.carrierAdvancePkr.toLocaleString()})</div>
+            <div><strong>Unlocked Contact:</strong> <strong style="color: #0F766E;">${safePhone}</strong></div>
+          </div>
+          <p style="font-size: 12px; color: #64748B; margin: 0;">
+            Pak Dispatched Escrow Desk protects all funds until POD bilty receipt sign-off.
+          </p>
+        </div>
+      </div>
+    </div>
+  `.trim();
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    });
+    await transporter.sendMail({
+      from: smtp.from,
+      to: cleanTo,
+      subject,
+      text: `${subject}\n\nShipment: ${payload.shipmentCode} (${payload.route})\nTotal: PKR ${payload.totalAmountPkr}\nDirect Phone: ${payload.unlockedPhone}\nTxRef: ${payload.txRef}`,
+      html,
+    });
+    return { sent: true, emailStatus: `Sent to ${cleanTo}`, emailError: '' };
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 180) : 'SMTP transport error.';
+    return { sent: false, emailStatus: 'Email delivery failed', emailError: message };
+  }
+}
+
+

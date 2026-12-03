@@ -350,4 +350,6 @@ export const TRANSPORT_TYPES = [
   '22-Wheeler Heavy Trailer',
   'Flatbed Heavy Haul',
   'Refrigerated (Reefer) Truck',
+  'Shahzor / Mini Pickup (1 – 3 Tons)',
+  'Tanker / Liquid Bulk Carrier',
 ];

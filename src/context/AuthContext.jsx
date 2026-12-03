@@ -1,9 +1,15 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { apiFetch, setSessionToken } from '../lib/api.ts';
+import { apiFetch, getSessionToken, setSessionToken } from '../lib/api.ts';
 import { auth, googleAuthProvider } from '../lib/firebase.ts';
 
 const AuthContext = createContext(null);
+
+export function isInAppMobileBrowser() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|Snapchat|;\s*wv\)/i.test(ua);
+}
 
 export function canAccessPath(accountType, pathname) {
   if (!accountType || !pathname) return false;
@@ -33,8 +39,8 @@ export function getPostLoginPath(user) {
 
 export function AuthProvider({ children }) {
   const [firebaseUser, setFirebaseUser] = useState(null);
-  const [localAuthenticated, setLocalAuthenticated] = useState(false);
-  const localAuthRef = useRef(false);
+  const [localAuthenticated, setLocalAuthenticated] = useState(() => Boolean(getSessionToken()));
+  const localAuthRef = useRef(Boolean(getSessionToken()));
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
@@ -43,6 +49,25 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (!fbUser) {
+        const storedToken = getSessionToken();
+        if (storedToken) {
+          localAuthRef.current = true;
+          setLocalAuthenticated(true);
+          setLoading(true);
+          try {
+            const data = await apiFetch('/api/auth/me');
+            setUser(data.user);
+            setAuthError('');
+          } catch {
+            setSessionToken(null);
+            localAuthRef.current = false;
+            setLocalAuthenticated(false);
+            setUser(null);
+          } finally {
+            setLoading(false);
+          }
+          return;
+        }
         if (!localAuthRef.current) {
           setUser(null);
         }
@@ -82,16 +107,30 @@ export function AuthProvider({ children }) {
       return { ok: true, user: data.user };
     } catch (error) {
       const code = error && typeof error === 'object' ? error.code : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      const inApp = isInAppMobileBrowser();
       let message = 'Google sign-in could not be completed. Please try again.';
-      if (code === 'auth/popup-closed-by-user') {
-        message = 'Google sign-in popup was closed before finishing.';
+      if (code === 'auth/unauthorized-domain') {
+        message = `Google Sign-In is not authorized for domain "${host}". Please open the official Pak Dispatched App URL, or sign in with Email & Password.`;
+      } else if (code === 'auth/operation-not-supported-in-this-environment' || inApp) {
+        message =
+          'Google Sign-In is blocked inside mobile in-app browsers (like WhatsApp or Facebook). Please open this link in Chrome or Safari, or sign in with Email & Password.';
       } else if (code === 'auth/popup-blocked') {
-        message = 'Popups were blocked by your browser. Please allow popups and try again.';
+        message =
+          'Popups were blocked by your mobile browser. Allow popups in browser settings and retry, or use Email & Password.';
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        message =
+          'Google sign-in popup was closed before finishing. On mobile, make sure you are using Chrome or Safari (not an in-app browser).';
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Network error while connecting to Google Sign-In. Check your internet connection and retry.';
+      } else if (code === 'auth/internal-error') {
+        message =
+          'Google Sign-In could not complete on this browser. Try opening in Chrome or Safari, or use Email & Password.';
       } else if (error instanceof Error && error.message) {
         message = error.message;
       }
       setAuthError(message);
-      return { ok: false, error: message };
+      return { ok: false, error: message, code };
     }
   }
 
@@ -144,51 +183,79 @@ export function AuthProvider({ children }) {
         error instanceof Error && error.message
           ? error.message
           : 'Invalid email or password.';
+      const code = error && typeof error === 'object' ? error.code : undefined;
       setAuthError(message);
-      return { ok: false, error: message };
+      return { ok: false, error: message, code };
     }
   }
 
-  async function completeOnboarding(payload) {
+  const completeOnboarding = useCallback(async (payload) => {
     const data = await apiFetch('/api/auth/onboarding', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
     setUser(data.user);
     return { ok: true, user: data.user, notification: data.notification };
-  }
+  }, []);
 
-  async function updateSessionProfile(updatedFields) {
+  const updateSessionProfile = useCallback(async (updatedFields) => {
     const data = await apiFetch('/api/profile', {
       method: 'PATCH',
       body: JSON.stringify(updatedFields),
     });
     setUser(data.user);
     return data.user;
-  }
+  }, []);
 
-  async function refreshSession() {
+  const refreshSession = useCallback(async () => {
     const data = await apiFetch('/api/auth/me');
     setUser(data.user);
     return data.user;
-  }
+  }, []);
 
-  function syncUser(nextUser) {
+  const syncUser = useCallback((nextUser) => {
     if (nextUser) {
-      setUser(nextUser);
+      setUser((prev) => {
+        if (
+          prev &&
+          prev.id === nextUser.id &&
+          prev.verificationStatus === nextUser.verificationStatus &&
+          prev.verificationNotes === nextUser.verificationNotes &&
+          prev.verificationReviewedAt === nextUser.verificationReviewedAt &&
+          prev.verificationSubmittedAt === nextUser.verificationSubmittedAt &&
+          prev.ntnNumber === nextUser.ntnNumber &&
+          prev.registrationNumber === nextUser.registrationNumber &&
+          prev.onboarded === nextUser.onboarded &&
+          prev.hasPassword === nextUser.hasPassword
+        ) {
+          return prev;
+        }
+        return nextUser;
+      });
     }
-  }
+  }, []);
 
-  async function submitCompanyVerification(payload) {
+  const submitCompanyVerification = useCallback(async (payload) => {
     const data = await apiFetch('/api/profile/verification', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
     setUser(data.user);
     return data.user;
-  }
+  }, []);
 
-  async function logout() {
+  const setAccountPassword = useCallback(async ({ currentPassword, newPassword }) => {
+    const data = await apiFetch('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    if (data?.user) {
+      setUser(data.user);
+    }
+    return data.user;
+  }, []);
+
+  const logout = useCallback(async () => {
     try {
       setSessionToken(null);
       localAuthRef.current = false;
@@ -199,7 +266,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       setAuthError('');
     }
-  }
+  }, []);
 
   const hasSession = Boolean((firebaseUser || localAuthenticated) && user);
   const isAuthenticated = Boolean(hasSession && user.onboarded);
@@ -231,6 +298,7 @@ export function AuthProvider({ children }) {
         refreshSession,
         syncUser,
         submitCompanyVerification,
+        setAccountPassword,
         logout,
       }}
     >

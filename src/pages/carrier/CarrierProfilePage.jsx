@@ -1,9 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
 import {CheckCircle2, Save} from 'lucide-react';
-import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
+import {Button, Card, Checkbox, Input, Select, TransportTypeMultiSelect} from '../../components/ui/index.js';
+import {AccountPasswordCard} from '../../components/auth/AccountPasswordCard.jsx';
 import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
-import {TRANSPORT_TYPES} from '../../data/freightData.js';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
 export function CarrierProfilePage() {
@@ -61,6 +61,9 @@ export function CarrierProfilePage() {
     }
     if (!form.city) nextErrors.city = 'Select city.';
     if (!form.businessAddress.trim()) nextErrors.businessAddress = 'Enter address.';
+    if (!form.transportType || !form.transportType.trim()) {
+      nextErrors.transportType = 'Select at least one fleet vehicle type.';
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -171,19 +174,22 @@ export function CarrierProfilePage() {
               error={errors.businessAddress}
             />
 
-            <Select
-              id="carrier-profile-transport"
-              label="Primary Transport Type"
-              options={TRANSPORT_TYPES}
-              value={form.transportType}
-              onChange={(e) => updateField('transportType', e.target.value)}
-            />
+            <div className="md:col-span-2">
+              <TransportTypeMultiSelect
+                id="carrier-profile-transport"
+                label="Fleet Vehicle Types (Select all that apply)"
+                required
+                value={form.transportType}
+                onChange={(val) => updateField('transportType', val)}
+                error={errors.transportType}
+              />
+            </div>
 
             <Input
               id="carrier-profile-count"
               type="number"
               min="1"
-              label="Number of Vehicles"
+              label="Total Number of Vehicles"
               value={form.vehicleCount}
               onChange={(e) => updateField('vehicleCount', e.target.value)}
             />
@@ -199,6 +205,9 @@ export function CarrierProfilePage() {
 
       {/* Company Verification & NTN Compliance */}
       <CompanyVerificationPanel roleLabel="Carrier" />
+
+      {/* Email & Password Login Security */}
+      <AccountPasswordCard />
 
       {/* Fleet & Notification Settings */}
       <div ref={settingsRef}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -13,6 +13,7 @@ import { Button, Card, Input } from '../components/ui/index.js';
 import {
   canAccessPath,
   getPostLoginPath,
+  isInAppMobileBrowser,
   useAuth,
 } from '../context/AuthContext.jsx';
 import { BRAND } from '../styles/tokens.js';
@@ -34,7 +35,16 @@ export function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submittingMethod, setSubmittingMethod] = useState('');
   const [formBannerError, setFormBannerError] = useState('');
+  const [googleOnlyPrompt, setGoogleOnlyPrompt] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const alertBannerRef = useRef(null);
+  const inAppBrowser = isInAppMobileBrowser();
+
+  useEffect(() => {
+    if (formBannerError && alertBannerRef.current) {
+      alertBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [formBannerError]);
 
   const requestedFrom = location.state?.from;
 
@@ -115,11 +125,15 @@ export function SignInPage() {
     }
 
     setSubmittingMethod('email');
+    setGoogleOnlyPrompt(false);
     const result = await signInWithEmail({ email: cleanEmail, password });
     setSubmittingMethod('');
 
     if (!result.ok) {
       setFormBannerError(result.error);
+      if (result.code === 'GOOGLE_ONLY' || (result.error && result.error.includes('Google Sign-In'))) {
+        setGoogleOnlyPrompt(true);
+      }
       return;
     }
 
@@ -212,13 +226,44 @@ export function SignInPage() {
                   </div>
                 ) : null}
 
+                {inAppBrowser ? (
+                  <div
+                    role="note"
+                    className="mt-5 rounded-[4px] bg-[#FEF9EC] border border-[#F3D78B] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#854D0E]"
+                  >
+                    <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+                    <span>
+                      You appear to be using an in-app browser (such as WhatsApp or Facebook). For <strong>Continue with Google</strong>, tap the menu and choose <strong>Open in Chrome / Safari</strong>.
+                    </span>
+                  </div>
+                ) : null}
+
                 {formBannerError ? (
                   <div
+                    ref={alertBannerRef}
                     role="alert"
-                    className="mt-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 flex items-start gap-2.5 text-sm text-[#B91C1C]"
+                    className="mt-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-3 space-y-2.5 text-sm text-[#B91C1C]"
                   >
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{formBannerError}</span>
+                    <div className="flex items-start gap-2.5">
+                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{formBannerError}</span>
+                    </div>
+                    {googleOnlyPrompt ? (
+                      <div className="pl-6">
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={handleGoogleSignIn}
+                          rightIcon={ArrowRight}
+                        >
+                          {submittingMethod === 'google'
+                            ? 'Connecting Google...'
+                            : 'Continue with Google Now'}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
 

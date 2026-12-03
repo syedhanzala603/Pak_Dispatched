@@ -191,8 +191,51 @@ export const shipments = pgTable('shipments', {
   remainingDistanceKm: doublePrecision('remaining_distance_km'),
   etaDelayMinutes: integer('eta_delay_minutes').notNull().default(0),
   gpsTrail: jsonb('gps_trail').$type<GpsTrailPoint[]>().notNull().default([]),
+  escrowStatus: text('escrow_status').notNull().default('Awaiting Deposit'),
+  contactsUnlocked: boolean('contacts_unlocked').notNull().default(false),
+  farePkr: integer('fare_pkr').notNull().default(0),
+  platformCommissionRate: doublePrecision('platform_commission_rate').notNull().default(3.0),
+  platformCommissionPkr: integer('platform_commission_pkr').notNull().default(0),
+  carrierNetPayoutPkr: integer('carrier_net_payout_pkr').notNull().default(0),
+  carrierAdvancePkr: integer('carrier_advance_pkr').notNull().default(0),
+  carrierBalancePkr: integer('carrier_balance_pkr').notNull().default(0),
+  advancePaidAt: text('advance_paid_at').notNull().default(''),
+  balancePaidAt: text('balance_paid_at').notNull().default(''),
+  escrowDepositedAt: text('escrow_deposited_at').notNull().default(''),
+  escrowTxRef: text('escrow_tx_ref').notNull().default(''),
+  escrowPaymentMethod: text('escrow_payment_method').notNull().default('Bank Transfer / Raast'),
+  invoiceNumber: text('invoice_number').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const escrowTransactions = pgTable('escrow_transactions', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  shipmentId: integer('shipment_id')
+    .references(() => shipments.id, { onDelete: 'cascade' })
+    .notNull(),
+  loadId: integer('load_id')
+    .references(() => loads.id, { onDelete: 'cascade' })
+    .notNull(),
+  payerUserId: integer('payer_user_id').references(() => users.id, { onDelete: 'set null' }),
+  recipientUserId: integer('recipient_user_id').references(() => users.id, { onDelete: 'set null' }),
+  amountPkr: integer('amount_pkr').notNull(),
+  platformCommissionPkr: integer('platform_commission_pkr').notNull(),
+  carrierAdvancePkr: integer('carrier_advance_pkr').notNull(),
+  carrierBalancePkr: integer('carrier_balance_pkr').notNull(),
+  status: text('status').notNull().default('Locked in Escrow'),
+  paymentMethod: text('payment_method').notNull().default('Bank Transfer / Raast'),
+  bankName: text('bank_name').notNull().default('Meezan Bank Ltd'),
+  senderAccountTitle: text('sender_account_title').notNull().default(''),
+  senderAccountNumber: text('sender_account_number').notNull().default(''),
+  transactionReference: text('transaction_reference').notNull(),
+  depositSlipDataUrl: text('deposit_slip_data_url'),
+  verifiedByAdmin: boolean('verified_by_admin').notNull().default(true),
+  verifiedAt: text('verified_at').notNull().default(''),
+  notes: text('notes').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 
 export const vehicles = pgTable('vehicles', {
   id: serial('id').primaryKey(),

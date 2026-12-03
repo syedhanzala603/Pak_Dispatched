@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -44,12 +44,17 @@ export function VerificationStatusPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [lastCheckedAt, setLastCheckedAt] = useState('');
+  const inFlightRef = useRef(false);
+  const syncUserRef = useRef(syncUser);
+  syncUserRef.current = syncUser;
 
   const loadStatusAndNotifications = useCallback(
-    async ({ silent = false } = {}) => {
-      if (silent) {
+    async ({ mode = 'initial' } = {}) => {
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
+      if (mode === 'manual') {
         setRefreshing(true);
-      } else {
+      } else if (mode === 'initial') {
         setLoading(true);
       }
       setLoadError('');
@@ -58,7 +63,7 @@ export function VerificationStatusPage() {
         setNotifications(data.notifications || []);
         setSmtpConfigured(Boolean(data.smtpConfigured));
         if (data.user) {
-          syncUser(data.user);
+          syncUserRef.current(data.user);
         }
         const now = new Date();
         setLastCheckedAt(
@@ -74,15 +79,16 @@ export function VerificationStatusPage() {
             : 'Unable to check verification status right now.'
         );
       } finally {
+        inFlightRef.current = false;
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [syncUser]
+    []
   );
 
   useEffect(() => {
-    loadStatusAndNotifications();
+    loadStatusAndNotifications({ mode: 'initial' });
   }, [loadStatusAndNotifications]);
 
   const status = user?.verificationStatus || 'Unverified';
@@ -90,8 +96,8 @@ export function VerificationStatusPage() {
   useEffect(() => {
     if (status === 'Verified') return undefined;
     const timer = window.setInterval(() => {
-      loadStatusAndNotifications({ silent: true });
-    }, 12000);
+      loadStatusAndNotifications({ mode: 'background' });
+    }, 15000);
     return () => window.clearInterval(timer);
   }, [status, loadStatusAndNotifications]);
 
@@ -168,7 +174,7 @@ export function VerificationStatusPage() {
                 size="md"
                 leftIcon={RefreshCw}
                 disabled={refreshing || loading}
-                onClick={() => loadStatusAndNotifications({ silent: true })}
+                onClick={() => loadStatusAndNotifications({ mode: 'manual' })}
               >
                 {refreshing ? 'Checking...' : 'Check Status Now'}
               </Button>
@@ -503,7 +509,7 @@ export function VerificationStatusPage() {
         {status !== 'Verified' ? (
           <CompanyVerificationPanel
             roleLabel={user?.accountType === 'carrier' ? 'Carrier' : 'Shipper'}
-            onSubmitted={() => loadStatusAndNotifications({ silent: true })}
+            onSubmitted={() => loadStatusAndNotifications({ mode: 'manual' })}
           />
         ) : null}
       </div>

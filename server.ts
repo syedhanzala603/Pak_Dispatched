@@ -24,7 +24,11 @@ import {
   getTrackableShipmentsForUser,
   getUserComplaintsFromDb,
   markLoadDeliveredByUser,
+  recordEscrowDeposit,
+  getAdminFinancialOverview,
+  PAK_DISPATCHED_ESCROW_ACCOUNT,
   resolveShipmentDisruption,
+
   submitCarrierBid,
   syncShipmentRouteMetrics,
   updateCarrierDriverKyc,
@@ -39,8 +43,10 @@ import {
   getAllCompaniesForAdmin,
   getOrCreateUser,
   isAdminEmail,
+  normalizeTransportTypeList,
   registerLocalUser,
   reviewCompanyVerification,
+  setUserLocalPassword,
   submitCompanyVerification,
   updateUserOnboarding,
   updateUserProfileRecord,
@@ -95,6 +101,7 @@ function formatSessionUser(user: DbUser) {
     uid: user.uid,
     email: user.email,
     authProvider: user.authProvider || 'google',
+    hasPassword: Boolean(user.passwordHash),
     accountType: user.accountType,
     onboarded: user.onboarded,
     isAdmin: Boolean(user.isAdmin || isAdminEmail(user.email)),
@@ -311,7 +318,8 @@ async function startServer() {
       const result = await authenticateLocalUser(cleanEmail, password);
       if (result.status === 'google_only') {
         return res.status(400).json({
-          error: 'This account uses Google Sign-In. Please click Continue with Google.',
+          code: 'GOOGLE_ONLY',
+          error: 'This account currently uses Google Sign-In. Click "Continue with Google" to sign in (you can also set an email password inside your portal settings).',
         });
       }
       if (result.status !== 'ok') {
@@ -326,6 +334,33 @@ async function startServer() {
     } catch (error) {
       console.error('Error in POST /api/auth/login:', error);
       res.status(500).json({ error: 'Unable to sign in right now.' });
+    }
+  });
+
+  app.post('/api/auth/password', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const dbUser = await resolveCurrentUser(req);
+      const { currentPassword, newPassword } = req.body || {};
+
+      if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+        return res.status(400).json({
+          error: 'New password must be between 8 and 128 characters.',
+        });
+      }
+
+      const result = await setUserLocalPassword(
+        dbUser.id,
+        typeof currentPassword === 'string' ? currentPassword : undefined,
+        newPassword
+      );
+      if (!result.ok) {
+        return res.status(result.status).json({ error: result.error });
+      }
+
+      res.json({ ok: true, user: formatSessionUser(result.user) });
+    } catch (error) {
+      console.error('Error in POST /api/auth/password:', error);
+      res.status(500).json({ error: 'Failed to update account password.' });
     }
   });
 
@@ -404,16 +439,20 @@ async function startServer() {
         });
       }
 
+      const normalizedTransportType =
+        accountType === 'carrier'
+          ? normalizeTransportTypeList(req.body?.transportTypes ?? transportType)
+          : '';
+
       if (accountType === 'carrier') {
         const count = Number(vehicleCount);
         if (
-          typeof transportType !== 'string' ||
-          !transportType.trim() ||
+          !normalizedTransportType ||
           Number.isNaN(count) ||
           count < 1
         ) {
           return res.status(400).json({
-            error: 'Carriers must specify primary transport type and at least 1 active vehicle.',
+            error: 'Carriers must select at least one fleet vehicle type and enter at least 1 active vehicle.',
           });
         }
       }
@@ -446,7 +485,7 @@ async function startServer() {
         phone,
         city,
         businessAddress,
-        transportType: typeof transportType === 'string' ? transportType : '',
+        transportType: normalizedTransportType,
         vehicleCount: Number(vehicleCount || 0),
         ntnNumber: cleanNtn,
         registrationNumber: cleanReg,
@@ -508,7 +547,9 @@ async function startServer() {
         businessAddress:
           typeof body.businessAddress === 'string' ? body.businessAddress : undefined,
         transportType:
-          typeof body.transportType === 'string' ? body.transportType : undefined,
+          body.transportTypes !== undefined || typeof body.transportType === 'string'
+            ? normalizeTransportTypeList(body.transportTypes ?? body.transportType)
+            : undefined,
         vehicleCount:
           body.vehicleCount !== undefined && body.vehicleCount !== ''
             ? Number(body.vehicleCount)
@@ -747,6 +788,22 @@ async function startServer() {
       res.status(500).json({ error: 'Failed to load database overview.' });
     }
   });
+
+  app.get('/api/admin/financials', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      await ensureMarketplaceSeeded();
+      const dbUser = await resolveCurrentUser(req);
+      if (!dbUser.isAdmin && !isAdminEmail(dbUser.email)) {
+        return res.status(403).json({ error: 'Administrator access required.' });
+      }
+      const financials = await getAdminFinancialOverview();
+      res.json(financials);
+    } catch (error) {
+      console.error('Error in GET /api/admin/financials:', error);
+      res.status(500).json({ error: 'Failed to load platform financials.' });
+    }
+  });
+
 
   app.get('/api/admin/fleet-kyc', requireAuth, async (req: AuthRequest, res) => {
     try {

@@ -20,8 +20,10 @@ import {
 } from 'lucide-react';
 import { getDashboardPathForRole, useAuth } from '../../context/AuthContext.jsx';
 import { apiFetch } from '../../lib/api.ts';
+import { AdminFinancialDesk } from '../../components/admin/AdminFinancialDesk.jsx';
 import { AdminFleetKycPanel } from '../../components/admin/AdminFleetKycPanel.jsx';
 import { AdminRecordsExplorer } from '../../components/admin/AdminRecordsExplorer.jsx';
+import { AccountPasswordCard } from '../../components/auth/AccountPasswordCard.jsx';
 import { Button, Card, Textarea, VerificationBadge } from '../../components/ui/index.js';
 
 const STATUS_TABS = ['All', 'Pending', 'Verified', 'Rejected', 'Unverified'];
@@ -294,6 +296,11 @@ export function AdminVerificationPage() {
               label: 'Driver & Vehicle KYC',
               count: fleetKyc?.summary?.total ?? 0,
             },
+            {
+              id: 'financials',
+              label: 'Revenue & Escrow (3%)',
+              count: overview?.counts?.escrowTransactions ?? 0,
+            },
             { id: 'users', label: 'Users', count: overview?.counts?.users ?? 0 },
             { id: 'loads', label: 'Loads', count: overview?.counts?.loads ?? 0 },
             { id: 'bids', label: 'Bids', count: overview?.counts?.bids ?? 0 },
@@ -308,6 +315,11 @@ export function AdminVerificationPage() {
               id: 'inquiries',
               label: 'Contact Inquiries',
               count: overview?.counts?.contactInquiries ?? 0,
+            },
+            {
+              id: 'security',
+              label: 'Account Security',
+              count: user?.hasPassword ? 'OK' : 'Setup',
             },
           ].map((tab) => {
             const active = activeSection === tab.id;
@@ -337,7 +349,11 @@ export function AdminVerificationPage() {
           })}
         </div>
 
-        {activeSection === 'fleet_kyc' ? (
+        {activeSection === 'security' ? (
+          <AccountPasswordCard />
+        ) : activeSection === 'financials' ? (
+          <AdminFinancialDesk />
+        ) : activeSection === 'fleet_kyc' ? (
           <AdminFleetKycPanel
             fleetKyc={fleetKyc}
             loading={loading}

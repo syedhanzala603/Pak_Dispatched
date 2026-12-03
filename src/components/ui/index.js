@@ -14,3 +14,8 @@ export {ComplaintStatusBadge, ComplaintPriorityBadge} from './ComplaintBadges.js
 export {SectionHeading} from './SectionHeading.jsx';
 export {TableSkeleton, CardGridSkeleton} from './Skeleton.jsx';
 export {VerificationBadge} from './VerificationBadge.jsx';
+export {
+  TransportTypeMultiSelect,
+  parseTransportTypes,
+  serializeTransportTypes,
+} from './TransportTypeMultiSelect.jsx';

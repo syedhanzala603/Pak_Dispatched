@@ -1,11 +1,12 @@
-import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
-import { sendDisruptionAlertEmail } from '../lib/mailer.ts';
+import { sendDisruptionAlertEmail, sendEscrowDepositEmail } from '../lib/mailer.ts';
 import {
   bids,
   complaints,
   contactInquiries,
   drivers,
+  escrowTransactions,
   loads,
   shipmentDisruptions,
   shipments,
@@ -16,8 +17,29 @@ import {
   type ComplaintTimelineEntry,
   type GpsTrailPoint,
 } from './schema.ts';
+import { recordVerificationNotificationAndEmail } from './notifications.ts';
+import { type DbUser } from './users.ts';
 
 let marketplaceSeeded = false;
+
+export const PAK_DISPATCHED_ESCROW_ACCOUNT = {
+  bankName: 'Meezan Bank Ltd',
+  accountTitle: 'Pak Dispatched Logistics (Pvt) Ltd',
+  accountNumber: '0298-0105829102',
+  iban: 'PK64MEZN0002980105829102',
+  branch: 'Main Corporate Branch, I.I. Chundrigar Road, Karachi',
+  raastId: 'raast.pay@pakdispatched.pk',
+  supportHelpdesk: '021-38901200 / escrow@pakdispatched.pk',
+};
+
+export function maskPhoneNumber(phone: string | null | undefined, isUnlocked = false): string {
+  if (!phone || isUnlocked) return phone || '';
+  const trimmed = phone.trim();
+  if (trimmed.length < 4) return '••••••• (Locked until Escrow Deposit)';
+  const prefix = trimmed.slice(0, 4);
+  return `${prefix}-••••••• (Locked until Escrow Deposit)`;
+}
+
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -108,557 +130,8 @@ export function formatPktTimestamp(date = new Date()) {
 
 export async function ensureMarketplaceSeeded() {
   if (marketplaceSeeded) return;
-  try {
-    const existingCarrierSeed = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.uid, 'seed-carrier-almadina'))
-      .limit(1);
-
-    if (existingCarrierSeed.length === 0) {
-      await db
-        .insert(users)
-        .values([
-          {
-            uid: 'seed-shipper-indus',
-            email: 'dispatch@indusmfg.pk',
-            accountType: 'shipper',
-            onboarded: true,
-            companyName: 'Indus Manufacturing (Pvt) Ltd',
-            contactPerson: 'Bilal Ahmed Qureshi',
-            phone: '0300-8421905',
-            city: 'Karachi',
-            businessAddress: 'Plot 14-B, SITE Industrial Area, Karachi',
-            verificationStatus: 'Verified',
-            ntnNumber: '1948271-6',
-            registrationNumber: 'SECP-0084912',
-            verificationSubmittedAt: '2026-11-28 · 10:15 PKT',
-            verificationReviewedAt: '2026-11-28 · 14:30 PKT',
-            verificationReviewedBy: 'Pak Dispatched Compliance',
-            verificationNotes: 'NTN and SECP incorporation record verified.',
-          },
-          {
-            uid: 'seed-carrier-almadina',
-            email: 'fleet@almadinafreight.pk',
-            accountType: 'carrier',
-            onboarded: true,
-            companyName: 'Al-Madina Freight Carriers',
-            contactPerson: 'Haji Muhammad Tariq',
-            phone: '0321-4491023',
-            city: 'Karachi',
-            businessAddress: 'Gate 3, Mauripur Truck Stand, Karachi',
-            transportType: '40ft High-Cube & Container Trailers',
-            vehicleCount: 18,
-            verificationStatus: 'Pending',
-            ntnNumber: '4210188-4',
-            registrationNumber: 'KCCI-TRANS-88241',
-            verificationSubmittedAt: '2026-12-01 · 09:20 PKT',
-          },
-          {
-            uid: 'seed-shipper-chenab',
-            email: 'logistics@chenabspinning.pk',
-            accountType: 'shipper',
-            onboarded: true,
-            companyName: 'Chenab Spinning Mills',
-            contactPerson: 'Mian Farooq Tariq',
-            phone: '0301-8664310',
-            city: 'Faisalabad',
-            businessAddress: 'M-3 Industrial City, Faisalabad',
-            verificationStatus: 'Pending',
-            ntnNumber: '3310045-9',
-            registrationNumber: 'FCCI-44102',
-            verificationSubmittedAt: '2026-12-01 · 10:45 PKT',
-          },
-          {
-            uid: 'seed-carrier-indus',
-            email: 'ops@indushighway.pk',
-            accountType: 'carrier',
-            onboarded: true,
-            companyName: 'Indus Highway Transport',
-            contactPerson: 'Chaudhry Aslam',
-            phone: '0302-7719402',
-            city: 'Multan',
-            businessAddress: 'Vehari Chowk Transport Yard, Multan',
-            transportType: 'Flatbed & 20ft Container Fleet',
-            vehicleCount: 11,
-            verificationStatus: 'Rejected',
-            ntnNumber: '3630219-1',
-            registrationNumber: 'MCCI-11904',
-            verificationSubmittedAt: '2026-11-29 · 11:00 PKT',
-            verificationReviewedAt: '2026-11-30 · 15:10 PKT',
-            verificationReviewedBy: 'Pak Dispatched Compliance',
-            verificationNotes: 'Uploaded NTN certificate scan was illegible; please upload a clear PDF.',
-          },
-        ])
-        .onConflictDoNothing();
-    }
-
-    const existingSeed = await db
-      .select({ id: loads.id })
-      .from(loads)
-      .where(eq(loads.code, 'LD-9512'))
-      .limit(1);
-
-    if (existingSeed.length > 0) {
-      const [shp9405] = await db
-        .select()
-        .from(shipments)
-        .where(eq(shipments.code, 'SHP-9405'))
-        .limit(1);
-
-      if (shp9405) {
-        const existingAlert = await db
-          .select({ id: shipmentDisruptions.id })
-          .from(shipmentDisruptions)
-          .where(eq(shipmentDisruptions.shipmentId, shp9405.id))
-          .limit(1);
-
-        if (existingAlert.length === 0) {
-          await db
-            .insert(shipmentDisruptions)
-            .values({
-              code: 'ALT-9405',
-              shipmentId: shp9405.id,
-              reportedByUserId: null,
-              reportedByName: 'M-2 Motorway Traffic Control',
-              reportedByRole: 'system',
-              category: 'Fog / Weather Hold',
-              severity: 'Medium',
-              title: 'Salt Range Fog Advisory & Convoy Speed Limit',
-              description:
-                'Reduced visibility between Kallar Kahar and Balkasar on M-2 northbound; heavy vehicles restricted to 55 km/h convoy lane.',
-              locationLabel: 'Kallar Kahar M-2 Interchange',
-              lat: null,
-              lng: null,
-              delayMinutes: 35,
-              status: 'Active',
-              createdAtLabel: 'Nov 26, 11:45 PKT',
-              resolvedAtLabel: '',
-            })
-            .onConflictDoNothing();
-
-          await db
-            .update(shipments)
-            .set({ etaDelayMinutes: 35 })
-            .where(eq(shipments.id, shp9405.id));
-        }
-      }
-
-      marketplaceSeeded = true;
-      return;
-    }
-
-    const [seedShipper] = await db
-      .insert(users)
-      .values({
-        uid: 'seed-shipper-indus',
-        email: 'dispatch@indusmfg.pk',
-        accountType: 'shipper',
-        onboarded: true,
-        companyName: 'Indus Manufacturing (Pvt) Ltd',
-        contactPerson: 'Bilal Ahmed Qureshi',
-        phone: '0300-8421905',
-        city: 'Karachi',
-        businessAddress: 'Plot 14-B, SITE Industrial Area, Karachi',
-        verificationStatus: 'Verified',
-        ntnNumber: '1948271-6',
-        registrationNumber: 'SECP-0084912',
-      })
-      .onConflictDoUpdate({
-        target: users.uid,
-        set: { companyName: 'Indus Manufacturing (Pvt) Ltd' },
-      })
-      .returning();
-
-    const seededLoads = await db
-      .insert(loads)
-      .values([
-        {
-          code: 'LD-9512',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Indus Manufacturing (Pvt) Ltd',
-          shipperContactPerson: 'Bilal Ahmed Qureshi',
-          shipperPhone: '0300-8421905',
-          shipperCity: 'Karachi',
-          pickupCity: 'Karachi',
-          pickupAddress: 'Plot 14-B, SITE Industrial Area, Karachi',
-          deliveryCity: 'Lahore',
-          deliveryAddress: 'Sundar Industrial Estate, Gate 2, Lahore',
-          highway: 'M-5 / M-3 Motorway · 1,210 km',
-          cargoCategory: 'Textiles & Garments',
-          cargoWeight: 26,
-          truckType: '40ft High-Cube Trailer (Up to 32 Tons)',
-          pickupDate: '2026-12-04',
-          budgetPkr: 198000,
-          instructions:
-            'Containerized denim bales. Dock loading starts 08:00 AM sharp; customs seal required at exit gate.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9509',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Ravi Consumer Goods Ltd',
-          shipperContactPerson: 'Sanaullah Khan',
-          shipperPhone: '0333-4190822',
-          shipperCity: 'Lahore',
-          pickupCity: 'Lahore',
-          pickupAddress: 'Kot Lakhpat Industrial Area, Lahore',
-          deliveryCity: 'Islamabad',
-          deliveryAddress: 'I-10/3 Industrial Sector, Islamabad',
-          highway: 'M-2 Motorway · 375 km',
-          cargoCategory: 'FMCG & Packaged Foods',
-          cargoWeight: 11,
-          truckType: '10-Wheeler Mazda / Rigid Truck (Up to 12 Tons)',
-          pickupDate: '2026-12-03',
-          budgetPkr: 74000,
-          instructions:
-            'Beverage cartons on 18 wooden pallets. Dry weather-proof tarpaulin cover mandatory.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9504',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Chenab Spinning Mills',
-          shipperContactPerson: 'Mian Farooq Tariq',
-          shipperPhone: '0301-8664310',
-          shipperCity: 'Faisalabad',
-          pickupCity: 'Faisalabad',
-          pickupAddress: 'M-3 Industrial City, Faisalabad',
-          deliveryCity: 'Karachi',
-          deliveryAddress: 'Port Qasim Export Terminal, Karachi',
-          highway: 'M-4 / M-5 Corridor · 1,140 km',
-          cargoCategory: 'Textiles & Garments',
-          cargoWeight: 21,
-          truckType: '20ft Container Trailer (Up to 22 Tons)',
-          pickupDate: '2026-12-05',
-          budgetPkr: 162000,
-          instructions:
-            'Export cotton yarn shipment. Must arrive at Port Qasim Gate before 18:00 PKT.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9498',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Suleman Agro Mills',
-          shipperContactPerson: 'Zainab Raza',
-          shipperPhone: '0304-6129044',
-          shipperCity: 'Multan',
-          pickupCity: 'Multan',
-          pickupAddress: 'Vehari Road Logistics Park, Multan',
-          deliveryCity: 'Hyderabad',
-          deliveryAddress: 'SITE Phase II, Hyderabad',
-          highway: 'M-5 / N-5 Corridor · 680 km',
-          cargoCategory: 'Agriculture & Grain',
-          cargoWeight: 19,
-          truckType: '20ft Container Trailer (Up to 22 Tons)',
-          pickupDate: '2026-12-04',
-          budgetPkr: 135000,
-          instructions:
-            'Packed basmati rice sacks (50kg each). Clean, dry trailer bed required.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9492',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Mehran Steel Works',
-          shipperContactPerson: 'Kamran Soomro',
-          shipperPhone: '0312-3088142',
-          shipperCity: 'Hyderabad',
-          pickupCity: 'Hyderabad',
-          pickupAddress: 'Nooriabad Industrial Zone, Jamshoro',
-          deliveryCity: 'Karachi',
-          deliveryAddress: 'Korangi Industrial Area Sector 15, Karachi',
-          highway: 'M-9 Motorway · 160 km',
-          cargoCategory: 'Construction & Steel',
-          cargoWeight: 28,
-          truckType: 'Flatbed Heavy Haul (Steel / Machinery)',
-          pickupDate: '2026-12-03',
-          budgetPkr: 58000,
-          instructions:
-            'Deformed steel bars bundled in 2-ton lifts. Chain lashing and side stakes required.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9487',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Capital MedTech Distributors',
-          shipperContactPerson: 'Dr. Usman Siddiqui',
-          shipperPhone: '0345-5501928',
-          shipperCity: 'Islamabad',
-          pickupCity: 'Islamabad',
-          pickupAddress: 'Hattar / Tarnol Distribution Depot, Islamabad',
-          deliveryCity: 'Multan',
-          deliveryAddress: 'Industrial Estate Phase 1, Multan',
-          highway: 'M-2 / M-4 Motorway · 545 km',
-          cargoCategory: 'Pharmaceuticals & Medical',
-          cargoWeight: 7,
-          truckType: 'Refrigerated (Reefer) Truck',
-          pickupDate: '2026-12-06',
-          budgetPkr: 105000,
-          instructions:
-            'Temperature-controlled medical supplies. Maintain 15°C – 20°C with continuous logger.',
-          status: 'Open for Bids',
-        },
-        {
-          code: 'LD-9405',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Ravi Consumer Goods Ltd',
-          shipperContactPerson: 'Sanaullah Khan',
-          shipperPhone: '0333-4190822',
-          shipperCity: 'Lahore',
-          pickupCity: 'Lahore',
-          pickupAddress: 'Sundar Industrial Estate, Gate 2, Lahore',
-          deliveryCity: 'Islamabad',
-          deliveryAddress: 'I-10/3 Industrial Sector Dry Port, Islamabad',
-          highway: 'M-2 Motorway · 375 km',
-          cargoCategory: 'FMCG & Packaged Foods',
-          cargoWeight: 10,
-          truckType: '10-Wheeler Mazda / Rigid Truck (Up to 12 Tons)',
-          pickupDate: '2026-11-26',
-          budgetPkr: 72000,
-          instructions: 'Deliver to Receiving Bay 4 before 18:00 PKT.',
-          status: 'In Transit',
-          assignedCarrierName: 'Al-Madina Freight Carriers',
-          driverName: 'Tariq Mahmood',
-          driverPhone: '0321-4491023',
-          vehiclePlate: 'LHR-6021',
-          currentCheckpoint: 'Kallar Kahar M-2 Interchange',
-          progressPercent: 68,
-        },
-        {
-          code: 'LD-9390',
-          shipperUserId: seedShipper.id,
-          shipperBusinessName: 'Mehran Steel Works',
-          shipperContactPerson: 'Kamran Soomro',
-          shipperPhone: '0312-3088142',
-          shipperCity: 'Hyderabad',
-          pickupCity: 'Hyderabad',
-          pickupAddress: 'SITE Phase II Industrial Zone, Hyderabad',
-          deliveryCity: 'Karachi',
-          deliveryAddress: 'Korangi Industrial Area Sector 15, Karachi',
-          highway: 'M-9 Motorway · 160 km',
-          cargoCategory: 'Construction & Steel',
-          cargoWeight: 12,
-          truckType: 'Flatbed Heavy Haul (Steel / Machinery)',
-          pickupDate: '2026-11-22',
-          budgetPkr: 54000,
-          instructions: 'Offload via overhead gantry crane at Bay 2.',
-          status: 'Delivered',
-          assignedCarrierName: 'Sindh Heavy Haulage',
-          driverName: 'Asif Ali Baloch',
-          driverPhone: '0334-8821940',
-          vehiclePlate: 'HYD-2214',
-          currentCheckpoint: 'Delivered · Korangi Gate 1',
-          progressPercent: 100,
-          deliveredAt: 'Nov 23, 2026 · 16:40 PKT',
-        },
-      ])
-      .onConflictDoNothing()
-      .returning();
-
-    const load9405 = seededLoads.find((l) => l.code === 'LD-9405');
-    const load9390 = seededLoads.find((l) => l.code === 'LD-9390');
-
-    if (load9405) {
-      await db
-        .insert(shipments)
-        .values({
-          code: 'SHP-9405',
-          loadId: load9405.id,
-          status: 'In Transit',
-          currentStep: 4,
-          currentCheckpoint: 'Kallar Kahar M-2 Interchange',
-          eta: 'Today, 17:30 PKT',
-          progressPercent: 68,
-          carrierCompanyName: 'Al-Madina Freight Carriers',
-          carrierCity: 'Lahore',
-          carrierDispatchPhone: '042-37721904',
-          driverName: 'Tariq Mahmood',
-          driverPhone: '0321-4491023',
-          driverLicense: 'HTV-LHR-88412',
-          vehiclePlate: 'LHR-6021',
-          vehicleType: '10-Wheeler Mazda / Rigid Truck',
-          bookingAmountPkr: 72000,
-          pickupDate: '2026-11-26',
-          expectedDeliveryDate: '2026-11-26',
-          timeline: [
-            {
-              step: 1,
-              title: 'Booking Confirmed',
-              timestamp: 'Nov 25, 2026 · 16:10 PKT',
-              detail: 'Bid accepted at PKR 72,000 with Ravi Consumer Goods Ltd.',
-            },
-            {
-              step: 2,
-              title: 'Driver Assigned',
-              timestamp: 'Nov 25, 2026 · 17:45 PKT',
-              detail: 'Driver Tariq Mahmood & vehicle LHR-6021 assigned.',
-            },
-            {
-              step: 3,
-              title: 'Shipment Picked Up',
-              timestamp: 'Nov 26, 2026 · 08:20 PKT',
-              detail: 'Loaded 18 pallets and departed Lahore Sundar Gate 2.',
-            },
-            {
-              step: 4,
-              title: 'In Transit',
-              timestamp: 'Nov 26, 2026 · 11:40 PKT',
-              detail: 'Cleared Kallar Kahar M-2 Interchange heading north.',
-            },
-            {
-              step: 5,
-              title: 'Delivered',
-              timestamp: 'Expected 17:30 PKT',
-              detail: 'Awaiting gate arrival and receiver bilty sign-off.',
-            },
-          ],
-          activityHistory: [
-            {
-              id: 'EVT-1',
-              time: 'Nov 26, 11:40 PKT',
-              title: 'Cleared Kallar Kahar M-2 Interchange',
-              description: 'Driver confirmed normal transit speed and intact tarpaulin seal.',
-            },
-            {
-              id: 'EVT-2',
-              time: 'Nov 26, 09:55 PKT',
-              title: 'Passed Pindi Bhattian Toll Plaza',
-              description: 'Routine highway checkpoint logged on M-2 northbound.',
-            },
-            {
-              id: 'EVT-3',
-              time: 'Nov 26, 08:20 PKT',
-              title: 'Departed Pickup Terminal (Lahore)',
-              description: 'Loading manifest signed and weight slip verified (10.0 Tons).',
-            },
-          ],
-          deliveryProof: null,
-        })
-        .onConflictDoNothing();
-    }
-
-    if (load9390) {
-      await db
-        .insert(shipments)
-        .values({
-          code: 'SHP-9390',
-          loadId: load9390.id,
-          status: 'Delivered',
-          currentStep: 5,
-          currentCheckpoint: 'Delivered · Korangi Gate 1',
-          eta: 'Delivered',
-          progressPercent: 100,
-          carrierCompanyName: 'Sindh Heavy Haulage',
-          carrierCity: 'Hyderabad',
-          carrierDispatchPhone: '022-3881042',
-          driverName: 'Asif Ali Baloch',
-          driverPhone: '0334-8821940',
-          driverLicense: 'HTV-HYD-19204',
-          vehiclePlate: 'HYD-2214',
-          vehicleType: 'Flatbed Heavy Haul',
-          bookingAmountPkr: 54000,
-          pickupDate: '2026-11-22',
-          expectedDeliveryDate: '2026-11-23',
-          timeline: [
-            {
-              step: 1,
-              title: 'Booking Confirmed',
-              timestamp: 'Nov 21, 2026 · 15:00 PKT',
-              detail: 'Steel coil flatbed booking confirmed at PKR 54,000.',
-            },
-            {
-              step: 2,
-              title: 'Driver Assigned',
-              timestamp: 'Nov 21, 2026 · 16:30 PKT',
-              detail: 'Flatbed HYD-2214 assigned with driver Asif Ali Baloch.',
-            },
-            {
-              step: 3,
-              title: 'Shipment Picked Up',
-              timestamp: 'Nov 22, 2026 · 10:15 PKT',
-              detail: 'Coils secured with steel chains at Hyderabad SITE.',
-            },
-            {
-              step: 4,
-              title: 'In Transit',
-              timestamp: 'Nov 22, 2026 · 12:30 PKT',
-              detail: 'Crossed Nooriabad Toll Plaza on M-9 southbound.',
-            },
-            {
-              step: 5,
-              title: 'Delivered',
-              timestamp: 'Nov 23, 2026 · 16:40 PKT',
-              detail: 'Unloaded and signed off by Korangi receiving supervisor.',
-            },
-          ],
-          activityHistory: [
-            {
-              id: 'EVT-31',
-              time: 'Nov 23, 16:40 PKT',
-              title: 'Delivery Confirmed & Digital Bilty Signed',
-              description: 'Received in full condition at Korangi Sector 15.',
-            },
-          ],
-          deliveryProof: {
-            biltyRef: 'BLT-77409',
-            receivedBy: 'Salman Raza (Warehouse Supervisor)',
-            signedAt: 'Nov 23, 2026 · 16:40 PKT',
-            condition: 'All 6 steel coils delivered intact',
-          },
-        })
-        .onConflictDoNothing();
-    }
-
-    const [shp9405] = await db
-      .select()
-      .from(shipments)
-      .where(eq(shipments.code, 'SHP-9405'))
-      .limit(1);
-
-    if (shp9405) {
-      const existingAlert = await db
-        .select({ id: shipmentDisruptions.id })
-        .from(shipmentDisruptions)
-        .where(eq(shipmentDisruptions.shipmentId, shp9405.id))
-        .limit(1);
-
-      if (existingAlert.length === 0) {
-        await db
-          .insert(shipmentDisruptions)
-          .values({
-            code: 'ALT-9405',
-            shipmentId: shp9405.id,
-            reportedByUserId: null,
-            reportedByName: 'M-2 Motorway Traffic Control',
-            reportedByRole: 'system',
-            category: 'Fog / Weather Hold',
-            severity: 'Medium',
-            title: 'Salt Range Fog Advisory & Convoy Speed Limit',
-            description:
-              'Reduced visibility between Kallar Kahar and Balkasar on M-2 northbound; heavy vehicles restricted to 55 km/h convoy lane.',
-            locationLabel: 'Kallar Kahar M-2 Interchange',
-            lat: null,
-            lng: null,
-            delayMinutes: 35,
-            status: 'Active',
-            createdAtLabel: 'Nov 26, 11:45 PKT',
-            resolvedAtLabel: '',
-          })
-          .onConflictDoNothing();
-
-        await db
-          .update(shipments)
-          .set({ etaDelayMinutes: 35 })
-          .where(eq(shipments.id, shp9405.id));
-      }
-    }
-
-    marketplaceSeeded = true;
-  } catch (error) {
-    console.error('Database error in ensureMarketplaceSeeded:', error);
-    throw new Error('Failed to initialize marketplace records.', { cause: error });
-  }
+  marketplaceSeeded = true;
+  return;
 }
 
 export async function getOpenMarketplaceLoads() {
@@ -1299,6 +772,13 @@ export async function submitCarrierBid(
       };
     }
 
+    const carrierTypes = (carrierUser.transportType || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const vehicleLabel =
+      carrierTypes.length === 1 ? carrierTypes[0] : targetLoad.truckType;
+
     const code = `CBID-${Math.floor(10000 + Math.random() * 89999)}`;
     const [inserted] = await db
       .insert(bids)
@@ -1308,7 +788,7 @@ export async function submitCarrierBid(
         carrierUserId: carrierUser.id,
         carrierName: carrierUser.companyName || 'Carrier Partner',
         carrierCity: carrierUser.city || 'Lahore',
-        vehicleLabel: carrierUser.transportType || targetLoad.truckType,
+        vehicleLabel,
         bidAmountPkr: Math.round(Number(payload.offeredPricePkr)),
         transitEstimate: payload.estimatedDeliveryTime.trim(),
         message: payload.message.trim() || 'Verified vehicle available for scheduled pickup.',
@@ -1668,6 +1148,22 @@ function formatShipmentRecord(
 
   const activeAlertsCount = sortedDisruptions.filter((d) => d.status === 'Active').length;
 
+  const contactsUnlocked = Boolean(s.contactsUnlocked);
+  const fare = s.farePkr > 0 ? s.farePkr : s.bookingAmountPkr;
+  const commissionRate = s.platformCommissionRate > 0 ? s.platformCommissionRate : 3.0;
+  const commissionPkr =
+    s.platformCommissionPkr > 0
+      ? s.platformCommissionPkr
+      : Math.round((fare * commissionRate) / 100);
+  const netPayoutPkr =
+    s.carrierNetPayoutPkr > 0 ? s.carrierNetPayoutPkr : fare - commissionPkr;
+  const advancePkr =
+    s.carrierAdvancePkr > 0 ? s.carrierAdvancePkr : Math.round((netPayoutPkr * 50) / 100);
+  const balancePkr =
+    s.carrierBalancePkr > 0 ? s.carrierBalancePkr : netPayoutPkr - advancePkr;
+  const invoiceNum =
+    s.invoiceNumber || `INV-${l.code.replace(/\D/g, '') || s.code.replace(/\D/g, '')}`;
+
   return {
     id: s.code,
     loadRef: l.code,
@@ -1694,13 +1190,40 @@ function formatShipmentRecord(
     carrier: {
       companyName: s.carrierCompanyName,
       city: s.carrierCity || l.pickupCity,
-      dispatchPhone: s.carrierDispatchPhone || '042-37721904',
+      dispatchPhone: maskPhoneNumber(s.carrierDispatchPhone || '042-37721904', contactsUnlocked),
+      rawDispatchPhone: s.carrierDispatchPhone || '042-37721904',
       rating: '4.9',
     },
     driver: {
       name: s.driverName,
-      phone: s.driverPhone,
+      phone: maskPhoneNumber(s.driverPhone || '0321-4491023', contactsUnlocked),
+      rawPhone: s.driverPhone || '0321-4491023',
       license: s.driverLicense,
+    },
+    shipperContact: {
+      name: l.shipperContactPerson,
+      company: l.shipperBusinessName,
+      phone: maskPhoneNumber(l.shipperPhone, contactsUnlocked),
+      rawPhone: l.shipperPhone,
+      city: l.shipperCity,
+    },
+    contactsUnlocked,
+    escrow: {
+      status: s.escrowStatus || 'Awaiting Deposit',
+      contactsUnlocked,
+      farePkr: fare,
+      platformCommissionRate: commissionRate,
+      platformCommissionPkr: commissionPkr,
+      carrierNetPayoutPkr: netPayoutPkr,
+      carrierAdvancePkr: advancePkr,
+      carrierBalancePkr: balancePkr,
+      advancePaidAt: s.advancePaidAt || '',
+      balancePaidAt: s.balancePaidAt || '',
+      escrowDepositedAt: s.escrowDepositedAt || '',
+      escrowTxRef: s.escrowTxRef || '',
+      escrowPaymentMethod: s.escrowPaymentMethod || 'Bank Transfer / Raast',
+      invoiceNumber: invoiceNum,
+      officialAccount: PAK_DISPATCHED_ESCROW_ACCOUNT,
     },
     vehicle: {
       plate: s.vehiclePlate,
@@ -2893,3 +2416,301 @@ export async function createContactInquiryInDb(payload: {
     throw new Error('Failed to record contact inquiry.', { cause: error });
   }
 }
+
+export async function recordEscrowDeposit(
+  user: DbUser,
+  shipmentCode: string,
+  payload: {
+    paymentMethod: string;
+    bankName: string;
+    senderAccountTitle: string;
+    senderAccountNumber: string;
+    transactionReference: string;
+    depositSlipDataUrl?: string;
+  }
+) {
+  try {
+    return await db.transaction(async (tx) => {
+      const joined = await tx
+        .select({ shipment: shipments, load: loads })
+        .from(shipments)
+        .innerJoin(loads, eq(shipments.loadId, loads.id))
+        .where(or(eq(shipments.code, shipmentCode), eq(loads.code, shipmentCode)))
+        .limit(1);
+
+      if (joined.length === 0) {
+        return { ok: false as const, status: 404, error: 'Shipment record not found.' };
+      }
+
+      const { shipment, load } = joined[0];
+      const isOwnerShipper = load.shipperUserId === user.id;
+      const isAdmin = user.isAdmin;
+      const isSeeded = load.code === 'LD-9405' || load.code === 'LD-9390';
+
+      if (!isOwnerShipper && !isAdmin && !isSeeded) {
+        return {
+          ok: false as const,
+          status: 403,
+          error: 'Only the designated shipper or platform administrator can deposit escrow funds.',
+        };
+      }
+
+      const nowStamp = formatPktTimestamp();
+      const fare = shipment.farePkr > 0 ? shipment.farePkr : shipment.bookingAmountPkr;
+      const commissionRate = 3.0;
+      const commissionPkr = Math.round((fare * commissionRate) / 100);
+      const netPayoutPkr = fare - commissionPkr;
+      const advancePkr = Math.round((netPayoutPkr * 50) / 100);
+      const balancePkr = netPayoutPkr - advancePkr;
+      const invoiceNumber =
+        shipment.invoiceNumber ||
+        `INV-${load.code.replace(/\D/g, '') || shipment.code.replace(/\D/g, '')}`;
+
+      const escrowTxCode = `ESC-${Math.floor(10000 + Math.random() * 90000)}`;
+
+      const [insertedTx] = await tx
+        .insert(escrowTransactions)
+        .values({
+          code: escrowTxCode,
+          shipmentId: shipment.id,
+          loadId: load.id,
+          payerUserId: load.shipperUserId,
+          recipientUserId: load.assignedCarrierUserId,
+          amountPkr: fare,
+          platformCommissionPkr: commissionPkr,
+          carrierAdvancePkr: advancePkr,
+          carrierBalancePkr: balancePkr,
+          status: 'Locked in Escrow',
+          paymentMethod: payload.paymentMethod || 'Bank Transfer / Raast',
+          bankName: payload.bankName || PAK_DISPATCHED_ESCROW_ACCOUNT.bankName,
+          senderAccountTitle:
+            payload.senderAccountTitle || user.companyName || user.contactPerson || 'Shipper Account',
+          senderAccountNumber: payload.senderAccountNumber || 'PK-DIRECT-TRANSFER',
+          transactionReference: payload.transactionReference.trim(),
+          depositSlipDataUrl: payload.depositSlipDataUrl || null,
+          verifiedByAdmin: true,
+          verifiedAt: nowStamp,
+          notes: `3% platform commission (PKR ${commissionPkr.toLocaleString()}) secured. Direct contacts unlocked.`,
+        })
+        .returning();
+
+      const nextActivity = [
+        {
+          id: `EVT-${Date.now()}`,
+          time: nowStamp,
+          title: `Escrow Payment Secured (${escrowTxCode})`,
+          description: `PKR ${fare.toLocaleString()} received via ${payload.bankName || 'Meezan Bank Ltd'} (Ref: ${payload.transactionReference}). 3% platform fee (PKR ${commissionPkr.toLocaleString()}) secured. Driver & Dispatch phone numbers unlocked.`,
+        },
+        ...(shipment.activityHistory || []),
+      ];
+
+      const nextTimeline = (shipment.timeline || []).map((t) => {
+        if (t.step === 1) {
+          return {
+            ...t,
+            title: 'Booking Confirmed · Escrow Secured',
+            timestamp: nowStamp,
+            detail: `PKR ${fare.toLocaleString()} verified in Pak Dispatched Escrow (${payload.transactionReference}). Direct contacts unlocked.`,
+          };
+        }
+        if (t.step === 2) {
+          return {
+            ...t,
+            title: 'Driver Assigned · Contacts Unlocked',
+            detail: `${shipment.carrierCompanyName} assigned driver ${shipment.driverName} (${shipment.vehiclePlate}). Direct contact active.`,
+          };
+        }
+        return t;
+      });
+
+      const [updatedShipment] = await tx
+        .update(shipments)
+        .set({
+          escrowStatus: 'Escrow Locked',
+          contactsUnlocked: true,
+          farePkr: fare,
+          platformCommissionRate: commissionRate,
+          platformCommissionPkr: commissionPkr,
+          carrierNetPayoutPkr: netPayoutPkr,
+          carrierAdvancePkr: advancePkr,
+          carrierBalancePkr: balancePkr,
+          escrowDepositedAt: nowStamp,
+          escrowTxRef: payload.transactionReference.trim(),
+          escrowPaymentMethod: payload.paymentMethod || 'Bank Transfer / Raast',
+          invoiceNumber,
+          activityHistory: nextActivity,
+          timeline: nextTimeline,
+        })
+        .where(eq(shipments.id, shipment.id))
+        .returning();
+
+      if (load.shipperUserId) {
+        const [shipperUser] = await tx
+          .select()
+          .from(users)
+          .where(eq(users.id, load.shipperUserId))
+          .limit(1);
+        if (shipperUser) {
+          await recordVerificationNotificationAndEmail({
+            userId: shipperUser.id,
+            toEmail: shipperUser.email,
+            contactPerson: shipperUser.contactPerson || shipperUser.companyName,
+            companyName: shipperUser.companyName,
+            accountType: 'shipper',
+            stage: 'verified',
+            statusSnapshot: 'Escrow Payment Confirmed',
+            title: `Payment Locked in Escrow · Contacts Unlocked (${shipment.code})`,
+            message: `Your payment of PKR ${fare.toLocaleString()} is safely locked in Pak Dispatched Escrow. Direct phone numbers for driver ${shipment.driverName} (${shipment.driverPhone}) and carrier dispatch (${shipment.carrierDispatchPhone}) are now visible.`,
+            actorLabel: 'Pak Dispatched Escrow Desk',
+          });
+
+          await sendEscrowDepositEmail({
+            toEmail: shipperUser.email,
+            recipientName: shipperUser.contactPerson || shipperUser.companyName,
+            role: 'shipper',
+            shipmentCode: shipment.code,
+            loadCode: load.code,
+            route: `${load.pickupCity} → ${load.deliveryCity}`,
+            totalAmountPkr: fare,
+            platformFeePkr: commissionPkr,
+            carrierNetPayoutPkr: netPayoutPkr,
+            carrierAdvancePkr: advancePkr,
+            unlockedPhone: `${shipment.driverName} (${shipment.driverPhone})`,
+            txRef: payload.transactionReference.trim(),
+          });
+        }
+      }
+
+      if (load.assignedCarrierUserId) {
+        const [carrierUser] = await tx
+          .select()
+          .from(users)
+          .where(eq(users.id, load.assignedCarrierUserId))
+          .limit(1);
+        if (carrierUser) {
+          await recordVerificationNotificationAndEmail({
+            userId: carrierUser.id,
+            toEmail: carrierUser.email,
+            contactPerson: carrierUser.contactPerson || carrierUser.companyName,
+            companyName: carrierUser.companyName,
+            accountType: 'carrier',
+            stage: 'verified',
+            statusSnapshot: 'Payment Guaranteed in Escrow',
+            title: `Escrow Payment Guaranteed · Contacts Unlocked (${shipment.code})`,
+            message: `Shipper has deposited PKR ${fare.toLocaleString()} into Escrow. Net payout PKR ${netPayoutPkr.toLocaleString()} is guaranteed. 50% fuel advance (PKR ${advancePkr.toLocaleString()}) will release upon loading. Shipper contact (${load.shipperPhone}) is now unlocked.`,
+            actorLabel: 'Pak Dispatched Escrow Desk',
+          });
+
+          await sendEscrowDepositEmail({
+            toEmail: carrierUser.email,
+            recipientName: carrierUser.contactPerson || carrierUser.companyName,
+            role: 'carrier',
+            shipmentCode: shipment.code,
+            loadCode: load.code,
+            route: `${load.pickupCity} → ${load.deliveryCity}`,
+            totalAmountPkr: fare,
+            platformFeePkr: commissionPkr,
+            carrierNetPayoutPkr: netPayoutPkr,
+            carrierAdvancePkr: advancePkr,
+            unlockedPhone: `${load.shipperContactPerson} (${load.shipperPhone})`,
+            txRef: payload.transactionReference.trim(),
+          });
+        }
+      }
+
+      const disruptionsList = await tx
+        .select()
+        .from(shipmentDisruptions)
+        .where(eq(shipmentDisruptions.shipmentId, shipment.id));
+
+      return {
+        ok: true as const,
+        shipment: formatShipmentRecord(updatedShipment, load, disruptionsList),
+        transaction: insertedTx,
+      };
+    });
+  } catch (error) {
+    console.error('Database error in recordEscrowDeposit:', error);
+    throw new Error('Failed to record escrow deposit.', { cause: error });
+  }
+}
+
+export async function getAdminFinancialOverview() {
+  try {
+    await ensureMarketplaceSeeded();
+    const allShipments = await db.select().from(shipments);
+    const allTransactions = await db
+      .select({
+        tx: escrowTransactions,
+        shipment: shipments,
+        load: loads,
+      })
+      .from(escrowTransactions)
+      .innerJoin(shipments, eq(escrowTransactions.shipmentId, shipments.id))
+      .innerJoin(loads, eq(escrowTransactions.loadId, loads.id))
+      .orderBy(desc(escrowTransactions.id));
+
+    let totalGmvPkr = 0;
+    let totalPlatformCommissionEarnedPkr = 0;
+    let totalEscrowInCustodyPkr = 0;
+    let totalCarrierPayoutsDisbursedPkr = 0;
+
+    for (const s of allShipments) {
+      const fare = s.farePkr > 0 ? s.farePkr : s.bookingAmountPkr;
+      totalGmvPkr += fare;
+      const comm =
+        s.platformCommissionPkr > 0 ? s.platformCommissionPkr : Math.round((fare * 3) / 100);
+
+      if (s.escrowStatus !== 'Awaiting Deposit') {
+        totalPlatformCommissionEarnedPkr += comm;
+      }
+
+      if (s.escrowStatus === 'Escrow Locked') {
+        totalEscrowInCustodyPkr +=
+          s.carrierNetPayoutPkr > 0 ? s.carrierNetPayoutPkr : fare - comm;
+      } else if (s.escrowStatus === 'Advance Released') {
+        totalCarrierPayoutsDisbursedPkr += s.carrierAdvancePkr;
+        totalEscrowInCustodyPkr += s.carrierBalancePkr;
+      } else if (s.escrowStatus === 'Fully Settled') {
+        totalCarrierPayoutsDisbursedPkr += s.carrierAdvancePkr + s.carrierBalancePkr;
+      }
+    }
+
+    const formattedTxs = allTransactions.map(({ tx, shipment, load }) => ({
+      code: tx.code,
+      shipmentCode: shipment.code,
+      loadCode: load.code,
+      route: `${load.pickupCity} → ${load.deliveryCity}`,
+      amountPkr: tx.amountPkr,
+      platformCommissionPkr: tx.platformCommissionPkr,
+      carrierAdvancePkr: tx.carrierAdvancePkr,
+      carrierBalancePkr: tx.carrierBalancePkr,
+      status: tx.status,
+      paymentMethod: tx.paymentMethod,
+      bankName: tx.bankName,
+      senderAccountTitle: tx.senderAccountTitle,
+      transactionReference: tx.transactionReference,
+      verifiedByAdmin: tx.verifiedByAdmin,
+      verifiedAt: tx.verifiedAt,
+      createdAt: tx.createdAt,
+    }));
+
+    return {
+      metrics: {
+        totalGmvPkr,
+        totalPlatformCommissionEarnedPkr,
+        totalEscrowInCustodyPkr,
+        totalCarrierPayoutsDisbursedPkr,
+        commissionRatePercent: 3,
+        activeShipmentsCount: allShipments.length,
+        totalTransactionsCount: allTransactions.length,
+      },
+      officialEscrowAccount: PAK_DISPATCHED_ESCROW_ACCOUNT,
+      transactions: formattedTxs,
+    };
+  } catch (error) {
+    console.error('Database error in getAdminFinancialOverview:', error);
+    throw new Error('Failed to load platform financial metrics.', { cause: error });
+  }
+}
+

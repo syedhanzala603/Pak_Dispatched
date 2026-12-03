@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useOutletContext, useSearchParams} from 'react-router-dom';
 import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
+import {AccountPasswordCard} from '../../components/auth/AccountPasswordCard.jsx';
 import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
 import {SHIPPER_CITIES} from '../../data/shipperData.js';
 
@@ -180,6 +181,9 @@ export function ShipperProfilePage() {
 
       {/* Company Verification & NTN Compliance */}
       <CompanyVerificationPanel roleLabel="Shipper" />
+
+      {/* Email & Password Login Security */}
+      <AccountPasswordCard />
 
       {/* Workspace & Notification Settings */}
       <div ref={settingsRef}>
