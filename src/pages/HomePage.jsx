@@ -44,7 +44,7 @@ export function HomePage() {
     <div className="bg-white text-[#0F1E33]">
       {/* 1. Corporate Hero Section */}
       <section className="relative bg-[#0B192C] overflow-hidden">
-        <div className="relative">
+        <div className="relative overflow-hidden">
           {!heroImgFailed ? (
             <img
               src={HERO_TRUCK_IMAGE}
@@ -54,10 +54,10 @@ export function HomePage() {
               )}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
-              className="w-full h-[480px] sm:h-[540px] lg:h-[580px] object-cover object-center"
+              className="w-full h-[480px] sm:h-[540px] lg:h-[580px] object-cover object-center animate-pd-hero-bg"
             />
           ) : (
-            <div className="w-full h-[480px] sm:h-[540px] lg:h-[580px] bg-[#0F233C]" />
+            <div className="w-full h-[480px] sm:h-[540px] lg:h-[580px] bg-[#0F233C] animate-pd-hero-bg" />
           )}
 
           {/* Directional Corporate Navy Scrim for Guaranteed Contrast */}
@@ -72,26 +72,26 @@ export function HomePage() {
 
           <div className="absolute inset-0 flex items-center">
             <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl animate-pd-enter">
-                <p className="font-display text-xs sm:text-[13px] font-semibold tracking-wide text-[#E0A82E]">
+              <div className="max-w-2xl">
+                <p className="font-display text-xs sm:text-[13px] font-semibold tracking-wide text-[#E0A82E] animate-pd-hero-stagger">
                   {pick('Pakistan Digital Freight Marketplace', 'پاکستان ڈیجیٹل فریٹ مارکیٹ پلیس')}
                 </p>
 
-                <h1 className="mt-3 font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.15]">
+                <h1 className="mt-3 font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.15] animate-pd-hero-stagger pd-delay-1">
                   {pick(
                     'Moving Freight. Connecting Businesses.',
                     'کارگو کی محفوظ ترسیل۔ کاروباروں کا براہِ راست رابطہ۔'
                   )}
                 </h1>
 
-                <p className="mt-4 text-[15px] sm:text-lg text-[#E2E8F0] leading-relaxed max-w-xl">
+                <p className="mt-4 text-[15px] sm:text-lg text-[#E2E8F0] leading-relaxed max-w-xl animate-pd-hero-stagger pd-delay-2">
                   {pick(
                     'Pak Dispatched connects commercial shippers and independent transport companies across Pakistan—giving manufacturers direct capacity and carriers consistent intercity freight without broker opacity.',
                     'پاک ڈسپیچڈ پاکستان بھر کے تجارتی شپرز اور آزاد ٹرانسپورٹ کمپنیوں کو براہِ راست جوڑتا ہے—تاکہ فیکٹریوں کو بروقت گاڑیاں اور کیریئرز کو بروکر کے بغیر مستقل بین الاضلاعی لوڈز ملیں۔'
                   )}
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <div className="mt-7 flex flex-wrap items-center gap-3.5 animate-pd-hero-stagger pd-delay-3">
                   <Button
                     variant="accent"
                     size="lg"
@@ -116,20 +116,27 @@ export function HomePage() {
         {/* 2. Clean Trust & Marketplace Model Strip */}
         <div className="bg-[#0B192C] border-t border-[#223650]">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 divide-y sm:divide-y-0 lg:divide-x divide-[#223650]">
-            {trustPillars.map((item, idx) => (
-              <div
-                key={item.id}
-                className={idx > 0 ? 'pt-5 sm:pt-0 lg:px-6' : 'lg:pe-6'}
-              >
-                <p className="font-display text-xs font-semibold text-[#E0A82E]">
-                  {item.kicker}
-                </p>
-                <p className="mt-1 font-display text-base font-bold text-white">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">{item.detail}</p>
-              </div>
-            ))}
+            {trustPillars.map((item, idx) => {
+              const delayClass = `pd-delay-${Math.min(idx + 4, 7)}`;
+              return (
+                <div
+                  key={item.id}
+                  className={[
+                    'animate-pd-hero-stagger',
+                    delayClass,
+                    idx > 0 ? 'pt-5 sm:pt-0 lg:px-6' : 'lg:pe-6',
+                  ].join(' ')}
+                >
+                  <p className="font-display text-xs font-semibold text-[#E0A82E]">
+                    {item.kicker}
+                  </p>
+                  <p className="mt-1 font-display text-base font-bold text-white">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">{item.detail}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

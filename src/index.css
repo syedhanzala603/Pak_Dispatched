@@ -157,6 +157,46 @@ html[dir="rtl"] .animate-pd-drawer {
   animation: pd-drawer-in-rtl 220ms var(--ease-settle) both;
 }
 
+@keyframes pd-hero-bg-settle {
+  from {
+    opacity: 0.35;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pd-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pd-hero-bg {
+  animation: pd-hero-bg-settle 900ms var(--ease-settle) both;
+  will-change: transform, opacity;
+}
+
+.animate-pd-hero-stagger {
+  animation: pd-hero-rise 560ms var(--ease-settle) both;
+  will-change: transform, opacity;
+}
+
+.pd-delay-1 { animation-delay: 90ms; }
+.pd-delay-2 { animation-delay: 170ms; }
+.pd-delay-3 { animation-delay: 250ms; }
+.pd-delay-4 { animation-delay: 320ms; }
+.pd-delay-5 { animation-delay: 380ms; }
+.pd-delay-6 { animation-delay: 440ms; }
+.pd-delay-7 { animation-delay: 500ms; }
+
 /* Urdu / RTL Typography & Directional Adjustments */
 html[dir="rtl"] {
   --font-heading: "Noto Sans Arabic", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
@@ -213,7 +253,9 @@ html[dir="rtl"] .pd-rtl-flip {
   .animate-pd-enter,
   .animate-pd-modal,
   .animate-pd-backdrop,
-  .animate-pd-drawer {
+  .animate-pd-drawer,
+  .animate-pd-hero-bg,
+  .animate-pd-hero-stagger {
     animation: none;
   }
   .pd-card-interactive:hover {
