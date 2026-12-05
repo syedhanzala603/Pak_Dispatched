@@ -68,10 +68,11 @@ export function KycDocumentUpload({
   const displayName = value?.name || existingFileName;
   const isImagePreview =
     value &&
-    typeof value.mimeType === 'string' &&
-    value.mimeType.startsWith('image/') &&
+    ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(
+      String(value.mimeType || '').toLowerCase()
+    ) &&
     typeof value.dataUrl === 'string' &&
-    value.dataUrl.startsWith('data:image/');
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(value.dataUrl);
 
   return (
     <div className="space-y-1.5">

@@ -302,7 +302,6 @@ export async function updateUserProfileRecord(
   payload: {
     companyName?: string;
     contactPerson?: string;
-    email?: string;
     phone?: string;
     city?: string;
     businessAddress?: string;
@@ -317,7 +316,6 @@ export async function updateUserProfileRecord(
     if (payload.contactPerson !== undefined) {
       updateSet.contactPerson = payload.contactPerson.trim();
     }
-    if (payload.email !== undefined) updateSet.email = payload.email.trim().toLowerCase();
     if (payload.phone !== undefined) updateSet.phone = payload.phone.trim();
     if (payload.city !== undefined) updateSet.city = payload.city.trim();
     if (payload.businessAddress !== undefined) {

@@ -1339,8 +1339,10 @@ export function ShipmentDetailsPage({
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-3.5">
-                          {alert.proofPhoto?.dataUrl &&
-                          alert.proofPhoto.dataUrl.startsWith('data:image/') ? (
+                          {typeof alert.proofPhoto?.dataUrl === 'string' &&
+                          /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(
+                            alert.proofPhoto.dataUrl
+                          ) ? (
                             <div className="shrink-0 space-y-1">
                               <img
                                 src={alert.proofPhoto.dataUrl}
@@ -1810,7 +1812,11 @@ export function ShipmentDetailsPage({
                         </Button>
                       </div>
                     </div>
-                  ) : disruptionProof ? (
+                  ) : disruptionProof &&
+                    typeof disruptionProof.dataUrl === 'string' &&
+                    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(
+                      disruptionProof.dataUrl
+                    ) ? (
                     <div className="rounded-xl border border-[#D8E0E8] bg-white p-2.5 flex items-center justify-between gap-3 animate-pd-enter">
                       <div className="flex items-center gap-3 min-w-0">
                         <img

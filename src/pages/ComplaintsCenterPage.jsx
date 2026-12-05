@@ -518,7 +518,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 ) : (
                   <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pd-enter">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      {attachment.mimeType.startsWith('image/') && attachment.dataUrl ? (
+                      {typeof attachment.dataUrl === 'string' &&
+                      /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(
+                        attachment.dataUrl
+                      ) ? (
                         <img
                           src={attachment.dataUrl}
                           alt={`Preview of ${attachment.name}`}

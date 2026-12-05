@@ -107,6 +107,53 @@ const SAFE_VERIFICATION_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
+const SAFE_COMPLAINT_ATTACHMENT_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'application/pdf',
+  'text/plain',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+
+function createIpRateLimiter(maxRequests: number, windowMs: number) {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const now = Date.now();
+    if (buckets.size > 2000) {
+      for (const [k, entry] of buckets.entries()) {
+        if (entry.resetAt <= now) buckets.delete(k);
+      }
+    }
+
+    const clientIp = String(
+      (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
+        req.ip ||
+        req.socket.remoteAddress ||
+        'unknown'
+    );
+    const current = buckets.get(clientIp);
+    if (!current || current.resetAt <= now) {
+      buckets.set(clientIp, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    if (current.count >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        error: 'Too many requests. Please wait a few minutes and try again.',
+      });
+    }
+
+    current.count += 1;
+    return next();
+  };
+}
+
 function formatSessionUser(user: DbUser) {
   return {
     id: `USR-${user.id}`,
@@ -235,13 +282,23 @@ function requireVerifiedCompany(dbUser: DbUser, res: express.Response): boolean 
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self)');
+    next();
+  });
   app.use(express.json({ limit: '8mb' }));
+
+  const authRateLimit = createIpRateLimiter(25, 15 * 60 * 1000);
+  const contactRateLimit = createIpRateLimiter(15, 15 * 60 * 1000);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
 
-  app.post('/api/contact', async (req, res) => {
+  app.post('/api/contact', contactRateLimit, async (req, res) => {
     try {
       const { name, email, phone, city, message } = req.body || {};
       if (
@@ -275,7 +332,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/auth/register', async (req, res) => {
+  app.post('/api/auth/register', authRateLimit, async (req, res) => {
     try {
       await ensureMarketplaceSeeded();
       const { email, password, fullName } = req.body || {};
@@ -318,7 +375,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/auth/login', async (req, res) => {
+  app.post('/api/auth/login', authRateLimit, async (req, res) => {
     try {
       await ensureMarketplaceSeeded();
       const { email, password } = req.body || {};
@@ -554,7 +611,6 @@ async function startServer() {
       const updated = await updateUserProfileRecord(dbUser.id, {
         companyName: nextCompany,
         contactPerson: typeof body.contactPerson === 'string' ? body.contactPerson : undefined,
-        email: typeof body.email === 'string' ? body.email : undefined,
         phone: typeof body.phone === 'string' ? body.phone : undefined,
         city: typeof body.city === 'string' ? body.city : undefined,
         businessAddress:
@@ -1672,7 +1728,11 @@ async function startServer() {
     try {
       const dbUser = await resolveCurrentUser(req);
       if (!requireVerifiedCompany(dbUser, res)) return;
-      const result = await advanceShipmentMilestone(dbUser.id, getParam(req.params.code));
+      const result = await advanceShipmentMilestone(
+        dbUser.id,
+        getParam(req.params.code),
+        Boolean(dbUser.isAdmin || isAdminEmail(dbUser.email))
+      );
       if (!result.ok) {
         return res.status(result.status).json({ error: result.error });
       }
@@ -2056,19 +2116,42 @@ async function startServer() {
         mimeType: string;
         dataUrl: string | null;
       } | null = null;
-      if (attachment && typeof attachment === 'object' && typeof attachment.name === 'string') {
-        const dataUrl =
-          typeof attachment.dataUrl === 'string' && attachment.dataUrl.length <= 2_300_000
-            ? attachment.dataUrl
-            : null;
+      if (attachment !== undefined && attachment !== null) {
+        if (typeof attachment !== 'object' || typeof attachment.name !== 'string') {
+          return res.status(400).json({ error: 'Invalid complaint attachment metadata.' });
+        }
+        const rawMime =
+          typeof attachment.mimeType === 'string'
+            ? attachment.mimeType.trim().toLowerCase()
+            : '';
+        if (!SAFE_COMPLAINT_ATTACHMENT_MIME_TYPES.has(rawMime)) {
+          return res.status(400).json({
+            error: 'Unsupported attachment format. Upload PNG, JPG, WebP, PDF, TXT, or Word files.',
+          });
+        }
+        const normalizedMime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+        const rawUrl = typeof attachment.dataUrl === 'string' ? attachment.dataUrl : '';
+        const expectedPrefix = `data:${normalizedMime};base64,`;
+        const altJpgPrefix = rawMime === 'image/jpg' ? 'data:image/jpg;base64,' : '';
+        const hasValidPrefix =
+          rawUrl.startsWith(expectedPrefix) ||
+          (Boolean(altJpgPrefix) && rawUrl.startsWith(altJpgPrefix));
+        const base64Body = hasValidPrefix ? rawUrl.slice(rawUrl.indexOf(',') + 1) : '';
+        if (
+          !rawUrl ||
+          rawUrl.length > 2_300_000 ||
+          !hasValidPrefix ||
+          !/^[A-Za-z0-9+/=]+$/.test(base64Body)
+        ) {
+          return res.status(400).json({
+            error: 'Complaint attachment must be a valid base64 PNG, JPG, WebP, PDF, TXT, or Word file under 1.5 MB.',
+          });
+        }
         safeAttachment = {
           name: attachment.name.slice(0, 180),
           sizeKb: Number(attachment.sizeKb) || 1,
-          mimeType:
-            typeof attachment.mimeType === 'string'
-              ? attachment.mimeType.slice(0, 120)
-              : 'application/octet-stream',
-          dataUrl,
+          mimeType: normalizedMime,
+          dataUrl: rawUrl,
         };
       }
 

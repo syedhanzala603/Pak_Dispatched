@@ -17,23 +17,31 @@ import { Button, Card, Textarea, VerificationBadge } from '../ui/index.js';
 
 const STATUS_TABS = ['All', 'Pending', 'Verified', 'Rejected', 'Unverified'];
 
+const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_PDF_DATA_URL_RE = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/;
+
 function isSafeImageDoc(doc) {
   return (
     doc &&
-    typeof doc.mimeType === 'string' &&
-    doc.mimeType.startsWith('image/') &&
+    ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(
+      String(doc.mimeType || '').toLowerCase()
+    ) &&
     typeof doc.dataUrl === 'string' &&
-    doc.dataUrl.startsWith('data:image/')
+    SAFE_IMAGE_DATA_URL_RE.test(doc.dataUrl)
   );
 }
 
 function isSafePdfDoc(doc) {
   return (
     doc &&
-    doc.mimeType === 'application/pdf' &&
+    String(doc.mimeType || '').toLowerCase() === 'application/pdf' &&
     typeof doc.dataUrl === 'string' &&
-    doc.dataUrl.startsWith('data:application/pdf')
+    SAFE_PDF_DATA_URL_RE.test(doc.dataUrl)
   );
+}
+
+function isSafeDownloadDoc(doc) {
+  return isSafeImageDoc(doc) || isSafePdfDoc(doc);
 }
 
 function DocumentPreviewBox({ title, doc, altText }) {
@@ -50,7 +58,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
                 ({doc.sizeKb} KB)
               </span>
             </span>
-            {doc.dataUrl ? (
+            {isSafeDownloadDoc(doc) ? (
               <a
                 href={doc.dataUrl}
                 download={doc.name}
@@ -71,6 +79,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
           ) : isSafePdfDoc(doc) ? (
             <iframe
               src={doc.dataUrl}
+              sandbox=""
               title={altText}
               className="w-full h-52 rounded-lg border border-[#D8E0E8] bg-white"
             />

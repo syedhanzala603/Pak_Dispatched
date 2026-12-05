@@ -23,6 +23,11 @@ import {
 } from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
 
+const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_PDF_DATA_URL_RE = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/;
+const SAFE_DOWNLOAD_DATA_URL_RE =
+  /^data:(image\/(png|jpeg|jpg|webp)|application\/pdf|text\/plain|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,[A-Za-z0-9+/=]+$/;
+
 export function ComplaintDetailsPage({accountType = 'shipper'}) {
   const {complaintId} = useParams();
   const {user} = useAuth();
@@ -78,15 +83,21 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
   const isClosedOrResolved =
     complaint.status === 'Resolved' || complaint.status === 'Closed';
   const attachment = complaint.attachment;
+  const safeDataUrl =
+    typeof attachment?.dataUrl === 'string' &&
+    SAFE_DOWNLOAD_DATA_URL_RE.test(attachment.dataUrl)
+      ? attachment.dataUrl
+      : '';
   const isImageAttachment =
-    Boolean(attachment?.dataUrl) &&
-    String(attachment?.mimeType || '').startsWith('image/');
+    Boolean(safeDataUrl) &&
+    SAFE_IMAGE_DATA_URL_RE.test(safeDataUrl) &&
+    ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(
+      String(attachment?.mimeType || '').toLowerCase()
+    );
   const isPdfAttachment =
-    Boolean(attachment?.dataUrl) &&
-    (attachment?.mimeType === 'application/pdf' ||
-      String(attachment?.name || '')
-        .toLowerCase()
-        .endsWith('.pdf'));
+    Boolean(safeDataUrl) &&
+    SAFE_PDF_DATA_URL_RE.test(safeDataUrl) &&
+    String(attachment?.mimeType || '').toLowerCase() === 'application/pdf';
 
   async function handleSendReply(event) {
     event.preventDefault();
@@ -286,9 +297,9 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 </h2>
               </div>
 
-              {attachment?.dataUrl ? (
+              {safeDataUrl ? (
                 <a
-                  href={attachment.dataUrl}
+                  href={safeDataUrl}
                   download={attachment.name}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C] hover:text-[#B47B14]"
                 >
@@ -306,7 +317,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               <div className="space-y-2.5">
                 <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3 flex items-center justify-center overflow-hidden">
                   <img
-                    src={attachment.dataUrl}
+                    src={safeDataUrl}
                     alt={`Attachment ${attachment.name}`}
                     className="max-h-80 w-auto rounded-lg object-contain"
                   />
@@ -319,7 +330,8 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               <div className="space-y-2.5">
                 <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] overflow-hidden">
                   <iframe
-                    src={attachment.dataUrl}
+                    src={safeDataUrl}
+                    sandbox=""
                     title={`PDF preview ${attachment.name}`}
                     className="w-full h-72 bg-white"
                   />

@@ -169,7 +169,7 @@ export async function getOpenMarketplaceLoads() {
         businessName: row.shipperBusinessName,
         contactPerson: row.shipperContactPerson,
         city: row.shipperCity,
-        phone: row.shipperPhone,
+        phone: maskPhoneNumber(row.shipperPhone, false),
         verifiedSince: '2024',
         completedShipments: 24,
       },
@@ -1213,20 +1213,22 @@ function formatShipmentRecord(
       companyName: s.carrierCompanyName,
       city: s.carrierCity || l.pickupCity,
       dispatchPhone: maskPhoneNumber(s.carrierDispatchPhone || '042-37721904', contactsUnlocked),
-      rawDispatchPhone: s.carrierDispatchPhone || '042-37721904',
+      ...(contactsUnlocked
+        ? { rawDispatchPhone: s.carrierDispatchPhone || '042-37721904' }
+        : {}),
       rating: '4.9',
     },
     driver: {
       name: s.driverName,
       phone: maskPhoneNumber(s.driverPhone || '0321-4491023', contactsUnlocked),
-      rawPhone: s.driverPhone || '0321-4491023',
+      ...(contactsUnlocked ? { rawPhone: s.driverPhone || '0321-4491023' } : {}),
       license: s.driverLicense,
     },
     shipperContact: {
       name: l.shipperContactPerson,
       company: l.shipperBusinessName,
       phone: maskPhoneNumber(l.shipperPhone, contactsUnlocked),
-      rawPhone: l.shipperPhone,
+      ...(contactsUnlocked ? { rawPhone: l.shipperPhone } : {}),
       city: l.shipperCity,
     },
     contactsUnlocked,
@@ -1472,7 +1474,11 @@ export async function getShipmentByCodeOrLoad(refCode: string) {
   }
 }
 
-export async function advanceShipmentMilestone(userId: number, shipmentCode: string) {
+export async function advanceShipmentMilestone(
+  userId: number,
+  shipmentCode: string,
+  isAdmin = false
+) {
   try {
     return await db.transaction(async (tx) => {
       const joined = await tx
@@ -1487,11 +1493,10 @@ export async function advanceShipmentMilestone(userId: number, shipmentCode: str
       }
 
       const { shipment, load } = joined[0];
-      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
       const isOwner =
-        load.shipperUserId === userId || load.assignedCarrierUserId === userId;
+        isAdmin || load.shipperUserId === userId || load.assignedCarrierUserId === userId;
 
-      if (!isOwner && !isSeededReference) {
+      if (!isOwner) {
         return {
           ok: false as const,
           status: 403,
@@ -1624,9 +1629,7 @@ export async function updateShipmentGpsTelemetry(
       }
 
       const { shipment, load } = joined[0];
-      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
-      const isAuthorized =
-        user.isAdmin || load.assignedCarrierUserId === user.id || isSeededReference;
+      const isAuthorized = user.isAdmin || load.assignedCarrierUserId === user.id;
 
       if (!isAuthorized) {
         return {
@@ -1800,12 +1803,10 @@ export async function syncShipmentRouteMetrics(
     }
 
     const { shipment, load } = joined[0];
-    const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
     const isAuthorized =
       user.isAdmin ||
       load.shipperUserId === user.id ||
-      load.assignedCarrierUserId === user.id ||
-      isSeededReference;
+      load.assignedCarrierUserId === user.id;
 
     if (!isAuthorized) {
       return { ok: false as const, status: 403, error: 'Unauthorized shipment access.' };
@@ -1918,12 +1919,10 @@ export async function createShipmentDisruption(
     }
 
     const { shipment: preShipment, load: preLoad } = preJoined[0];
-    const isSeededReference = preLoad.code === 'LD-9405' || preLoad.code === 'LD-9390';
     const isAuthorized =
       user.isAdmin ||
       preLoad.shipperUserId === user.id ||
-      preLoad.assignedCarrierUserId === user.id ||
-      isSeededReference;
+      preLoad.assignedCarrierUserId === user.id;
 
     if (!isAuthorized) {
       return {
@@ -2210,12 +2209,10 @@ export async function runAiDisruptionAudit(
   }
 
   const { shipment, load } = joined[0];
-  const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
   const isAuthorized =
     user.isAdmin ||
     load.shipperUserId === user.id ||
-    load.assignedCarrierUserId === user.id ||
-    isSeededReference;
+    load.assignedCarrierUserId === user.id;
 
   if (!isAuthorized) {
     return {
@@ -2339,12 +2336,10 @@ export async function resolveShipmentDisruption(
       }
 
       const { shipment, load } = joined[0];
-      const isSeededReference = load.code === 'LD-9405' || load.code === 'LD-9390';
       const isAuthorized =
         user.isAdmin ||
         load.shipperUserId === user.id ||
-        load.assignedCarrierUserId === user.id ||
-        isSeededReference;
+        load.assignedCarrierUserId === user.id;
 
       if (!isAuthorized) {
         return {
@@ -2740,9 +2735,8 @@ export async function recordEscrowDeposit(
       const { shipment, load } = joined[0];
       const isOwnerShipper = load.shipperUserId === user.id;
       const isAdmin = user.isAdmin;
-      const isSeeded = load.code === 'LD-9405' || load.code === 'LD-9390';
 
-      if (!isOwnerShipper && !isAdmin && !isSeeded) {
+      if (!isOwnerShipper && !isAdmin) {
         return {
           ok: false as const,
           status: 403,

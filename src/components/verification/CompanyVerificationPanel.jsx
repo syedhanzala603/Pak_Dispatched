@@ -22,22 +22,26 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
+const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_PDF_DATA_URL_RE = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/;
+
 function isSafeImageDoc(doc) {
   return (
     doc &&
-    typeof doc.mimeType === 'string' &&
-    doc.mimeType.startsWith('image/') &&
+    ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(
+      String(doc.mimeType || '').toLowerCase()
+    ) &&
     typeof doc.dataUrl === 'string' &&
-    doc.dataUrl.startsWith('data:image/')
+    SAFE_IMAGE_DATA_URL_RE.test(doc.dataUrl)
   );
 }
 
 function isSafePdfDoc(doc) {
   return (
     doc &&
-    doc.mimeType === 'application/pdf' &&
+    String(doc.mimeType || '').toLowerCase() === 'application/pdf' &&
     typeof doc.dataUrl === 'string' &&
-    doc.dataUrl.startsWith('data:application/pdf')
+    SAFE_PDF_DATA_URL_RE.test(doc.dataUrl)
   );
 }
 
@@ -380,6 +384,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
               ) : (
                 <iframe
                   src={previewDoc.dataUrl}
+                  sandbox=""
                   title="Verification PDF Preview"
                   className="w-full h-56 rounded-lg border border-[#E2E8F0]"
                 />
