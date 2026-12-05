@@ -10,10 +10,21 @@ const ALLOWED_INLINE_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
+function resolveGeminiApiKey(): string {
+  return (
+    process.env.GEMINI_API_KEY?.trim() ||
+    process.env.PAK_GEMINI_API_KEY?.trim() ||
+    process.env.GOOGLE_GEMINI_API_KEY?.trim() ||
+    ''
+  );
+}
+
 export class AiConfigError extends Error {
   statusCode = 503;
 
-  constructor(message = 'GEMINI_API_KEY is not configured in Settings > Secrets.') {
+  constructor(
+    message = 'AI key is not configured. Add PAK_GEMINI_API_KEY in Settings > Secrets.'
+  ) {
     super(message);
     this.name = 'AiConfigError';
   }
@@ -30,10 +41,10 @@ export class AiUpstreamError extends Error {
 }
 
 function getAiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     throw new AiConfigError(
-      'AI features require GEMINI_API_KEY in Settings > Secrets. Add your key and retry.'
+      'AI features require PAK_GEMINI_API_KEY in Settings > Secrets. Add your key and retry.'
     );
   }
   return new GoogleGenAI({
@@ -546,7 +557,7 @@ export async function inspectFleetKycWithAi(input: {
 }
 
 export function isGeminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(resolveGeminiApiKey());
 }
 
 export function computeUnverifiedDelayPenaltyPkr(input: {

@@ -2020,7 +2020,7 @@ export async function createShipmentDisruption(
     let aiVerificationStatus = storedProof ? 'Pending AI Review' : 'No Proof';
     let aiRiskLevel = baseRedFlags.length > 0 ? 'High' : 'Medium';
     let aiReasoning = storedProof
-      ? 'Live photo and telemetry locked. Configure GEMINI_API_KEY in Settings > Secrets to run automated AI visual inspection.'
+      ? 'Live photo and telemetry locked. Configure PAK_GEMINI_API_KEY in Settings > Secrets to run automated AI visual inspection.'
       : 'No proof photo was submitted. Delay remains unverified under SLA penalty rules.';
     let aiRedFlags: string[] = [...baseRedFlags];
 
