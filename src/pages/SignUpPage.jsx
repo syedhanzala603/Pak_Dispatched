@@ -828,7 +828,14 @@ export function SignUpPage({ defaultAccountType = '' }) {
               <div className="rounded-lg bg-[#FEF9EC] border border-[#F3D78B] px-4 py-3 flex items-start gap-2.5 text-xs text-[#854D0E]">
                 <ShieldCheck className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  New accounts enter <strong>Administrator Compliance Review</strong> after submission. Your dashboard unlocks automatically upon Admin approval, with live tracker updates and email notifications at <span className="font-mono text-[#0B192C]">{connectedEmail}</span>.
+                  New accounts enter <strong>Administrator Compliance Review</strong> after submission. Your dashboard unlocks automatically upon Admin approval, with live tracker updates and email notifications at <span className="font-mono text-[#0B192C]">{connectedEmail}</span>.{' '}
+                  <Link
+                    to="/about#policies"
+                    className="underline font-semibold text-[#0B192C] hover:text-[#B47B14]"
+                  >
+                    Review 3% Fee, KYC &amp; Delay SLA Policies
+                  </Link>
+                  .
                 </span>
               </div>
 

@@ -263,7 +263,158 @@ export const HOMEPAGE_FAQS = [
     id: 'faq-accounts',
     question: 'How do shippers and carriers sign in and manage accounts?',
     answer:
-      'Sign in with Google and complete a brief organization setup as either a Commercial Shipper or a Carrier Fleet Operator. All loads, quotes, active shipments, fleet rosters, and support tickets are saved securely to your organization workspace.',
+      'Sign in with Google and complete an organization profile with FBR NTN, registration numbers, and compliance certificates. Gemini AI screens documents before Administrator approval unlocks your Shipper or Carrier dashboard.',
+  },
+  {
+    id: 'faq-policies',
+    question: 'What are Pak Dispatched fees, breakdown rules, and delay penalties?',
+    answer:
+      'Shippers post loads with zero listing fee and fund protected escrow. Completed hauls carry a flat 3% platform fee. Genuine breakdowns verified via live camera and GPS lock incur PKR 0 penalty; unverified delays beyond a 2-hour grace period incur 0.5% per hour (capped at 10%).',
+  },
+];
+
+export const ABOUT_PRINCIPLES = [
+  {
+    id: 'zero-fleet',
+    metric: '0 Trucks Owned',
+    label: 'Neutral Marketplace',
+    detail: 'We never compete with participating fleets for loads or routes.',
+  },
+  {
+    id: 'flat-fee',
+    metric: '3% Flat Fee',
+    label: 'Escrow Settlement',
+    detail: 'Zero shipper listing fees and zero hidden middleman commissions.',
+  },
+  {
+    id: 'sla-protection',
+    metric: '2h Grace · 0.5%/hr',
+    label: 'Fair Delay SLA',
+    detail: 'PKR 0 deduction for camera-verified breakdowns; max 10% cap on unverified delays.',
+  },
+  {
+    id: 'ai-kyc',
+    metric: 'NTN + AI KYC',
+    label: 'Verified Network',
+    detail: 'Every company passes Gemini AI document forensics and Admin review.',
+  },
+];
+
+export const SHIPPER_BENEFITS = [
+  {
+    title: 'Zero Listing Fee & Transparent PKR Bids',
+    description:
+      'Post intercity full-truckload cargo free of charge and compare competing carrier PKR rates, truck classes, and transit ETAs side by side.',
+  },
+  {
+    title: 'Protected Escrow Fare Settlement',
+    description:
+      'Agreed freight fares stay held in marketplace escrow and are released only after delivery milestones and bilty confirmation.',
+  },
+  {
+    title: 'FBR NTN & AI-Screened Fleet Operators',
+    description:
+      'Every carrier passes FBR NTN, SECP/route permit, CNIC, and HTV driver verification screened against forgery before quoting on your cargo.',
+  },
+  {
+    title: 'Verified Breakdowns & SLA Accountability',
+    description:
+      'Live GPS checkpoints confirm genuine highway breakdowns while unverified delays past the 2-hour grace window automatically protect your freight SLA.',
+  },
+];
+
+export const CARRIER_BENEFITS = [
+  {
+    title: 'Direct Commercial Loads Across Major Highways',
+    description:
+      'Access active factory, port, textile, and FMCG freight across M-5, M-4, M-3, M-2, and N-55 without paying multi-layer broker commissions.',
+  },
+  {
+    title: 'Flat 3% Platform Commission on Completed Hauls',
+    description:
+      'Keep 97% of your agreed PKR freight rate with clear itemized payout math shown upfront before you confirm any load.',
+  },
+  {
+    title: 'Eliminate Empty Backhaul Trips',
+    description:
+      'Browse return-corridor loads from Faisalabad, Lahore, Multan, and Islamabad to Karachi before your vehicle leaves the unloading dock.',
+  },
+  {
+    title: 'Zero Penalty for Camera-Verified Breakdowns',
+    description:
+      'If mechanical failure, tire bursts, or highway closures happen mid-route, capturing live in-app camera proof with GPS lock waives all late-arrival penalties.',
+  },
+];
+
+export const SLA_SCHEDULE = [
+  {
+    condition: 'On-Time Delivery or Within 2-Hour Grace Window',
+    verification: 'Milestone ETA timestamp',
+    deduction: 'PKR 0 (0%)',
+    outcome: 'Full 97% net carrier payout released from escrow',
+  },
+  {
+    condition: 'Genuine Breakdown / Accident / Highway Closure',
+    verification: 'Live camera photo + stationary GPS & speed lock',
+    deduction: 'PKR 0 (Waived)',
+    outcome: 'Penalty waived; dispatch alert sent to shipper immediately',
+  },
+  {
+    condition: 'Unverified Delay Beyond 2-Hour Grace Period',
+    verification: 'No valid live breakdown proof logged',
+    deduction: '0.5% fare / hour',
+    outcome: 'Deducted hourly past grace window, strictly capped at 10% max',
+  },
+];
+
+export const COMPANY_POLICIES = [
+  {
+    id: 'policy-commission-escrow',
+    category: 'Fees & Escrow',
+    code: 'POL-01',
+    headlineMetric: '3% Flat Fee · 0% Listing Fee',
+    title: 'Transparent Commission & Escrow Settlement Policy',
+    summary:
+      'Shippers pay zero fee to post loads. Once a quote is accepted, the agreed PKR fare is secured in escrow and settled upon confirmed delivery.',
+    appliesTo: 'All Shippers & Carriers',
+    enforcement: '3% marketplace fee deducted from carrier payout at settlement',
+    basis: 'Escrow ledger & confirmed digital bilty',
+  },
+  {
+    id: 'policy-delay-breakdown',
+    category: 'Delay & SLA',
+    code: 'POL-02',
+    headlineMetric: '2h Grace · 0.5%/hr (Max 10%)',
+    title: 'Delivery SLA, Breakdown Proof & Delay Penalty Policy',
+    summary:
+      'Carriers commit to an estimated transit window at dispatch. Verified mechanical issues backed by live camera capture + GPS speed lock incur PKR 0 penalty.',
+    appliesTo: 'Active In-Transit Shipments',
+    enforcement: 'PKR 0 with valid proof; 0.5%/hr past 2h grace capped at 10%',
+    basis: 'Live camera capture (no gallery uploads) + GPS coordinate & speed check',
+  },
+  {
+    id: 'policy-kyc-fraud',
+    category: 'KYC & Anti-Fraud',
+    code: 'POL-03',
+    headlineMetric: 'Gemini AI + Admin KYC',
+    title: 'Identity, NTN & Document Anti-Fraud Policy',
+    summary:
+      'All accounts undergo mandatory FBR NTN, SECP/route permit, driver CNIC, and HTV license screening. Gemini AI flags tampered, duplicate, or forged files before human review.',
+    appliesTo: 'Onboarding & Fleet Rosters',
+    enforcement: 'Dashboards stay locked until compliance approval is granted',
+    basis: 'AI forensic screening + Administrator document audit',
+  },
+  {
+    id: 'policy-disputes',
+    category: 'Disputes',
+    code: 'POL-04',
+    headlineMetric: 'Shipment-Linked Audit',
+    title: 'Complaints, Detention & Escalation Policy',
+    summary:
+      'Factory gate detention, weight mismatches, bilty discrepancies, or breakdown reviews must be filed through the Complaints & Support Center tied to the shipment ID.',
+    appliesTo: 'Shippers, Carriers & Operations Desk',
+    enforcement: 'Escrow payout pauses while Operations reviews GPS & photo evidence',
+    basis: '5-stage timeline log, GPS trail & support ticket audit',
   },
 ];
 

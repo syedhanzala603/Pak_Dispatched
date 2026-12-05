@@ -72,9 +72,9 @@ export const DESIGN_TOKENS = {
 };
 
 export const NAV_LINKS = [
-  {label: 'How It Works', to: '/#how-it-works'},
+  {label: 'About', to: '/about'},
   {label: 'Find Loads', to: '/find-loads'},
   {label: 'For Businesses', to: '/for-businesses'},
-  {label: 'Track Shipment', to: '/track'},
+  {label: 'Track', to: '/track'},
   {label: 'Contact', to: '/contact'},
 ];

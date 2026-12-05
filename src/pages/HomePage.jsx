@@ -541,6 +541,16 @@ export function HomePage() {
                   </p>
                 </div>
               </div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  rightIcon={ArrowRight}
+                  onClick={() => navigate('/about#policies')}
+                >
+                  Read Benefits &amp; Policies
+                </Button>
+              </div>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border border-[#D8E0E8] rounded-2xl overflow-hidden bg-white shadow-[0_2px_10px_-4px_rgba(11,25,44,0.06)]">
@@ -573,8 +583,11 @@ export function HomePage() {
                 title="Marketplace & Dispatch Questions"
                 description="Key details on how shippers and independent carriers coordinate shipments on Pak Dispatched."
               />
-              <div className="mt-6">
-                <Button variant="secondary" size="md" onClick={() => navigate('/contact')}>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button variant="secondary" size="md" onClick={() => navigate('/about#policies')}>
+                  Company Policies &amp; SLA
+                </Button>
+                <Button variant="ghost" size="md" onClick={() => navigate('/contact')}>
                   Contact Dispatch Desk
                 </Button>
               </div>

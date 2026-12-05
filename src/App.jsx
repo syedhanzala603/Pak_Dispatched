@@ -8,11 +8,13 @@ import {
 } from './components/layout/index.js';
 import {AuthProvider} from './context/AuthContext.jsx';
 import {AdminVerificationPage} from './pages/admin/AdminVerificationPage.jsx';
+import {AboutPage} from './pages/AboutPage.jsx';
 import {ComplaintDetailsPage} from './pages/ComplaintDetailsPage.jsx';
 import {ComplaintsCenterPage} from './pages/ComplaintsCenterPage.jsx';
 import {ContactPage} from './pages/ContactPage.jsx';
 import {ForBusinessesPage} from './pages/ForBusinessesPage.jsx';
 import {HomePage} from './pages/HomePage.jsx';
+import {SeoManager} from './lib/seo.ts';
 import {PublicFindLoadsPage} from './pages/PublicFindLoadsPage.jsx';
 import {ShipmentDetailsPage} from './pages/ShipmentDetailsPage.jsx';
 import {SignInPage} from './pages/SignInPage.jsx';
@@ -70,10 +72,13 @@ export default function App() {
       ) : null}
 
       <BrowserRouter>
+        <SeoManager />
         <Routes>
           <Route element={<MainLayout />}>
             {/* Public Marketing & Auth Routes */}
             <Route index element={<HomePage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="policies" element={<Navigate to="/about#policies" replace />} />
             <Route path="sign-in" element={<SignInPage />} />
             <Route path="sign-up" element={<SignUpPage />} />
             <Route path="get-started" element={<SignUpPage />} />

@@ -60,6 +60,14 @@ export function Footer() {
                   Home
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/#how-it-works"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
+                >
+                  How It Works
+                </Link>
+              </li>
               {NAV_LINKS.map((link) => (
                 <li key={link.to}>
                   <Link
@@ -70,6 +78,22 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/about#benefits"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
+                >
+                  Platform Benefits
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/about#policies"
+                  className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
+                >
+                  Fee &amp; SLA Policies
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -140,12 +164,22 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Legal / Demo Bar */}
+        {/* Legal / Governance Bar */}
         <div className="mt-10 pt-6 border-t border-[#223650] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#94A3B8]">
           <p>
             © {currentYear} {BRAND.name}. All rights reserved.
           </p>
-          <p>Enterprise B2B Freight Marketplace · Pakistan Highway Corridors</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/about" className="hover:text-[#E0A82E] transition-colors">
+              About Us
+            </Link>
+            <Link to="/about#benefits" className="hover:text-[#E0A82E] transition-colors">
+              Shipper &amp; Carrier Benefits
+            </Link>
+            <Link to="/about#policies" className="hover:text-[#E0A82E] transition-colors">
+              Escrow, KYC &amp; Delay SLA Policies
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

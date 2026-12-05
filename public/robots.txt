@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /for-businesses
+Allow: /find-loads
+Allow: /track
+Allow: /contact
+Allow: /become-carrier
+Allow: /sign-up
+
+Disallow: /dashboard/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /verification-status
+Disallow: /sign-in
+
+Sitemap: https://ais-pre-xyidtntjz2a5k46hosvvuu-105721519656.asia-southeast1.run.app/sitemap.xml
