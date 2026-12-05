@@ -76,9 +76,13 @@ import {
   markUserNotificationsRead,
   recordVerificationNotificationAndEmail,
 } from './src/db/notifications.ts';
-import { signLocalAuthToken } from './src/lib/local-auth.ts';
+import {
+  clearSessionCookie,
+  setSessionCookie,
+  signLocalAuthToken,
+} from './src/lib/local-auth.ts';
 import { isSmtpConfigured } from './src/lib/mailer.ts';
-import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import { requireAuth, verifyCookieCsrf, type AuthRequest } from './src/middleware/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -282,6 +286,7 @@ function requireVerifiedCompany(dbUser: DbUser, res: express.Response): boolean 
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -365,6 +370,7 @@ async function startServer() {
       }
 
       const token = signLocalAuthToken(result.user.uid, result.user.email);
+      setSessionCookie(req, res, token);
       res.status(201).json({
         token,
         user: formatSessionUser(result.user),
@@ -397,6 +403,7 @@ async function startServer() {
       }
 
       const token = signLocalAuthToken(result.user.uid, result.user.email);
+      setSessionCookie(req, res, token);
       res.json({
         token,
         user: formatSessionUser(result.user),
@@ -434,10 +441,20 @@ async function startServer() {
     }
   });
 
+  app.post('/api/auth/logout', (req, res) => {
+    if (!verifyCookieCsrf(req)) {
+      return res.status(403).json({ error: 'Forbidden: Cross-site request verification failed' });
+    }
+    clearSessionCookie(req, res);
+    res.json({ ok: true });
+  });
+
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res) => {
     try {
       await ensureMarketplaceSeeded();
       const dbUser = await resolveCurrentUser(req);
+      const token = signLocalAuthToken(dbUser.uid, dbUser.email);
+      setSessionCookie(req, res, token);
       res.json({ user: formatSessionUser(dbUser) });
     } catch (error) {
       console.error('Error in GET /api/auth/me:', error);

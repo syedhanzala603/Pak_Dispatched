@@ -2,11 +2,14 @@ import {useEffect, useRef, useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
 import {AlertCircle, ArrowRight, CheckCircle2, ImagePlus, Sparkles, Trash2} from 'lucide-react';
 import {Button, Card, Input, Select, Textarea} from '../../components/ui/index.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
 import {
-  CARGO_CATEGORIES,
-  SHIPPER_CITIES,
-  TRUCK_REQUIREMENTS,
-} from '../../data/shipperData.js';
+  getCargoCategoryOptions,
+  getShipperCityOptions,
+  getTruckRequirementOptions,
+  tCargoCategory,
+  tCity,
+} from '../../i18n/domainLabels.js';
 import {apiFetch} from '../../lib/api.ts';
 
 const INITIAL_FORM = {
@@ -22,6 +25,7 @@ const INITIAL_FORM = {
 
 export function PostLoadPage() {
   const navigate = useNavigate();
+  const {language, pick} = useLanguage();
   const {addLoad} = useOutletContext();
 
   const [form, setForm] = useState(INITIAL_FORM);
@@ -34,6 +38,10 @@ export function PostLoadPage() {
   const [rateEstimate, setRateEstimate] = useState(null);
   const [estimateError, setEstimateError] = useState('');
   const previewUrlRef = useRef(null);
+
+  const cityOptions = getShipperCityOptions(language);
+  const cargoOptions = getCargoCategoryOptions(language);
+  const truckOptions = getTruckRequirementOptions(language);
 
   useEffect(() => {
     previewUrlRef.current = cargoImage?.previewUrl || null;
@@ -69,21 +77,31 @@ export function PostLoadPage() {
   async function handleEstimateRate() {
     setEstimateError('');
     const missing = [];
-    if (!form.pickupCity) missing.push('Pickup City');
-    if (!form.deliveryCity) missing.push('Delivery City');
-    if (!form.cargoCategory) missing.push('Cargo Category');
-    if (!form.truckType) missing.push('Truck Type');
+    if (!form.pickupCity) missing.push(pick('Pickup City', 'پک اپ کا شہر'));
+    if (!form.deliveryCity) missing.push(pick('Delivery City', 'ڈیلیوری کا شہر'));
+    if (!form.cargoCategory) missing.push(pick('Cargo Category', 'کارگو کی قسم'));
+    if (!form.truckType) missing.push(pick('Truck Type', 'ٹرک کی قسم'));
     const weightNum = Number(form.cargoWeight);
     if (!form.cargoWeight || Number.isNaN(weightNum) || weightNum <= 0) {
-      missing.push('Cargo Weight (Tons)');
+      missing.push(pick('Cargo Weight (Tons)', 'کارگو کا وزن (ٹن)'));
     }
 
     if (missing.length > 0) {
-      setEstimateError(`Select ${missing.join(', ')} before estimating a rate.`);
+      setEstimateError(
+        pick(
+          `Select ${missing.join(', ')} before estimating a rate.`,
+          `کرایہ کا اندازہ لگانے سے پہلے ${missing.join('، ')} منتخب کریں۔`
+        )
+      );
       return;
     }
     if (form.pickupCity === form.deliveryCity) {
-      setEstimateError('Pickup City and Delivery City must be different.');
+      setEstimateError(
+        pick(
+          'Pickup City and Delivery City must be different.',
+          'پک اپ اور ڈیلیوری کا شہر مختلف ہونا ضروری ہے۔'
+        )
+      );
       return;
     }
 
@@ -102,7 +120,9 @@ export function PostLoadPage() {
       setRateEstimate(data.estimate || null);
     } catch (error) {
       setEstimateError(
-        error instanceof Error ? error.message : 'Unable to estimate freight rate right now.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to estimate freight rate right now.', 'اس وقت کرایہ کا اندازہ نہیں لگایا جا سکا۔')
       );
     } finally {
       setEstimatingRate(false);
@@ -116,7 +136,10 @@ export function PostLoadPage() {
     if (!file.type.startsWith('image/')) {
       setErrors((prev) => ({
         ...prev,
-        cargoImage: 'Please select a valid image file (JPG, PNG, or WebP).',
+        cargoImage: pick(
+          'Please select a valid image file (JPG, PNG, or WebP).',
+          'براہ کرم درست تصویری فائل (JPG، PNG یا WebP) منتخب کریں۔'
+        ),
       }));
       return;
     }
@@ -141,25 +164,34 @@ export function PostLoadPage() {
 
   function validate() {
     const nextErrors = {};
-    if (!form.pickupCity) nextErrors.pickupCity = 'Select a pickup city.';
+    if (!form.pickupCity) nextErrors.pickupCity = pick('Select a pickup city.', 'پک اپ کا شہر منتخب کریں۔');
     if (!form.deliveryCity) {
-      nextErrors.deliveryCity = 'Select a delivery city.';
+      nextErrors.deliveryCity = pick('Select a delivery city.', 'ڈیلیوری کا شہر منتخب کریں۔');
     } else if (form.pickupCity && form.pickupCity === form.deliveryCity) {
-      nextErrors.deliveryCity = 'Delivery city must be different from pickup city.';
+      nextErrors.deliveryCity = pick(
+        'Delivery city must be different from pickup city.',
+        'ڈیلیوری کا شہر پک اپ کے شہر سے مختلف ہونا چاہیے۔'
+      );
     }
-    if (!form.cargoCategory) nextErrors.cargoCategory = 'Select a cargo category.';
+    if (!form.cargoCategory) nextErrors.cargoCategory = pick('Select a cargo category.', 'کارگو کی قسم منتخب کریں۔');
 
     const weightNum = Number(form.cargoWeight);
     if (!form.cargoWeight || Number.isNaN(weightNum) || weightNum <= 0) {
-      nextErrors.cargoWeight = 'Enter a valid cargo weight in tons (e.g. 12).';
+      nextErrors.cargoWeight = pick(
+        'Enter a valid cargo weight in tons (e.g. 12).',
+        'ٹن میں درست وزن درج کریں (مثلاً 12)۔'
+      );
     }
 
-    if (!form.truckType) nextErrors.truckType = 'Select the truck type required.';
-    if (!form.pickupDate) nextErrors.pickupDate = 'Choose a scheduled pickup date.';
+    if (!form.truckType) nextErrors.truckType = pick('Select the truck type required.', 'مطلوبہ ٹرک کی قسم منتخب کریں۔');
+    if (!form.pickupDate) nextErrors.pickupDate = pick('Choose a scheduled pickup date.', 'پک اپ کی تاریخ منتخب کریں۔');
 
     const budgetNum = Number(form.budgetPkr);
     if (!form.budgetPkr || Number.isNaN(budgetNum) || budgetNum < 5000) {
-      nextErrors.budgetPkr = 'Enter an estimated freight budget in PKR (minimum 5,000).';
+      nextErrors.budgetPkr = pick(
+        'Enter an estimated freight budget in PKR (minimum 5,000).',
+        'روپوں میں متوقع بجٹ درج کریں (کم از کم 5,000)۔'
+      );
     }
 
     return nextErrors;
@@ -170,7 +202,12 @@ export function PostLoadPage() {
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
-      setBannerError('Please complete all required shipment details before posting.');
+      setBannerError(
+        pick(
+          'Please complete all required shipment details before posting.',
+          'پوسٹ کرنے سے پہلے تمام ضروری شپمنٹ تفصیلات مکمل کریں۔'
+        )
+      );
       return;
     }
 
@@ -194,7 +231,11 @@ export function PostLoadPage() {
       handleRemoveImage();
       setErrors({});
     } catch (error) {
-      setBannerError(error instanceof Error ? error.message : 'Unable to publish load.');
+      setBannerError(
+        error instanceof Error
+          ? error.message
+          : pick('Unable to publish load.', 'لوڈ پوسٹ نہیں ہو سکا۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -204,10 +245,13 @@ export function PostLoadPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-          Post a Load
+          {pick('Post a Load', 'نیا لوڈ پوسٹ کریں')}
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Publish a freight requirement to receive competitive PKR bids from carrier operators.
+          {pick(
+            'Publish a freight requirement to receive competitive PKR bids from carrier operators.',
+            'کیریئر آپریٹرز سے مناسب PKR بولیاں حاصل کرنے کے لیے مال برداری کی ضرورت شائع کریں۔'
+          )}
         </p>
       </div>
 
@@ -220,12 +264,14 @@ export function PostLoadPage() {
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <p className="font-semibold text-[#0B192C]">
-                Load {createdLoad.id} Published ({createdLoad.pickupCity} →{' '}
-                {createdLoad.deliveryCity})
+                {pick('Load', 'لوڈ')} <span className="ltr-isolate">{createdLoad.id}</span>{' '}
+                {pick('Published', 'شائع ہو گیا')} ({tCity(createdLoad.pickupCity, language)}{' '}
+                {language === 'ur' ? '←' : '→'} {tCity(createdLoad.deliveryCity, language)})
               </p>
               <p className="mt-0.5 text-[#475569]">
-                {createdLoad.cargoWeight} Tons · {createdLoad.cargoCategory} · Budget PKR{' '}
-                {Number(createdLoad.budgetPkr).toLocaleString()}
+                <span className="ltr-isolate">{createdLoad.cargoWeight}</span> {pick('Tons', 'ٹن')} ·{' '}
+                {tCargoCategory(createdLoad.cargoCategory, language)} · {pick('Budget', 'بجٹ')}{' '}
+                <span className="ltr-isolate">PKR {Number(createdLoad.budgetPkr).toLocaleString()}</span>
               </p>
             </div>
           </div>
@@ -235,14 +281,14 @@ export function PostLoadPage() {
               size="sm"
               onClick={() => navigate('/dashboard/shipper/my-loads')}
             >
-              View My Loads
+              {pick('View My Loads', 'میرے لوڈز دیکھیں')}
             </Button>
             <Button
               variant="accent"
               size="sm"
               onClick={() => navigate('/dashboard/shipper')}
             >
-              Back to Overview
+              {pick('Back to Overview', 'خلاصے پر واپس')}
             </Button>
           </div>
         </div>
@@ -263,10 +309,10 @@ export function PostLoadPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Select
               id="load-pickup-city"
-              label="Pickup City"
+              label={pick('Pickup City', 'پک اپ کا شہر')}
               required
-              options={SHIPPER_CITIES}
-              placeholder="Select origin city"
+              options={cityOptions}
+              placeholder={pick('Select origin city', 'روانگی کا شہر منتخب کریں')}
               value={form.pickupCity}
               onChange={(e) => updateField('pickupCity', e.target.value)}
               error={errors.pickupCity}
@@ -274,10 +320,10 @@ export function PostLoadPage() {
 
             <Select
               id="load-delivery-city"
-              label="Delivery City"
+              label={pick('Delivery City', 'ڈیلیوری کا شہر')}
               required
-              options={SHIPPER_CITIES}
-              placeholder="Select destination city"
+              options={cityOptions}
+              placeholder={pick('Select destination city', 'منزل کا شہر منتخب کریں')}
               value={form.deliveryCity}
               onChange={(e) => updateField('deliveryCity', e.target.value)}
               error={errors.deliveryCity}
@@ -285,10 +331,10 @@ export function PostLoadPage() {
 
             <Select
               id="load-cargo-category"
-              label="Cargo Category"
+              label={pick('Cargo Category', 'کارگو کی قسم')}
               required
-              options={CARGO_CATEGORIES}
-              placeholder="Select cargo type"
+              options={cargoOptions}
+              placeholder={pick('Select cargo type', 'سامان کی قسم منتخب کریں')}
               value={form.cargoCategory}
               onChange={(e) => updateField('cargoCategory', e.target.value)}
               error={errors.cargoCategory}
@@ -297,9 +343,10 @@ export function PostLoadPage() {
             <Input
               id="load-cargo-weight"
               type="number"
+              dir="ltr"
               min="0.5"
               step="0.5"
-              label="Cargo Weight (Tons)"
+              label={pick('Cargo Weight (Tons)', 'کارگو کا وزن (ٹن)')}
               placeholder="e.g., 22"
               required
               value={form.cargoWeight}
@@ -309,10 +356,10 @@ export function PostLoadPage() {
 
             <Select
               id="load-truck-type"
-              label="Truck Type Required"
+              label={pick('Truck Type Required', 'مطلوبہ ٹرک کی قسم')}
               required
-              options={TRUCK_REQUIREMENTS}
-              placeholder="Select required fleet vehicle"
+              options={truckOptions}
+              placeholder={pick('Select required fleet vehicle', 'مطلوبہ ٹرک منتخب کریں')}
               value={form.truckType}
               onChange={(e) => updateField('truckType', e.target.value)}
               error={errors.truckType}
@@ -321,7 +368,8 @@ export function PostLoadPage() {
             <Input
               id="load-pickup-date"
               type="date"
-              label="Pickup Date"
+              dir="ltr"
+              label={pick('Pickup Date', 'پک اپ کی تاریخ')}
               required
               value={form.pickupDate}
               onChange={(e) => updateField('pickupDate', e.target.value)}
@@ -334,12 +382,16 @@ export function PostLoadPage() {
                   <Input
                     id="load-budget"
                     type="number"
+                    dir="ltr"
                     min="5000"
                     step="500"
-                    label="Target Freight Budget (PKR)"
+                    label={pick('Target Freight Budget (PKR)', 'ہدف مال برداری بجٹ (PKR)')}
                     placeholder="e.g., 185000"
                     required
-                    hint="Carrier operators submit PKR bids aligned with your target budget."
+                    hint={pick(
+                      'Carrier operators submit PKR bids aligned with your target budget.',
+                      'کیریئر آپریٹرز آپ کے بجٹ کے مطابق PKR میں بولیاں جمع کرواتے ہیں۔'
+                    )}
                     value={form.budgetPkr}
                     onChange={(e) => updateField('budgetPkr', e.target.value)}
                     error={errors.budgetPkr}
@@ -354,7 +406,9 @@ export function PostLoadPage() {
                   onClick={handleEstimateRate}
                   className="shrink-0 sm:mb-[22px] border-[#E0A82E] bg-[#FEF9EC] text-[#0B192C] hover:bg-[#FDE68A]/50"
                 >
-                  {estimatingRate ? 'Analyzing Route & Diesel...' : 'Estimate Fair Rate with AI'}
+                  {estimatingRate
+                    ? pick('Analyzing Route & Diesel...', 'روٹ اور ڈیزل لاگت کا تجزیہ جاری ہے...')
+                    : pick('Estimate Fair Rate with AI', 'AI سے مناسب کرایہ معلوم کریں')}
                 </Button>
               </div>
 
@@ -374,9 +428,13 @@ export function PostLoadPage() {
                     <div>
                       <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B47B14]">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        AI Market Freight Benchmark ({form.pickupCity} → {form.deliveryCity})
+                        <span>
+                          {pick('AI Market Freight Benchmark', 'AI مارکیٹ کرایہ کا معیار')} (
+                          {tCity(form.pickupCity, language)} {language === 'ur' ? '←' : '→'}{' '}
+                          {tCity(form.deliveryCity, language)})
+                        </span>
                       </p>
-                      <p className="mt-1 font-display text-lg font-bold text-[#0B192C] font-mono tabular-nums">
+                      <p className="mt-1 font-display text-lg font-bold text-[#0B192C] font-mono tabular-nums ltr-isolate inline-block">
                         PKR {Number(rateEstimate.recommendedMinPkr).toLocaleString()} –{' '}
                         {Number(rateEstimate.recommendedMaxPkr).toLocaleString()}
                       </p>
@@ -389,23 +447,32 @@ export function PostLoadPage() {
                         updateField('budgetPkr', String(rateEstimate.suggestedTargetPkr))
                       }
                     >
-                      Use Suggested PKR {Number(rateEstimate.suggestedTargetPkr).toLocaleString()}
+                      {pick('Use Suggested', 'تجویز کردہ استعمال کریں')}{' '}
+                      <span className="ltr-isolate">
+                        PKR {Number(rateEstimate.suggestedTargetPkr).toLocaleString()}
+                      </span>
                     </Button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#0F1E33] bg-white/80 rounded-lg border border-[#E2E8F0] p-3">
                     <div>
-                      <span className="text-[#64748B] font-semibold">Est. Distance: </span>
-                      <span className="font-mono font-bold tabular-nums">
+                      <span className="text-[#64748B] font-semibold">
+                        {pick('Est. Distance:', 'متوقع فاصلہ:')}{' '}
+                      </span>
+                      <span className="font-mono font-bold tabular-nums ltr-isolate">
                         ~{Number(rateEstimate.estimatedDistanceKm).toLocaleString()} km
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#64748B] font-semibold">Est. Transit: </span>
-                      <span className="font-semibold">{rateEstimate.estimatedTransitTime}</span>
+                      <span className="text-[#64748B] font-semibold">
+                        {pick('Est. Transit:', 'متوقع وقت:')}{' '}
+                      </span>
+                      <span className="font-semibold ltr-isolate">{rateEstimate.estimatedTransitTime}</span>
                     </div>
                     <div className="sm:col-span-2 text-[#475569]">
-                      <span className="font-semibold text-[#0B192C]">Corridor &amp; Tolls: </span>
+                      <span className="font-semibold text-[#0B192C]">
+                        {pick('Corridor & Tolls:', 'کوریڈور اور ٹولز:')}{' '}
+                      </span>
                       {rateEstimate.fuelAndTollNotes}
                     </div>
                   </div>
@@ -420,9 +487,12 @@ export function PostLoadPage() {
             <div className="md:col-span-2">
               <Textarea
                 id="load-instructions"
-                label="Additional Instructions"
+                label={pick('Additional Instructions', 'اضافی ہدایات')}
                 rows={3}
-                placeholder="Mention loading bay hours, tarpaulin or container seal requirements, or special handling instructions..."
+                placeholder={pick(
+                  'Mention loading bay hours, tarpaulin or container seal requirements, or special handling instructions...',
+                  'لوڈنگ بے کے اوقات، ترپال یا کنٹینر سیل کی ضروریات، یا خاص احتیاطی ہدایات تحریر کریں...'
+                )}
                 value={form.instructions}
                 onChange={(e) => updateField('instructions', e.target.value)}
               />
@@ -431,7 +501,7 @@ export function PostLoadPage() {
             {/* Optional Cargo Image Upload UI */}
             <div className="md:col-span-2">
               <p className="text-[13px] font-semibold text-[#1E293B] mb-1.5">
-                Cargo Photo (Optional)
+                {pick('Cargo Photo (Optional)', 'کارگو کی تصویر (اختیاری)')}
               </p>
 
               {!cargoImage ? (
@@ -445,15 +515,18 @@ export function PostLoadPage() {
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-[#0B192C]">
-                        Upload cargo or packaging photo
+                        {pick('Upload cargo or packaging photo', 'کارگو یا پیکنگ کی تصویر اپ لوڈ کریں')}
                       </p>
                       <p className="text-xs text-[#64748B] mt-0.5">
-                        JPG, PNG, or WebP · Helps carriers estimate strapping &amp; deck space
+                        {pick(
+                          'JPG, PNG, or WebP · Helps carriers estimate strapping & deck space',
+                          'JPG، PNG یا WebP · کیریئرز کو جگہ اور لوڈنگ کا اندازہ لگانے میں مدد دیتی ہے'
+                        )}
                       </p>
                     </div>
                   </div>
                   <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0F1E33] whitespace-nowrap shrink-0">
-                    Choose File
+                    {pick('Choose File', 'فائل منتخب کریں')}
                   </span>
                   <input
                     id="cargo-image-upload"
@@ -468,7 +541,7 @@ export function PostLoadPage() {
                   <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={cargoImage.previewUrl}
-                      alt="Cargo preview"
+                      alt={pick('Cargo preview', 'کارگو پیش نظارہ')}
                       className="h-14 w-18 rounded-lg object-cover border border-[#D8E0E8] shrink-0"
                     />
                     <div className="min-w-0">
@@ -476,7 +549,8 @@ export function PostLoadPage() {
                         {cargoImage.name}
                       </p>
                       <p className="font-mono text-xs text-[#64748B] tabular-nums">
-                        {cargoImage.sizeKb} KB · Ready for preview
+                        <span className="ltr-isolate">{cargoImage.sizeKb} KB</span> ·{' '}
+                        {pick('Ready for preview', 'پیش نظارہ کے لیے تیار')}
                       </p>
                     </div>
                   </div>
@@ -488,7 +562,7 @@ export function PostLoadPage() {
                     leftIcon={Trash2}
                     onClick={handleRemoveImage}
                   >
-                    Remove
+                    {pick('Remove', 'ہٹائیں')}
                   </Button>
                 </div>
               )}
@@ -514,7 +588,7 @@ export function PostLoadPage() {
                 setEstimateError('');
               }}
             >
-              Reset Form
+              {pick('Reset Form', 'فارم صاف کریں')}
             </Button>
             <Button
               type="submit"
@@ -523,7 +597,9 @@ export function PostLoadPage() {
               disabled={submitting}
               rightIcon={ArrowRight}
             >
-              {submitting ? 'Publishing Load...' : 'Publish Load'}
+              {submitting
+                ? pick('Publishing Load...', 'لوڈ شائع ہو رہا ہے...')
+                : pick('Publish Load', 'لوڈ شائع کریں')}
             </Button>
           </div>
         </form>

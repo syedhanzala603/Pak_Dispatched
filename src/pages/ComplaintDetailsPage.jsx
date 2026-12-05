@@ -22,6 +22,8 @@ import {
   Textarea,
 } from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
+import {useLanguage} from '../context/LanguageContext.jsx';
+import {tComplaintCategory, tRole, tStatus} from '../i18n/domainLabels.js';
 
 const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
 const SAFE_PDF_DATA_URL_RE = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/;
@@ -31,6 +33,7 @@ const SAFE_DOWNLOAD_DATA_URL_RE =
 export function ComplaintDetailsPage({accountType = 'shipper'}) {
   const {complaintId} = useParams();
   const {user} = useAuth();
+  const {language, pick} = useLanguage();
   const outlet = useOutletContext() || {};
   const {complaints = [], replyToComplaint, updateComplaintStatus} = outlet;
 
@@ -43,6 +46,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
   const basePath =
     accountType === 'carrier' ? '/dashboard/carrier' : '/dashboard/shipper';
   const backPath = `${basePath}/complaints`;
+  const accountLabel = tRole(accountType, language);
 
   const complaint = complaints.find((item) => item.id === complaintId);
 
@@ -53,8 +57,8 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
           to={backPath}
           className="inline-flex items-center gap-2 text-xs font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Complaints &amp; Support</span>
+          <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+          <span>{pick('Back to Complaints & Support', 'شکایات اور سپورٹ پر واپس')}</span>
         </Link>
 
         <Card padding="lg" surface="white" className="text-center py-12">
@@ -62,16 +66,18 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </div>
           <h1 className="font-display text-lg font-bold text-[#0B192C]">
-            Complaint Not Found
+            {pick('Complaint Not Found', 'شکایت نہیں ملی')}
           </h1>
           <p className="mt-1.5 text-sm text-[#475569] max-w-md mx-auto">
-            Ticket <span className="font-mono font-bold text-[#0B192C]">{complaintId}</span> was
-            not found under your current {accountType} account.
+            {pick(
+              `Ticket ${complaintId} was not found under your current ${accountType} account.`,
+              `ٹکٹ ${complaintId} آپ کے موجودہ ${accountLabel} اکاؤنٹ میں نہیں ملا۔`
+            )}
           </p>
           <div className="mt-5">
             <Link to={backPath}>
               <Button type="button" variant="accent" size="sm">
-                Return to My Complaints
+                {pick('Return to My Complaints', 'میری شکایات پر واپس جائیں')}
               </Button>
             </Link>
           </div>
@@ -103,11 +109,18 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
     event.preventDefault();
     const cleaned = replyMessage.trim();
     if (!cleaned) {
-      setReplyError('Please enter additional information or a message before sending.');
+      setReplyError(
+        pick(
+          'Please enter additional information or a message before sending.',
+          'بھیجنے سے پہلے براہ کرم مزید معلومات یا پیغام درج کریں۔'
+        )
+      );
       return;
     }
     if (cleaned.length < 5) {
-      setReplyError('Reply must be at least 5 characters.');
+      setReplyError(
+        pick('Reply must be at least 5 characters.', 'جواب کم از کم 5 حروف کا ہونا چاہیے۔')
+      );
       return;
     }
 
@@ -119,9 +132,16 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
     try {
       await replyToComplaint(complaint.id, cleaned);
       setReplyMessage('');
-      setReplyFeedback('Your reply has been saved to this support ticket.');
+      setReplyFeedback(
+        pick(
+          'Your reply has been saved to this support ticket.',
+          'آپ کا جواب اس سپورٹ ٹکٹ میں محفوظ کر دیا گیا ہے۔'
+        )
+      );
     } catch (err) {
-      setReplyError(err.message || 'Unable to post reply right now.');
+      setReplyError(
+        err.message || pick('Unable to post reply right now.', 'ابھی جواب بھیجا نہیں جا سکا۔')
+      );
     } finally {
       setSubmittingReply(false);
     }
@@ -134,9 +154,17 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
     setReplyFeedback('');
     try {
       await updateComplaintStatus(complaint.id, nextStatus, note);
-      setReplyFeedback(`Complaint status updated to "${nextStatus}".`);
+      setReplyFeedback(
+        pick(
+          `Complaint status updated to "${nextStatus}".`,
+          `شکایت کا اسٹیٹس "${tStatus(nextStatus, language)}" کر دیا گیا ہے۔`
+        )
+      );
     } catch (err) {
-      setReplyError(err.message || 'Unable to update ticket status right now.');
+      setReplyError(
+        err.message ||
+          pick('Unable to update ticket status right now.', 'ابھی ٹکٹ کا اسٹیٹس تبدیل نہیں ہو سکا۔')
+      );
     } finally {
       setUpdatingStatus(false);
     }
@@ -150,8 +178,8 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
           to={backPath}
           className="inline-flex items-center gap-2 text-xs font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors self-start"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Complaints &amp; Support</span>
+          <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+          <span>{pick('Back to Complaints & Support', 'شکایات اور سپورٹ پر واپس')}</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -170,7 +198,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                   )
                 }
               >
-                Mark as Resolved
+                {pick('Mark as Resolved', 'حل شدہ قرار دیں')}
               </Button>
               <Button
                 type="button"
@@ -184,7 +212,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                   )
                 }
               >
-                Close Ticket
+                {pick('Close Ticket', 'ٹکٹ بند کریں')}
               </Button>
             </>
           ) : (
@@ -201,7 +229,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                 )
               }
             >
-              Reopen Complaint
+              {pick('Reopen Complaint', 'شکایت دوبارہ کھولیں')}
             </Button>
           )}
         </div>
@@ -212,7 +240,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-sm font-bold text-[#0B192C]">
+              <span className="font-mono text-sm font-bold text-[#0B192C] ltr-isolate">
                 {complaint.id}
               </span>
               <ComplaintStatusBadge status={complaint.status} />
@@ -221,16 +249,18 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
             <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0B192C] leading-snug">
               {complaint.subject}
             </h1>
-            <p className="text-xs font-medium text-[#475569]">{complaint.category}</p>
+            <p className="text-xs font-medium text-[#475569]">
+              {tComplaintCategory(complaint.category, language)}
+            </p>
           </div>
 
-          <div className="text-left lg:text-right shrink-0 space-y-1">
+          <div className="text-start lg:text-end shrink-0 space-y-1">
             <p className="text-xs font-semibold text-[#64748B]">
-              Submitted On
+              {pick('Submitted On', 'جمع کرانے کی تاریخ')}
             </p>
             <p className="font-mono text-xs font-semibold text-[#0B192C] flex items-center lg:justify-end gap-1.5 tabular-nums">
               <Calendar className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-              <span>{complaint.submittedAt}</span>
+              <span className="ltr-isolate">{complaint.submittedAt}</span>
             </p>
           </div>
         </div>
@@ -238,7 +268,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
         {/* Metadata Grid */}
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-b border-[#E2E8F0] text-sm">
           <div>
-            <dt className="text-xs text-[#64748B]">Submitted By</dt>
+            <dt className="text-xs text-[#64748B]">{pick('Submitted By', 'جمع کنندہ')}</dt>
             <dd className="mt-1 font-semibold text-[#0B192C] truncate">
               {complaint.submittedBy || user?.name}
             </dd>
@@ -246,7 +276,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
 
           <div>
             <dt className="text-xs text-[#64748B]">
-              Organization ({accountType === 'carrier' ? 'Carrier' : 'Shipper'})
+              {pick('Organization', 'ادارہ')} ({accountLabel})
             </dt>
             <dd className="mt-1 font-semibold text-[#0B192C] truncate">
               {complaint.organizationName || user?.companyName}
@@ -254,20 +284,24 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
           </div>
 
           <div>
-            <dt className="text-xs text-[#64748B]">Related Shipment ID</dt>
+            <dt className="text-xs text-[#64748B]">
+              {pick('Related Shipment ID', 'متعلقہ شپمنٹ آئی ڈی')}
+            </dt>
             <dd className="mt-1">
               {complaint.relatedShipmentId ? (
                 <Link
                   to={`${basePath}/shipments/${complaint.relatedShipmentId}`}
                   className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-[#0B192C] hover:text-[#B47B14]"
                 >
-                  <span>{complaint.relatedShipmentId}</span>
+                  <span className="ltr-isolate">{complaint.relatedShipmentId}</span>
                   <span className="text-xs font-sans font-medium underline">
-                    View Shipment
+                    {pick('View Shipment', 'شپمنٹ دیکھیں')}
                   </span>
                 </Link>
               ) : (
-                <span className="text-sm text-[#64748B]">Not specified</span>
+                <span className="text-sm text-[#64748B]">
+                  {pick('Not specified', 'درج نہیں')}
+                </span>
               )}
             </dd>
           </div>
@@ -276,7 +310,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
         {/* Detailed Description */}
         <div className="pt-4">
           <h2 className="font-display text-xs font-semibold text-[#64748B] mb-2">
-            Detailed Description
+            {pick('Detailed Description', 'تفصیلی وضاحت')}
           </h2>
           <p className="text-sm text-[#0F1E33] leading-relaxed whitespace-pre-line">
             {complaint.description}
@@ -293,7 +327,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               <div className="flex items-center gap-2">
                 <Paperclip className="h-4 w-4 text-[#B47B14]" aria-hidden="true" />
                 <h2 className="font-display text-base font-bold text-[#0B192C]">
-                  Uploaded Attachment
+                  {pick('Uploaded Attachment', 'اپلوڈ کردہ منسلکہ')}
                 </h2>
               </div>
 
@@ -304,25 +338,28 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C] hover:text-[#B47B14]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Download File</span>
+                  <span>{pick('Download File', 'فائل ڈاؤن لوڈ کریں')}</span>
                 </a>
               ) : null}
             </div>
 
             {!attachment ? (
               <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6F8] p-5 text-center text-xs text-[#64748B]">
-                No screenshot or supporting document was attached to this complaint.
+                {pick(
+                  'No screenshot or supporting document was attached to this complaint.',
+                  'اس شکایت کے ساتھ کوئی اسکرین شاٹ یا دستاویز منسلک نہیں کی گئی۔'
+                )}
               </div>
             ) : isImageAttachment ? (
               <div className="space-y-2.5">
                 <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3 flex items-center justify-center overflow-hidden">
                   <img
                     src={safeDataUrl}
-                    alt={`Attachment ${attachment.name}`}
+                    alt={`${pick('Attachment', 'منسلکہ')} ${attachment.name}`}
                     className="max-h-80 w-auto rounded-lg object-contain"
                   />
                 </div>
-                <p className="font-mono text-xs text-[#475569]">
+                <p className="font-mono text-xs text-[#475569] ltr-isolate">
                   {attachment.name} · {attachment.sizeKb} KB
                 </p>
               </div>
@@ -337,7 +374,8 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                   />
                 </div>
                 <p className="font-mono text-xs text-[#475569]">
-                  {attachment.name} · {attachment.sizeKb} KB · PDF Document
+                  <span className="ltr-isolate">{attachment.name} · {attachment.sizeKb} KB</span> ·{' '}
+                  {pick('PDF Document', 'PDF دستاویز')}
                 </p>
               </div>
             ) : (
@@ -347,16 +385,17 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                     <FileText className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#0B192C] truncate">
+                    <p className="text-sm font-semibold text-[#0B192C] truncate ltr-isolate">
                       {attachment.name}
                     </p>
                     <p className="font-mono text-xs text-[#64748B]">
-                      {attachment.sizeKb} KB · Document attached
+                      <span className="ltr-isolate">{attachment.sizeKb} KB</span> ·{' '}
+                      {pick('Document attached', 'دستاویز منسلک')}
                     </p>
                   </div>
                 </div>
                 <span className="text-[11px] text-[#64748B] shrink-0">
-                  Inline preview unavailable
+                  {pick('Inline preview unavailable', 'براہ راست پیش نظارہ دستیاب نہیں')}
                 </span>
               </div>
             )}
@@ -368,18 +407,21 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-[#B47B14]" aria-hidden="true" />
                 <h2 className="font-display text-base font-bold text-[#0B192C]">
-                  Support Responses &amp; Follow-Up
+                  {pick('Support Responses & Follow-Up', 'سپورٹ جوابات اور فالو اپ')}
                 </h2>
               </div>
               <span className="text-[11px] text-[#64748B]">
-                Dispatch Support Thread
+                {pick('Dispatch Support Thread', 'ڈسپیچ سپورٹ سلسلہ')}
               </span>
             </div>
 
             <div className="space-y-3.5">
               {(complaint.replies || []).length === 0 ? (
                 <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-4 text-xs text-[#475569]">
-                  No support responses logged yet. Add additional details below.
+                  {pick(
+                    'No support responses logged yet. Add additional details below.',
+                    'ابھی تک سپورٹ ٹیم کا کوئی جواب درج نہیں ہوا۔ نیچے مزید تفصیل شامل کریں۔'
+                  )}
                 </div>
               ) : (
                 (complaint.replies || []).map((reply) => {
@@ -405,10 +447,13 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                               isSupport ? 'text-[#B47B14]' : 'text-[#64748B]',
                             ].join(' ')}
                           >
-                            · {isSupport ? 'Support Desk' : 'Account Holder'}
+                            ·{' '}
+                            {isSupport
+                              ? pick('Support Desk', 'سپورٹ ڈیسک')
+                              : pick('Account Holder', 'اکاؤنٹ ہولڈر')}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                        <span className="font-mono text-[11px] text-[#64748B] tabular-nums ltr-isolate">
                           {reply.time}
                         </span>
                       </div>
@@ -445,9 +490,12 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
 
               <Textarea
                 id="complaint-reply-input"
-                label="Add Additional Information / Reply"
+                label={pick('Add Additional Information / Reply', 'مزید معلومات یا جواب شامل کریں')}
                 rows={3}
-                placeholder="Share bilty numbers, updated driver notes, or follow-up details..."
+                placeholder={pick(
+                  'Share bilty numbers, updated driver notes, or follow-up details...',
+                  'بلٹی نمبر، ڈرائیور کی تازہ ہدایات یا فالو اپ تفصیلات درج کریں...'
+                )}
                 value={replyMessage}
                 onChange={(e) => {
                   setReplyMessage(e.target.value);
@@ -458,10 +506,15 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] text-[#64748B]">
-                  Replies are saved directly to your support ticket record.
+                  {pick(
+                    'Replies are saved directly to your support ticket record.',
+                    'جوابات براہ راست آپ کے سپورٹ ٹکٹ ریکارڈ میں محفوظ ہو جاتے ہیں۔'
+                  )}
                 </p>
                 <Button type="submit" variant="accent" size="sm" rightIcon={Send} disabled={submittingReply}>
-                  {submittingReply ? 'Sending...' : 'Send Reply'}
+                  {submittingReply
+                    ? pick('Sending...', 'بھیجا جا رہا ہے...')
+                    : pick('Send Reply', 'جواب بھیجیں')}
                 </Button>
               </div>
             </form>
@@ -473,23 +526,23 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
           <div className="pb-4 mb-5 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Complaint Status Timeline
+                {pick('Complaint Status Timeline', 'شکایت کے اسٹیٹس کی ٹائم لائن')}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Audit log of ticket milestones
+                {pick('Audit log of ticket milestones', 'ٹکٹ کے مراحل کا آڈٹ ریکارڈ')}
               </p>
             </div>
             <Clock className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
           </div>
 
-          <ol className="relative space-y-5 pl-6 before:absolute before:left-[8px] before:top-2 before:bottom-2 before:w-px before:bg-[#D8E0E8]">
+          <ol className="relative space-y-5 ps-6 before:absolute before:start-[8px] before:top-2 before:bottom-2 before:w-px before:bg-[#D8E0E8]">
             {(complaint.timeline || []).map((entry, idx) => {
               const isLatest = idx === (complaint.timeline || []).length - 1;
               return (
                 <li key={`${entry.status}-${entry.time}-${idx}`} className="relative">
                   <span
                     className={[
-                      'absolute -left-6 top-1 h-4 w-4 rounded-full border-2 flex items-center justify-center',
+                      'absolute -start-6 top-1 h-4 w-4 rounded-full border-2 flex items-center justify-center',
                       isLatest
                         ? 'bg-[#E0A82E] border-white'
                         : 'bg-[#F4F6F8] border-[#CBD5E1]',
@@ -501,7 +554,7 @@ export function ComplaintDetailsPage({accountType = 'shipper'}) {
                     <p className="text-xs text-[#0F1E33] leading-relaxed pt-0.5">
                       {entry.note}
                     </p>
-                    <p className="font-mono text-[11px] text-[#64748B]">{entry.time}</p>
+                    <p className="font-mono text-[11px] text-[#64748B] ltr-isolate">{entry.time}</p>
                   </div>
                 </li>
               );

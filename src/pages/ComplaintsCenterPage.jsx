@@ -22,11 +22,18 @@ import {
   Textarea,
 } from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
+import {useLanguage} from '../context/LanguageContext.jsx';
 import {
-  COMPLAINT_CATEGORIES,
   COMPLAINT_PRIORITIES,
   COMPLAINT_STATUSES,
 } from '../data/complaintsData.js';
+import {
+  getComplaintCategoryOptions,
+  tComplaintCategory,
+  tPriority,
+  tRole,
+  tStatus,
+} from '../i18n/domainLabels.js';
 
 const OPEN_STATUSES = new Set([
   'Submitted',
@@ -61,6 +68,7 @@ function isAllowedFile(file) {
 
 export function ComplaintsCenterPage({accountType = 'shipper'}) {
   const {user} = useAuth();
+  const {language, pick} = useLanguage();
   const outlet = useOutletContext() || {};
   const {
     complaints = [],
@@ -83,6 +91,11 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
 
   const basePath =
     accountType === 'carrier' ? '/dashboard/carrier' : '/dashboard/shipper';
+  const accountLabel = tRole(accountType, language);
+  const categoryOptions = useMemo(
+    () => getComplaintCategoryOptions(language),
+    [language]
+  );
 
   const suggestedShipmentIds = useMemo(() => {
     const ids = new Set();
@@ -109,10 +122,26 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
   ).length;
 
   const summaryItems = [
-    {label: 'Total Complaints', value: totalCount, detail: 'Recorded for this account'},
-    {label: 'Open Complaints', value: openCount, detail: 'Submitted, review, or awaiting reply'},
-    {label: 'In Progress', value: inProgressCount, detail: 'Under active review'},
-    {label: 'Resolved', value: resolvedCount, detail: 'Resolved & closed tickets'},
+    {
+      label: pick('Total Complaints', 'کل شکایات'),
+      value: totalCount,
+      detail: pick('Recorded for this account', 'اس اکاؤنٹ میں درج شدہ'),
+    },
+    {
+      label: pick('Open Complaints', 'کھلی شکایات'),
+      value: openCount,
+      detail: pick('Submitted, review, or awaiting reply', 'جمع شدہ، زیر غور یا جواب کے منتظر'),
+    },
+    {
+      label: pick('In Progress', 'کارروائی جاری'),
+      value: inProgressCount,
+      detail: pick('Under active review', 'فعال جانچ کے تحت'),
+    },
+    {
+      label: pick('Resolved', 'حل شدہ'),
+      value: resolvedCount,
+      detail: pick('Resolved & closed tickets', 'حل اور بند کردہ ٹکٹس'),
+    },
   ];
 
   const filteredComplaints = useMemo(() => {
@@ -154,8 +183,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
     if (!isAllowedFile(file)) {
       setErrors((prev) => ({
         ...prev,
-        attachment:
+        attachment: pick(
           'Unsupported file format. Upload PNG, JPG, WebP, PDF, TXT, or Word documents.',
+          'غیر تعاون یافتہ فائل فارمیٹ۔ PNG، JPG، WebP، PDF، TXT یا Word دستاویز اپلوڈ کریں۔'
+        ),
       }));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -164,8 +195,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
     if (file.size > MAX_ATTACHMENT_BYTES) {
       setErrors((prev) => ({
         ...prev,
-        attachment:
+        attachment: pick(
           'File is larger than 1.5 MB. Please select a smaller screenshot or document.',
+          'فائل 1.5 MB سے بڑی ہے۔ براہ کرم چھوٹا اسکرین شاٹ یا دستاویز منتخب کریں۔'
+        ),
       }));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -185,7 +218,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
     reader.onerror = () => {
       setErrors((prev) => ({
         ...prev,
-        attachment: 'Could not read the selected file. Please try another file.',
+        attachment: pick(
+          'Could not read the selected file. Please try another file.',
+          'منتخب فائل پڑھی نہیں جا سکی۔ براہ کرم دوسری فائل منتخب کریں۔'
+        ),
       }));
     };
     reader.readAsDataURL(file);
@@ -194,34 +230,56 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
   function validateForm() {
     const nextErrors = {};
     if (!form.category) {
-      nextErrors.category = 'Please choose a complaint category.';
+      nextErrors.category = pick(
+        'Please choose a complaint category.',
+        'براہ کرم شکایت کی قسم منتخب کریں۔'
+      );
     }
 
     const cleanSubject = form.subject.trim();
     if (!cleanSubject) {
-      nextErrors.subject = 'Please enter a short summary subject.';
+      nextErrors.subject = pick(
+        'Please enter a short summary subject.',
+        'براہ کرم مختصر عنوان درج کریں۔'
+      );
     } else if (cleanSubject.length < 5) {
-      nextErrors.subject = 'Subject must be at least 5 characters long.';
+      nextErrors.subject = pick(
+        'Subject must be at least 5 characters long.',
+        'عنوان کم از کم 5 حروف کا ہونا ضروری ہے۔'
+      );
     } else if (cleanSubject.length > 120) {
-      nextErrors.subject = 'Subject cannot exceed 120 characters.';
+      nextErrors.subject = pick(
+        'Subject cannot exceed 120 characters.',
+        'عنوان 120 حروف سے زیادہ نہیں ہو سکتا۔'
+      );
     }
 
     const cleanDescription = form.description.trim();
     if (!cleanDescription) {
-      nextErrors.description = 'Please describe the issue in detail.';
+      nextErrors.description = pick(
+        'Please describe the issue in detail.',
+        'براہ کرم مسئلے کی تفصیل بیان کریں۔'
+      );
     } else if (cleanDescription.length < 15) {
-      nextErrors.description =
-        'Detailed description must be at least 15 characters so support can review it.';
+      nextErrors.description = pick(
+        'Detailed description must be at least 15 characters so support can review it.',
+        'تفصیلی وضاحت کم از کم 15 حروف کی ہونی چاہیے تاکہ سپورٹ ٹیم جائزہ لے سکے۔'
+      );
     }
 
     if (!COMPLAINT_PRIORITIES.includes(form.priority)) {
-      nextErrors.priority = 'Select a valid priority level.';
+      nextErrors.priority = pick(
+        'Select a valid priority level.',
+        'درست ترجیحی سطح منتخب کریں۔'
+      );
     }
 
     const cleanShipment = form.relatedShipmentId.trim();
     if (cleanShipment && !/^[A-Za-z0-9-]+$/.test(cleanShipment)) {
-      nextErrors.relatedShipmentId =
-        'Shipment ID may only include letters, numbers, and hyphens (e.g., LD-9405).';
+      nextErrors.relatedShipmentId = pick(
+        'Shipment ID may only include letters, numbers, and hyphens (e.g., LD-9405).',
+        'شپمنٹ آئی ڈی میں صرف انگریزی حروف، نمبر اور ہائفن (-) استعمال کریں (مثلاً LD-9405)۔'
+      );
     }
 
     return nextErrors;
@@ -232,7 +290,12 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
     const nextErrors = validateForm();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
-      setBannerError('Please fix the highlighted fields before submitting your complaint.');
+      setBannerError(
+        pick(
+          'Please fix the highlighted fields before submitting your complaint.',
+          'شکایت جمع کرانے سے پہلے نمایاں کردہ خانے درست کریں۔'
+        )
+      );
       return;
     }
 
@@ -258,7 +321,9 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       setShowForm(false);
       setStatusFilter('All');
     } catch (err) {
-      setBannerError(err.message || 'Unable to submit complaint right now.');
+      setBannerError(
+        err.message || pick('Unable to submit complaint right now.', 'ابھی شکایت جمع نہیں ہو سکی۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -270,11 +335,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-            Complaints &amp; Support Center
+            {pick('Complaints & Support Center', 'شکایات اور سپورٹ سینٹر')}
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Log shipment disputes, billing inquiries, or platform issues for{' '}
-            {user?.companyName || user?.name || 'your account'}.
+            {pick(
+              `Log shipment disputes, billing inquiries, or platform issues for ${user?.companyName || user?.name || 'your account'}.`,
+              `${user?.companyName || user?.name || 'اپنے اکاؤنٹ'} کے لیے شپمنٹ تنازعات، بلنگ استفسارات یا پلیٹ فارم مسائل درج کریں۔`
+            )}
           </p>
         </div>
 
@@ -289,7 +356,9 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
             setErrors({});
           }}
         >
-          {showForm ? 'Close Complaint Form' : 'Submit New Complaint'}
+          {showForm
+            ? pick('Close Complaint Form', 'شکایت فارم بند کریں')
+            : pick('Submit New Complaint', 'نئی شکایت درج کریں')}
         </Button>
       </div>
 
@@ -300,9 +369,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
       >
         <AlertCircle className="h-4 w-4 text-[#B47B14] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
-          <span className="font-bold text-[#0B192C]">Support Desk:</span> Complaints, uploaded
-          attachments, and follow-up replies are recorded directly under your {accountType} account
-          for corridor review and resolution tracking.
+          <span className="font-bold text-[#0B192C]">
+            {pick('Support Desk:', 'سپورٹ ڈیسک:')}
+          </span>{' '}
+          {pick(
+            `Complaints, uploaded attachments, and follow-up replies are recorded directly under your ${accountType} account for corridor review and resolution tracking.`,
+            `شکایات، اپلوڈ کردہ منسلکات اور جوابی پیغامات کوریڈور جائزے اور حل کے لیے براہ راست آپ کے ${accountLabel} اکاؤنٹ میں محفوظ ہوتے ہیں۔`
+          )}
         </p>
       </div>
 
@@ -311,7 +384,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
         {summaryItems.map((item) => (
           <div key={item.label} className="px-5 py-4 transition-colors hover:bg-[#FAFBFD]">
             <p className="text-xs font-semibold text-[#64748B]">{item.label}</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#0B192C] tabular-nums">
+            <p className="mt-1 font-display text-2xl font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
               {item.value}
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">{item.detail}</p>
@@ -329,10 +402,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
             <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <p className="font-bold text-[#0B192C]">
-                Complaint {createdComplaint.id} Submitted
+                {pick('Complaint', 'شکایت')}{' '}
+                <span className="font-mono ltr-isolate">{createdComplaint.id}</span>{' '}
+                {pick('Submitted', 'جمع ہو گئی')}
               </p>
               <p className="mt-0.5 text-xs text-[#475569]">
-                {createdComplaint.category} · {createdComplaint.subject}
+                {tComplaintCategory(createdComplaint.category, language)} ·{' '}
+                {createdComplaint.subject}
               </p>
             </div>
           </div>
@@ -340,13 +416,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           <div className="flex items-center gap-3 shrink-0">
             <Link to={`${basePath}/complaints/${createdComplaint.id}`}>
               <Button type="button" variant="accent" size="sm" rightIcon={ArrowRight}>
-                View Complaint Details
+                {pick('View Complaint Details', 'شکایت کی تفصیل دیکھیں')}
               </Button>
             </Link>
             <button
               type="button"
               onClick={() => setCreatedComplaint(null)}
-              aria-label="Dismiss confirmation"
+              aria-label={pick('Dismiss confirmation', 'تصدیقی پیغام بند کریں')}
               className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-white hover:text-[#0B192C] transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -361,14 +437,17 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           <div className="pb-4 mb-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Submit a New Complaint
+                {pick('Submit a New Complaint', 'نئی شکایت جمع کرائیں')}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Provide complete details so the issue can be tracked cleanly in your history.
+                {pick(
+                  'Provide complete details so the issue can be tracked cleanly in your history.',
+                  'مکمل تفصیلات فراہم کریں تاکہ آپ کے ریکارڈ میں مسئلے کی درست پیروی ہو سکے۔'
+                )}
               </p>
             </div>
             <span className="text-[11px] font-mono font-bold text-[#B47B14] self-start sm:self-auto">
-              Account: {accountType === 'carrier' ? 'Carrier' : 'Shipper'}
+              {pick('Account:', 'اکاؤنٹ:')} {accountLabel}
             </span>
           </div>
 
@@ -386,10 +465,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Select
                 id="complaint-category"
-                label="Complaint Category"
+                label={pick('Complaint Category', 'شکایت کی قسم')}
                 required
-                options={COMPLAINT_CATEGORIES}
-                placeholder="Select issue category"
+                options={categoryOptions}
+                placeholder={pick('Select issue category', 'مسئلے کی قسم منتخب کریں')}
                 value={form.category}
                 onChange={(e) => updateField('category', e.target.value)}
                 error={errors.category}
@@ -397,11 +476,11 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
 
               <div>
                 <p className="text-[13px] font-semibold text-[#1E293B] mb-1.5">
-                  Priority <span className="text-[#B45309]">*</span>
+                  {pick('Priority', 'ترجیح')} <span className="text-[#B45309]">*</span>
                 </p>
                 <div
                   role="radiogroup"
-                  aria-label="Complaint priority"
+                  aria-label={pick('Complaint priority', 'شکایت کی ترجیح')}
                   className="grid grid-cols-3 gap-2"
                 >
                   {COMPLAINT_PRIORITIES.map((level) => {
@@ -420,7 +499,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                             : 'bg-white border-[#CBD5E1] text-[#475569] hover:text-[#0B192C] hover:border-[#94A3B8]',
                         ].join(' ')}
                       >
-                        {level}
+                        {tPriority(level, language)}
                       </button>
                     );
                   })}
@@ -432,9 +511,12 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
 
               <Input
                 id="complaint-subject"
-                label="Subject"
+                label={pick('Subject', 'عنوان')}
                 required
-                placeholder="e.g., Delayed unloading gate approval at Karachi terminal"
+                placeholder={pick(
+                  'e.g., Delayed unloading gate approval at Karachi terminal',
+                  'مثلاً کراچی ٹرمینل پر ان لوڈنگ گیٹ منظوری میں تاخیر'
+                )}
                 value={form.subject}
                 onChange={(e) => updateField('subject', e.target.value)}
                 error={errors.subject}
@@ -443,7 +525,8 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               <div>
                 <Input
                   id="complaint-shipment-id"
-                  label="Related Shipment ID (Optional)"
+                  label={pick('Related Shipment ID (Optional)', 'متعلقہ شپمنٹ آئی ڈی (اختیاری)')}
+                  dir="ltr"
                   placeholder="e.g., LD-9405 or BK-3301"
                   value={form.relatedShipmentId}
                   onChange={(e) => updateField('relatedShipmentId', e.target.value)}
@@ -451,13 +534,15 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 />
                 {suggestedShipmentIds.length > 0 ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-[#64748B]">Quick fill:</span>
+                    <span className="text-[11px] text-[#64748B]">
+                      {pick('Quick fill:', 'فوری اندراج:')}
+                    </span>
                     {suggestedShipmentIds.map((id) => (
                       <button
                         key={id}
                         type="button"
                         onClick={() => updateField('relatedShipmentId', id)}
-                        className="px-2 py-0.5 rounded-md border border-[#D8E0E8] bg-[#F4F6F8] hover:border-[#0B192C] text-[11px] font-mono text-[#475569] hover:text-[#0B192C] transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded-md border border-[#D8E0E8] bg-[#F4F6F8] hover:border-[#0B192C] text-[11px] font-mono text-[#475569] hover:text-[#0B192C] transition-colors cursor-pointer ltr-isolate"
                       >
                         {id}
                       </button>
@@ -469,10 +554,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               <div className="md:col-span-2">
                 <Textarea
                   id="complaint-description"
-                  label="Detailed Description"
+                  label={pick('Detailed Description', 'تفصیلی وضاحت')}
                   required
                   rows={4}
-                  placeholder="Include dates, cities, shipment references, or exact steps so the issue is clearly documented..."
+                  placeholder={pick(
+                    'Include dates, cities, shipment references, or exact steps so the issue is clearly documented...',
+                    'تاریخیں، شہر، شپمنٹ ریفرنس یا مکمل صورتحال درج کریں تاکہ مسئلہ واضح طور پر ریکارڈ ہو سکے...'
+                  )}
                   value={form.description}
                   onChange={(e) => updateField('description', e.target.value)}
                   error={errors.description}
@@ -482,7 +570,10 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               {/* Optional Attachment Upload */}
               <div className="md:col-span-2">
                 <p className="text-[13px] font-semibold text-[#1E293B] mb-1.5">
-                  Attachment (Optional Screenshots or Documents)
+                  {pick(
+                    'Attachment (Optional Screenshots or Documents)',
+                    'منسلکہ (اختیاری اسکرین شاٹس یا دستاویزات)'
+                  )}
                 </p>
 
                 {!attachment ? (
@@ -496,15 +587,18 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-[#0B192C]">
-                          Attach screenshot, bilty copy, or document
+                          {pick(
+                            'Attach screenshot, bilty copy, or document',
+                            'اسکرین شاٹ، بلٹی کاپی یا دستاویز منسلک کریں'
+                          )}
                         </p>
                         <p className="text-xs text-[#64748B] mt-0.5">
-                          PNG, JPG, WebP, PDF, TXT, DOC/DOCX · Max 1.5 MB
+                          <span className="ltr-isolate">PNG, JPG, WebP, PDF, TXT, DOC/DOCX · Max 1.5 MB</span>
                         </p>
                       </div>
                     </div>
                     <span className="inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0B192C] whitespace-nowrap shrink-0">
-                      Choose File
+                      {pick('Choose File', 'فائل منتخب کریں')}
                     </span>
                     <input
                       ref={fileInputRef}
@@ -524,7 +618,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       ) ? (
                         <img
                           src={attachment.dataUrl}
-                          alt={`Preview of ${attachment.name}`}
+                          alt={pick(`Preview of ${attachment.name}`, `${attachment.name} کا پیش نظارہ`)}
                           className="h-14 w-18 rounded-lg object-cover border border-[#D8E0E8] shrink-0"
                         />
                       ) : (
@@ -533,11 +627,12 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                         </span>
                       )}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#0B192C] truncate">
+                        <p className="text-sm font-semibold text-[#0B192C] truncate ltr-isolate">
                           {attachment.name}
                         </p>
                         <p className="font-mono text-xs text-[#64748B] tabular-nums mt-0.5">
-                          {attachment.sizeKb} KB · Attached
+                          <span className="ltr-isolate">{attachment.sizeKb} KB</span> ·{' '}
+                          {pick('Attached', 'منسلک')}
                         </p>
                       </div>
                     </div>
@@ -549,7 +644,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       leftIcon={Trash2}
                       onClick={clearAttachment}
                     >
-                      Remove
+                      {pick('Remove', 'ہٹائیں')}
                     </Button>
                   </div>
                 )}
@@ -574,10 +669,12 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                   setBannerError('');
                 }}
               >
-                Reset
+                {pick('Reset', 'ری سیٹ')}
               </Button>
               <Button type="submit" variant="accent" size="md" rightIcon={ArrowRight} disabled={submitting}>
-                {submitting ? 'Submitting...' : 'Submit Complaint'}
+                {submitting
+                  ? pick('Submitting...', 'جمع ہو رہا ہے...')
+                  : pick('Submit Complaint', 'شکایت جمع کرائیں')}
               </Button>
             </div>
           </form>
@@ -590,25 +687,28 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                My Complaints
+                {pick('My Complaints', 'میری شکایات')}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Showing tickets submitted under your {accountType} account
+                {pick(
+                  `Showing tickets submitted under your ${accountType} account`,
+                  `آپ کے ${accountLabel} اکاؤنٹ کے تحت درج کردہ ٹکٹس دکھائے جا رہے ہیں`
+                )}
               </p>
             </div>
 
             <div className="relative">
               <Search
-                className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="h-3.5 w-3.5 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search ID, subject, shipment..."
-                aria-label="Search complaints"
-                className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-[#F4F6F8] pl-8 pr-3 text-sm text-[#0F1E33] placeholder:text-[#64748B] transition-all duration-150 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
+                placeholder={pick('Search ID, subject, shipment...', 'آئی ڈی، عنوان، شپمنٹ تلاش کریں...')}
+                aria-label={pick('Search complaints', 'شکایات تلاش کریں')}
+                className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-[#F4F6F8] ps-8 pe-3 text-sm text-[#0F1E33] placeholder:text-[#64748B] transition-all duration-150 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 focus:outline-none"
               />
             </div>
           </div>
@@ -616,7 +716,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           {/* Status Filter Tabs */}
           <div
             role="group"
-            aria-label="Filter complaints by status"
+            aria-label={pick('Filter complaints by status', 'اسٹیٹس کے لحاظ سے شکایات فلٹر کریں')}
             className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-lg self-start"
           >
             {['All', ...COMPLAINT_STATUSES].map((tab) => (
@@ -631,7 +731,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                     : 'text-[#475569] hover:text-[#0B192C] hover:bg-white',
                 ].join(' ')}
               >
-                {tab}
+                {tab === 'All' ? pick('All', 'تمام') : tStatus(tab, language)}
               </button>
             ))}
           </div>
@@ -640,10 +740,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
         {filteredComplaints.length === 0 ? (
           <div className="p-10 text-center">
             <p className="font-display text-base font-bold text-[#0B192C]">
-              No matching complaints found
+              {pick('No matching complaints found', 'کوئی مماثل شکایت نہیں ملی')}
             </p>
             <p className="mt-1 text-sm text-[#64748B]">
-              Try another status filter or submit a new support complaint.
+              {pick(
+                'Try another status filter or submit a new support complaint.',
+                'کوئی اور اسٹیٹس فلٹر آزمائیں یا نئی سپورٹ شکایت درج کریں۔'
+              )}
             </p>
             <div className="mt-5 flex justify-center gap-3">
               <Button
@@ -655,7 +758,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                   setSearchQuery('');
                 }}
               >
-                Reset Filters
+                {pick('Reset Filters', 'فلٹرز صاف کریں')}
               </Button>
               <Button
                 type="button"
@@ -663,7 +766,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                 size="sm"
                 onClick={() => setShowForm(true)}
               >
-                Submit New Complaint
+                {pick('Submit New Complaint', 'نئی شکایت درج کریں')}
               </Button>
             </div>
           </div>
@@ -671,16 +774,16 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
           <>
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-start border-collapse">
                 <thead>
                   <tr className="border-b border-[#D8E0E8] bg-[#F4F6F8] text-xs font-bold text-[#0B192C]">
-                    <th className="py-2.5 px-4 whitespace-nowrap">Complaint ID</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Subject</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Category</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Submission Date</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Priority</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
-                    <th className="py-2.5 px-4 text-right whitespace-nowrap">Action</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Complaint ID', 'شکایت آئی ڈی')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Subject', 'عنوان')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Category', 'قسم')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Submission Date', 'جمع کرانے کی تاریخ')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Priority', 'ترجیح')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Status', 'حیثیت')}</th>
+                    <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Action', 'عمل')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] text-sm">
@@ -690,7 +793,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       className="hover:bg-[#F4F6F8]/70 transition-colors"
                     >
                       <td className="py-2.5 px-4 font-mono text-xs font-bold text-[#0B192C] whitespace-nowrap tabular-nums">
-                        {complaint.id}
+                        <span className="ltr-isolate">{complaint.id}</span>
                       </td>
                       <td className="py-2.5 px-4 max-w-[300px]">
                         <Link
@@ -701,15 +804,16 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                         </Link>
                         {complaint.relatedShipmentId ? (
                           <span className="mt-0.5 inline-block font-mono text-[11px] text-[#64748B]">
-                            Shipment: {complaint.relatedShipmentId}
+                            {pick('Shipment:', 'شپمنٹ:')}{' '}
+                            <span className="ltr-isolate">{complaint.relatedShipmentId}</span>
                           </span>
                         ) : null}
                       </td>
                       <td className="py-2.5 px-4 text-xs text-[#475569] whitespace-nowrap">
-                        {complaint.category}
+                        {tComplaintCategory(complaint.category, language)}
                       </td>
                       <td className="py-2.5 px-4 font-mono text-xs text-[#475569] whitespace-nowrap tabular-nums">
-                        {complaint.submittedAt}
+                        <span className="ltr-isolate">{complaint.submittedAt}</span>
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         <ComplaintPriorityBadge priority={complaint.priority} />
@@ -717,13 +821,13 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         <ComplaintStatusBadge status={complaint.status} />
                       </td>
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-end whitespace-nowrap">
                         <Link
                           to={`${basePath}/complaints/${complaint.id}`}
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C] hover:text-[#B47B14]"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>View Details</span>
+                          <span>{pick('View Details', 'تفصیل دیکھیں')}</span>
                         </Link>
                       </td>
                     </tr>
@@ -737,7 +841,7 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
               {filteredComplaints.map((complaint) => (
                 <div key={complaint.id} className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#0B192C]">
+                    <span className="font-mono text-xs font-bold text-[#0B192C] ltr-isolate">
                       {complaint.id}
                     </span>
                     <ComplaintStatusBadge status={complaint.status} />
@@ -750,14 +854,16 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                     >
                       {complaint.subject}
                     </Link>
-                    <p className="mt-0.5 text-xs text-[#475569]">{complaint.category}</p>
+                    <p className="mt-0.5 text-xs text-[#475569]">
+                      {tComplaintCategory(complaint.category, language)}
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div className="flex items-center gap-2">
                       <ComplaintPriorityBadge priority={complaint.priority} />
                       {complaint.relatedShipmentId ? (
-                        <span className="font-mono text-[11px] text-[#64748B]">
+                        <span className="font-mono text-[11px] text-[#64748B] ltr-isolate">
                           {complaint.relatedShipmentId}
                         </span>
                       ) : null}
@@ -766,13 +872,14 @@ export function ComplaintsCenterPage({accountType = 'shipper'}) {
                       to={`${basePath}/complaints/${complaint.id}`}
                       className="inline-flex items-center gap-1 text-xs font-bold text-[#0B192C]"
                     >
-                      <span>View Details</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{pick('View Details', 'تفصیل دیکھیں')}</span>
+                      <ArrowRight className="h-3.5 w-3.5 pd-rtl-flip" aria-hidden="true" />
                     </Link>
                   </div>
 
                   <p className="font-mono text-[11px] text-[#64748B]">
-                    Submitted: {complaint.submittedAt}
+                    {pick('Submitted:', 'جمع کرایا گیا:')}{' '}
+                    <span className="ltr-isolate">{complaint.submittedAt}</span>
                   </p>
                 </div>
               ))}

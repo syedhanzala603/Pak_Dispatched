@@ -1,17 +1,23 @@
 import {Link} from 'react-router-dom';
 import {Truck} from 'lucide-react';
-import {FEATURED_CORRIDORS} from '../../data/freightData.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {getFeaturedCorridors} from '../../i18n/freightContent.js';
 import {BRAND, NAV_LINKS} from '../../styles/tokens.js';
+import {LanguageToggle} from '../ui/LanguageToggle.jsx';
 
-const TERMINAL_LOCATIONS = [
-  {city: 'Karachi Operations Desk', detail: 'Suite 402, Trade Centre, SITE Industrial Area'},
-  {city: 'Lahore Dispatch Office', detail: 'Plot 19, Sundar Logistics Park, Raiwind Road'},
-  {city: 'Islamabad Terminal', detail: 'Dry Port Road, Sector I-10/3'},
-  {city: 'Faisalabad & Multan', detail: 'M-3 Industrial Zone & M-5 Freight Park'},
-];
+const NAV_KEY_MAP = {
+  '/about': 'nav.about',
+  '/find-loads': 'nav.findLoads',
+  '/for-businesses': 'nav.forBusinesses',
+  '/track': 'nav.track',
+  '/contact': 'nav.contact',
+};
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const {language, t} = useLanguage();
+  const corridors = getFeaturedCorridors(language);
+  const terminals = t('footer.terminals');
 
   return (
     <footer className="bg-[#0B192C] text-white border-t border-[#223650]">
@@ -24,27 +30,32 @@ export function Footer() {
                 <Truck className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="font-display text-lg font-bold tracking-tight">
-                {BRAND.name}
+                {t('brandName')}
               </span>
             </Link>
 
             <p className="text-sm text-[#CBD5E1] leading-relaxed max-w-sm">
-              Digital freight marketplace connecting commercial shippers and independent road
-              carriers across Pakistan without owning a truck fleet.
+              {t('footer.tagline')}
             </p>
 
             <div className="pt-1 space-y-1 text-xs text-[#CBD5E1]">
               <p>
-                Dispatch Desk:{' '}
+                {t('footer.dispatchDesk')}{' '}
                 <a
                   href={`mailto:${BRAND.supportEmail}`}
-                  className="text-white hover:text-[#E0A82E] transition-colors"
+                  className="text-white hover:text-[#E0A82E] transition-colors ltr-isolate"
                 >
                   {BRAND.supportEmail}
                 </a>
               </p>
               <p className="tabular-nums">
-                Operations Line: <span className="text-white">{BRAND.supportPhone}</span>
+                {t('footer.operationsLine')}{' '}
+                <a
+                  href={`tel:${BRAND.supportPhone}`}
+                  className="text-white hover:text-[#E0A82E] transition-colors ltr-isolate"
+                >
+                  {BRAND.supportPhone}
+                </a>
               </p>
             </div>
           </div>
@@ -52,12 +63,12 @@ export function Footer() {
           {/* Marketplace Navigation */}
           <div className="lg:col-span-2">
             <h3 className="font-display text-xs font-semibold tracking-wide text-white">
-              Marketplace
+              {t('footer.marketplace')}
             </h3>
             <ul className="mt-3.5 space-y-2.5">
               <li>
                 <Link to="/" className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors">
-                  Home
+                  {t('footer.home')}
                 </Link>
               </li>
               <li>
@@ -65,7 +76,7 @@ export function Footer() {
                   to="/#how-it-works"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  How It Works
+                  {t('footer.howItWorks')}
                 </Link>
               </li>
               {NAV_LINKS.map((link) => (
@@ -74,7 +85,7 @@ export function Footer() {
                     to={link.to}
                     className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                   >
-                    {link.label}
+                    {NAV_KEY_MAP[link.to] ? t(NAV_KEY_MAP[link.to]) : link.label}
                   </Link>
                 </li>
               ))}
@@ -83,7 +94,7 @@ export function Footer() {
                   to="/about#benefits"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Platform Benefits
+                  {t('footer.platformBenefits')}
                 </Link>
               </li>
               <li>
@@ -91,7 +102,7 @@ export function Footer() {
                   to="/about#policies"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Fee &amp; SLA Policies
+                  {t('footer.feeSlaPolicies')}
                 </Link>
               </li>
             </ul>
@@ -100,7 +111,7 @@ export function Footer() {
           {/* Account Access & Core Lanes */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-xs font-semibold tracking-wide text-white">
-              Portals &amp; Lanes
+              {t('footer.portalsLanes')}
             </h3>
             <ul className="mt-3.5 space-y-2.5">
               <li>
@@ -108,7 +119,7 @@ export function Footer() {
                   to="/sign-in"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Sign In
+                  {t('footer.signIn')}
                 </Link>
               </li>
               <li>
@@ -116,7 +127,7 @@ export function Footer() {
                   to="/sign-up?type=shipper"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Register as Shipper
+                  {t('footer.registerShipper')}
                 </Link>
               </li>
               <li>
@@ -124,7 +135,7 @@ export function Footer() {
                   to="/become-carrier"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Join as a Carrier
+                  {t('footer.joinCarrier')}
                 </Link>
               </li>
               <li>
@@ -132,14 +143,14 @@ export function Footer() {
                   to="/admin"
                   className="text-sm text-[#CBD5E1] hover:text-[#E0A82E] transition-colors"
                 >
-                  Admin Portal
+                  {t('footer.adminPortal')}
                 </Link>
               </li>
               <li className="pt-2">
                 <p className="font-display text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Major Routes
+                  {t('footer.majorRoutes')}
                 </p>
-                {FEATURED_CORRIDORS.slice(0, 3).map((corridor) => (
+                {corridors.slice(0, 3).map((corridor) => (
                   <p key={corridor.id} className="text-xs text-[#CBD5E1] leading-relaxed">
                     {corridor.route}
                   </p>
@@ -151,10 +162,10 @@ export function Footer() {
           {/* Regional Desks */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-xs font-semibold tracking-wide text-white">
-              Regional Coverage
+              {t('footer.regionalCoverage')}
             </h3>
             <ul className="mt-3.5 space-y-2.5">
-              {TERMINAL_LOCATIONS.map((item) => (
+              {(Array.isArray(terminals) ? terminals : []).map((item) => (
                 <li key={item.city}>
                   <p className="text-xs font-semibold text-white">{item.city}</p>
                   <p className="text-xs text-[#94A3B8] leading-snug">{item.detail}</p>
@@ -167,21 +178,23 @@ export function Footer() {
         {/* Legal / Governance Bar */}
         <div className="mt-10 pt-6 border-t border-[#223650] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#94A3B8]">
           <p>
-            © {currentYear} {BRAND.name}. All rights reserved.
+            © {currentYear} {t('brandName')}. {t('footer.copyright')}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/about" className="hover:text-[#E0A82E] transition-colors">
-              About Us
+              {t('footer.aboutUs')}
             </Link>
             <Link to="/about#benefits" className="hover:text-[#E0A82E] transition-colors">
-              Shipper &amp; Carrier Benefits
+              {t('footer.benefitsLink')}
             </Link>
             <Link to="/about#policies" className="hover:text-[#E0A82E] transition-colors">
-              Escrow, KYC &amp; Delay SLA Policies
+              {t('footer.policiesLink')}
             </Link>
+            <LanguageToggle dark compact />
           </div>
         </div>
       </div>
     </footer>
   );
 }
+

@@ -15,6 +15,9 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'PakDispatched');
+  }
 
   const currentUser = auth.currentUser;
   if (currentUser) {
@@ -26,6 +29,7 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
 
   const response = await fetch(path, {
     ...options,
+    credentials: 'include',
     headers,
   });
 

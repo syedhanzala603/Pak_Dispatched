@@ -4,10 +4,12 @@ import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select} from '../../components/ui/index.js';
 import {AccountPasswordCard} from '../../components/auth/AccountPasswordCard.jsx';
 import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
-import {SHIPPER_CITIES} from '../../data/shipperData.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {getShipperCityOptions} from '../../i18n/domainLabels.js';
 
 export function ShipperProfilePage() {
   const [searchParams] = useSearchParams();
+  const {language, pick} = useLanguage();
   const {profile, updateProfile} = useOutletContext();
   const [form, setForm] = useState(profile);
   const [errors, setErrors] = useState({});
@@ -23,6 +25,7 @@ export function ShipperProfilePage() {
   const [savingPrefs, setSavingPrefs] = useState(false);
   const settingsRef = useRef(null);
   const isSettingsFocus = searchParams.get('section') === 'settings';
+  const cityOptions = getShipperCityOptions(language);
 
   useEffect(() => {
     setForm(profile);
@@ -50,17 +53,23 @@ export function ShipperProfilePage() {
   async function handleSave(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!form.businessName.trim()) nextErrors.businessName = 'Enter business name.';
-    if (!form.contactPerson.trim()) nextErrors.contactPerson = 'Enter contact person.';
+    if (!form.businessName.trim()) {
+      nextErrors.businessName = pick('Enter business name.', 'کاروبار کا نام درج کریں۔');
+    }
+    if (!form.contactPerson.trim()) {
+      nextErrors.contactPerson = pick('Enter contact person.', 'رابطہ کار کا نام درج کریں۔');
+    }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = 'Enter a valid business email.';
+      nextErrors.email = pick('Enter a valid business email.', 'درست کاروباری ای میل درج کریں۔');
     }
     const digits = form.phone.replace(/[\s\-+()]/g, '');
     if (!form.phone.trim() || !/^(92|0)?3\d{9}$|^\d{10,13}$/.test(digits)) {
-      nextErrors.phone = 'Enter a valid Pakistani phone number.';
+      nextErrors.phone = pick('Enter a valid Pakistani phone number.', 'درست پاکستانی فون نمبر درج کریں۔');
     }
-    if (!form.city) nextErrors.city = 'Select city.';
-    if (!form.businessAddress.trim()) nextErrors.businessAddress = 'Enter business address.';
+    if (!form.city) nextErrors.city = pick('Select city.', 'شہر منتخب کریں۔');
+    if (!form.businessAddress.trim()) {
+      nextErrors.businessAddress = pick('Enter business address.', 'کاروباری پتہ درج کریں۔');
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -91,10 +100,13 @@ export function ShipperProfilePage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-          Business Profile
+          {pick('Business Profile', 'کاروباری پروفائل')}
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Manage your shipper contact details, default dispatch address, and workspace settings.
+          {pick(
+            'Manage your shipper contact details, default dispatch address, and workspace settings.',
+            'اپنے شپر رابطے کی تفصیلات، بنیادی ڈسپیچ پتہ اور ورک اسپیس سیٹنگز منظم کریں۔'
+          )}
         </p>
       </div>
 
@@ -107,7 +119,7 @@ export function ShipperProfilePage() {
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-[#0B192C]">
-                Shipper profile saved to your account.
+                {pick('Shipper profile saved to your account.', 'شپر پروفائل آپ کے اکاؤنٹ میں محفوظ ہو گئی ہے۔')}
               </span>
             </div>
           ) : null}
@@ -115,7 +127,7 @@ export function ShipperProfilePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Input
               id="profile-business-name"
-              label="Business Name"
+              label={pick('Business Name', 'کاروبار کا نام')}
               required
               value={form.businessName}
               onChange={(e) => updateField('businessName', e.target.value)}
@@ -124,7 +136,7 @@ export function ShipperProfilePage() {
 
             <Input
               id="profile-contact-person"
-              label="Contact Person"
+              label={pick('Contact Person', 'رابطہ کار')}
               required
               value={form.contactPerson}
               onChange={(e) => updateField('contactPerson', e.target.value)}
@@ -134,7 +146,8 @@ export function ShipperProfilePage() {
             <Input
               id="profile-email"
               type="email"
-              label="Email"
+              dir="ltr"
+              label={pick('Email', 'ای میل')}
               required
               value={form.email}
               onChange={(e) => updateField('email', e.target.value)}
@@ -144,7 +157,8 @@ export function ShipperProfilePage() {
             <Input
               id="profile-phone"
               type="tel"
-              label="Phone Number"
+              dir="ltr"
+              label={pick('Phone Number', 'فون نمبر')}
               required
               value={form.phone}
               onChange={(e) => updateField('phone', e.target.value)}
@@ -153,9 +167,9 @@ export function ShipperProfilePage() {
 
             <Select
               id="profile-city"
-              label="Primary City"
+              label={pick('Primary City', 'بنیادی شہر')}
               required
-              options={SHIPPER_CITIES}
+              options={cityOptions}
               value={form.city}
               onChange={(e) => updateField('city', e.target.value)}
               error={errors.city}
@@ -163,7 +177,7 @@ export function ShipperProfilePage() {
 
             <Input
               id="profile-address"
-              label="Business Address"
+              label={pick('Business Address', 'کاروباری پتہ')}
               required
               value={form.businessAddress}
               onChange={(e) => updateField('businessAddress', e.target.value)}
@@ -173,7 +187,9 @@ export function ShipperProfilePage() {
 
           <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
             <Button type="submit" variant="accent" disabled={savingProfile} leftIcon={Save}>
-              {savingProfile ? 'Saving...' : 'Save Profile Changes'}
+              {savingProfile
+                ? pick('Saving...', 'محفوظ ہو رہا ہے...')
+                : pick('Save Profile Changes', 'پروفائل تبدیلیاں محفوظ کریں')}
             </Button>
           </div>
         </form>
@@ -193,10 +209,13 @@ export function ShipperProfilePage() {
         >
           <div className="pb-4 border-b border-[#E2E8F0]">
             <h2 className="font-display text-base font-semibold text-[#0B192C]">
-              Workspace &amp; Notification Settings
+              {pick('Workspace & Notification Settings', 'ورک اسپیس اور اطلاعات کی سیٹنگز')}
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Configure dispatch notifications and digital bilty preferences for your team.
+              {pick(
+                'Configure dispatch notifications and digital bilty preferences for your team.',
+                'اپنی ٹیم کے لیے ڈسپیچ اطلاعات اور ڈیجیٹل بلٹی کی ترجیحات سیٹ کریں۔'
+              )}
             </p>
           </div>
 
@@ -208,14 +227,17 @@ export function ShipperProfilePage() {
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-[#0B192C]">
-                  Workspace preferences saved to your account.
+                  {pick('Workspace preferences saved to your account.', 'ورک اسپیس کی ترجیحات محفوظ ہو گئیں۔')}
                 </span>
               </div>
             ) : null}
 
             <Checkbox
               id="pref-bid-alerts"
-              label="Notify me when a carrier submits a bid on an open load"
+              label={pick(
+                'Notify me when a carrier submits a bid on an open load',
+                'جب کوئی کیریئر کھلے لوڈ پر بولی جمع کروائے تو مجھے مطلع کریں'
+              )}
               checked={prefs.bidAlerts}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, bidAlerts: e.target.checked}));
@@ -225,7 +247,10 @@ export function ShipperProfilePage() {
 
             <Checkbox
               id="pref-checkpoint-sms"
-              label="Show toll plaza & highway checkpoint updates in the top notification bell"
+              label={pick(
+                'Show toll plaza & highway checkpoint updates in the top notification bell',
+                'اوپری نوٹیفکیشن بیل میں ٹول پلازہ اور ہائی وے چیک پوائنٹ اپ ڈیٹس دکھائیں'
+              )}
               checked={prefs.checkpointSms}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, checkpointSms: e.target.checked}));
@@ -235,7 +260,10 @@ export function ShipperProfilePage() {
 
             <Checkbox
               id="pref-bilty-copy"
-              label="Include digital bilty summary automatically on delivered consignments"
+              label={pick(
+                'Include digital bilty summary automatically on delivered consignments',
+                'ڈیلیور شدہ شپمنٹس کے ساتھ ڈیجیٹل بلٹی کا خلاصہ خودکار شامل کریں'
+              )}
               checked={prefs.biltyEmailCopy}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, biltyEmailCopy: e.target.checked}));
@@ -245,7 +273,9 @@ export function ShipperProfilePage() {
 
             <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
               <Button type="submit" variant="primary" disabled={savingPrefs} leftIcon={Save}>
-                {savingPrefs ? 'Saving...' : 'Save Preferences'}
+                {savingPrefs
+                  ? pick('Saving...', 'محفوظ ہو رہا ہے...')
+                  : pick('Save Preferences', 'ترجیحات محفوظ کریں')}
               </Button>
             </div>
           </form>

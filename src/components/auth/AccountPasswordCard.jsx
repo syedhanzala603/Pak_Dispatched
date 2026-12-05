@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
 import { Button, Card } from '../ui/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export function AccountPasswordCard() {
   const { user, setAccountPassword } = useAuth();
+  const { pick } = useLanguage();
   const hasPassword = Boolean(user?.hasPassword);
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -21,15 +23,25 @@ export function AccountPasswordCard() {
     setSuccess('');
 
     if (hasPassword && !currentPassword) {
-      setError('Enter your current password.');
+      setError(pick('Enter your current password.', 'اپنا موجودہ پاس ورڈ درج کریں۔'));
       return;
     }
     if (!newPassword || newPassword.length < 8 || newPassword.length > 128) {
-      setError('New password must be between 8 and 128 characters.');
+      setError(
+        pick(
+          'New password must be between 8 and 128 characters.',
+          'نیا پاس ورڈ 8 سے 128 حروف کے درمیان ہونا چاہیے۔'
+        )
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('New password and confirmation do not match.');
+      setError(
+        pick(
+          'New password and confirmation do not match.',
+          'نیا پاس ورڈ اور تصدیقی پاس ورڈ آپس میں مطابقت نہیں رکھتے۔'
+        )
+      );
       return;
     }
 
@@ -44,11 +56,18 @@ export function AccountPasswordCard() {
       setConfirmPassword('');
       setSuccess(
         hasPassword
-          ? 'Email login password updated successfully.'
-          : `Email & Password login is now enabled for ${user?.email}. You can sign in using either Google or Email & Password.`
+          ? pick('Email login password updated successfully.', 'ای میل لاگ ان پاس ورڈ کامیابی سے اپ ڈیٹ ہو گیا۔')
+          : pick(
+              `Email & Password login is now enabled for ${user?.email}. You can sign in using either Google or Email & Password.`,
+              `${user?.email} کے لیے ای میل اور پاس ورڈ لاگ ان فعال ہو گیا ہے۔ اب آپ گوگل یا ای میل و پاس ورڈ دونوں سے سائن ان کر سکتے ہیں۔`
+            )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save password.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : pick('Unable to save password.', 'پاس ورڈ محفوظ نہیں ہو سکا۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -64,13 +83,19 @@ export function AccountPasswordCard() {
           <div>
             <h2 className="font-display text-base font-semibold text-[#0B192C]">
               {hasPassword
-                ? 'Change Email Sign-In Password'
-                : 'Enable Email & Password Sign-In'}
+                ? pick('Change Email Sign-In Password', 'ای میل سائن ان پاس ورڈ تبدیل کریں')
+                : pick('Enable Email & Password Sign-In', 'ای میل اور پاس ورڈ سائن ان فعال کریں')}
             </h2>
             <p className="text-xs text-[#64748B]">
               {hasPassword
-                ? `Manage email login password for ${user?.email || 'your account'}.`
-                : `Your account (${user?.email || ''}) currently uses Google Sign-In. Set a password to also sign in with Email & Password.`}
+                ? pick(
+                    `Manage email login password for ${user?.email || 'your account'}.`,
+                    `${user?.email || 'اپنے اکاؤنٹ'} کے لیے ای میل لاگ ان پاس ورڈ کا انتظام کریں۔`
+                  )
+                : pick(
+                    `Your account (${user?.email || ''}) currently uses Google Sign-In. Set a password to also sign in with Email & Password.`,
+                    `آپ کا اکاؤنٹ (${user?.email || ''}) فی الحال گوگل سائن ان استعمال کرتا ہے۔ ای میل اور پاس ورڈ سے سائن ان کے لیے پاس ورڈ سیٹ کریں۔`
+                  )}
             </p>
           </div>
         </div>
@@ -82,7 +107,9 @@ export function AccountPasswordCard() {
               : 'bg-[#FEF9EC] text-[#B45309] border-[#F3D78B]',
           ].join(' ')}
         >
-          {hasPassword ? 'Email Login Active' : 'Google-Only Currently'}
+          {hasPassword
+            ? pick('Email Login Active', 'ای میل لاگ ان فعال')
+            : pick('Google-Only Currently', 'فی الحال صرف گوگل')}
         </span>
       </div>
 
@@ -114,14 +141,14 @@ export function AccountPasswordCard() {
                 htmlFor="account-current-password"
                 className="block text-xs font-semibold text-[#0F1E33]"
               >
-                Current Password
+                {pick('Current Password', 'موجودہ پاس ورڈ')}
               </label>
               <input
                 id="account-current-password"
                 type={showPasswords ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder={pick('Enter current password', 'موجودہ پاس ورڈ درج کریں')}
                 autoComplete="current-password"
                 className="w-full min-h-[40px] px-3 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
               />
@@ -133,14 +160,16 @@ export function AccountPasswordCard() {
               htmlFor="account-new-password"
               className="block text-xs font-semibold text-[#0F1E33]"
             >
-              {hasPassword ? 'New Password' : 'Create Password'}
+              {hasPassword
+                ? pick('New Password', 'نیا پاس ورڈ')
+                : pick('Create Password', 'پاس ورڈ بنائیں')}
             </label>
             <input
               id="account-new-password"
               type={showPasswords ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Min. 8 characters"
+              placeholder={pick('Min. 8 characters', 'کم از کم 8 حروف')}
               autoComplete="new-password"
               className="w-full min-h-[40px] px-3 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
@@ -151,14 +180,14 @@ export function AccountPasswordCard() {
               htmlFor="account-confirm-password"
               className="block text-xs font-semibold text-[#0F1E33]"
             >
-              Confirm Password
+              {pick('Confirm Password', 'پاس ورڈ کی تصدیق کریں')}
             </label>
             <input
               id="account-confirm-password"
               type={showPasswords ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter password"
+              placeholder={pick('Re-enter password', 'پاس ورڈ دوبارہ درج کریں')}
               autoComplete="new-password"
               className="w-full min-h-[40px] px-3 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
@@ -176,18 +205,23 @@ export function AccountPasswordCard() {
             ) : (
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{showPasswords ? 'Hide passwords' : 'Show passwords'}</span>
+            <span>
+              {showPasswords
+                ? pick('Hide passwords', 'پاس ورڈ چھپائیں')
+                : pick('Show passwords', 'پاس ورڈ دکھائیں')}
+            </span>
           </button>
 
           <Button type="submit" variant="primary" size="sm" disabled={submitting} leftIcon={Lock}>
             {submitting
-              ? 'Saving...'
+              ? pick('Saving...', 'محفوظ ہو رہا ہے...')
               : hasPassword
-              ? 'Update Password'
-              : 'Set Email Login Password'}
+              ? pick('Update Password', 'پاس ورڈ اپ ڈیٹ کریں')
+              : pick('Set Email Login Password', 'ای میل لاگ ان پاس ورڈ سیٹ کریں')}
           </Button>
         </div>
       </form>
     </Card>
   );
 }
+

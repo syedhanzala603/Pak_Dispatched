@@ -4,10 +4,12 @@ import {CheckCircle2, Save} from 'lucide-react';
 import {Button, Card, Checkbox, Input, Select, TransportTypeMultiSelect} from '../../components/ui/index.js';
 import {AccountPasswordCard} from '../../components/auth/AccountPasswordCard.jsx';
 import {CompanyVerificationPanel} from '../../components/verification/CompanyVerificationPanel.jsx';
-import {SHIPPER_CITIES} from '../../data/shipperData.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {getShipperCityOptions} from '../../i18n/domainLabels.js';
 
 export function CarrierProfilePage() {
   const [searchParams] = useSearchParams();
+  const {language, pick} = useLanguage();
   const {profile, updateProfile} = useOutletContext();
   const [form, setForm] = useState(profile);
   const [errors, setErrors] = useState({});
@@ -23,6 +25,7 @@ export function CarrierProfilePage() {
   const [savingPrefs, setSavingPrefs] = useState(false);
   const settingsRef = useRef(null);
   const isSettingsFocus = searchParams.get('section') === 'settings';
+  const cityOptions = getShipperCityOptions(language);
 
   useEffect(() => {
     setForm(profile);
@@ -50,19 +53,28 @@ export function CarrierProfilePage() {
   async function handleSave(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!form.companyName.trim()) nextErrors.companyName = 'Enter company name.';
-    if (!form.contactPerson.trim()) nextErrors.contactPerson = 'Enter contact person.';
+    if (!form.companyName.trim()) {
+      nextErrors.companyName = pick('Enter company name.', 'کمپنی کا نام درج کریں۔');
+    }
+    if (!form.contactPerson.trim()) {
+      nextErrors.contactPerson = pick('Enter contact person.', 'رابطہ کار کا نام درج کریں۔');
+    }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = 'Enter a valid company email.';
+      nextErrors.email = pick('Enter a valid company email.', 'درست کمپنی ای میل درج کریں۔');
     }
     const digits = form.phone.replace(/[\s\-+()]/g, '');
     if (!form.phone.trim() || !/^(92|0)?3\d{9}$|^\d{10,13}$/.test(digits)) {
-      nextErrors.phone = 'Enter a valid Pakistani phone number.';
+      nextErrors.phone = pick('Enter a valid Pakistani phone number.', 'درست پاکستانی فون نمبر درج کریں۔');
     }
-    if (!form.city) nextErrors.city = 'Select city.';
-    if (!form.businessAddress.trim()) nextErrors.businessAddress = 'Enter address.';
+    if (!form.city) nextErrors.city = pick('Select city.', 'شہر منتخب کریں۔');
+    if (!form.businessAddress.trim()) {
+      nextErrors.businessAddress = pick('Enter address.', 'پتہ درج کریں۔');
+    }
     if (!form.transportType || !form.transportType.trim()) {
-      nextErrors.transportType = 'Select at least one fleet vehicle type.';
+      nextErrors.transportType = pick(
+        'Select at least one fleet vehicle type.',
+        'کم از کم ایک فلیٹ گاڑی کی قسم منتخب کریں۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -94,11 +106,13 @@ export function CarrierProfilePage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-          Company Profile
+          {pick('Company Profile', 'کمپنی پروفائل')}
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Manage your transport company details, fleet specialization, primary terminal, and
-          workspace settings.
+          {pick(
+            'Manage your transport company details, fleet specialization, primary terminal, and workspace settings.',
+            'اپنی ٹرانسپورٹ کمپنی کی تفصیلات، فلیٹ کی اقسام، بنیادی ٹرمینل اور ورک اسپیس سیٹنگز منظم کریں۔'
+          )}
         </p>
       </div>
 
@@ -111,7 +125,7 @@ export function CarrierProfilePage() {
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-[#0B192C]">
-                Carrier company profile saved to your account.
+                {pick('Carrier company profile saved to your account.', 'کیریئر کمپنی پروفائل آپ کے اکاؤنٹ میں محفوظ ہو گئی ہے۔')}
               </span>
             </div>
           ) : null}
@@ -119,7 +133,7 @@ export function CarrierProfilePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Input
               id="carrier-profile-company"
-              label="Company Name"
+              label={pick('Company Name', 'کمپنی کا نام')}
               required
               value={form.companyName}
               onChange={(e) => updateField('companyName', e.target.value)}
@@ -128,7 +142,7 @@ export function CarrierProfilePage() {
 
             <Input
               id="carrier-profile-contact"
-              label="Contact Person"
+              label={pick('Contact Person', 'رابطہ کار')}
               required
               value={form.contactPerson}
               onChange={(e) => updateField('contactPerson', e.target.value)}
@@ -138,7 +152,8 @@ export function CarrierProfilePage() {
             <Input
               id="carrier-profile-email"
               type="email"
-              label="Email"
+              dir="ltr"
+              label={pick('Email', 'ای میل')}
               required
               value={form.email}
               onChange={(e) => updateField('email', e.target.value)}
@@ -148,7 +163,8 @@ export function CarrierProfilePage() {
             <Input
               id="carrier-profile-phone"
               type="tel"
-              label="Phone Number"
+              dir="ltr"
+              label={pick('Phone Number', 'فون نمبر')}
               required
               value={form.phone}
               onChange={(e) => updateField('phone', e.target.value)}
@@ -157,9 +173,9 @@ export function CarrierProfilePage() {
 
             <Select
               id="carrier-profile-city"
-              label="Primary Hub City"
+              label={pick('Primary Hub City', 'بنیادی ہب شہر')}
               required
-              options={SHIPPER_CITIES}
+              options={cityOptions}
               value={form.city}
               onChange={(e) => updateField('city', e.target.value)}
               error={errors.city}
@@ -167,7 +183,7 @@ export function CarrierProfilePage() {
 
             <Input
               id="carrier-profile-address"
-              label="Terminal / Office Address"
+              label={pick('Terminal / Office Address', 'ٹرمینل / دفتر کا پتہ')}
               required
               value={form.businessAddress}
               onChange={(e) => updateField('businessAddress', e.target.value)}
@@ -177,7 +193,7 @@ export function CarrierProfilePage() {
             <div className="md:col-span-2">
               <TransportTypeMultiSelect
                 id="carrier-profile-transport"
-                label="Fleet Vehicle Types (Select all that apply)"
+                label={pick('Fleet Vehicle Types (Select all that apply)', 'فلیٹ گاڑیوں کی اقسام (جو دستیاب ہوں منتخب کریں)')}
                 required
                 value={form.transportType}
                 onChange={(val) => updateField('transportType', val)}
@@ -188,8 +204,9 @@ export function CarrierProfilePage() {
             <Input
               id="carrier-profile-count"
               type="number"
+              dir="ltr"
               min="1"
-              label="Total Number of Vehicles"
+              label={pick('Total Number of Vehicles', 'گاڑیوں کی کل تعداد')}
               value={form.vehicleCount}
               onChange={(e) => updateField('vehicleCount', e.target.value)}
             />
@@ -197,7 +214,9 @@ export function CarrierProfilePage() {
 
           <div className="pt-5 border-t border-[#E2E8F0] flex justify-end">
             <Button type="submit" variant="accent" disabled={savingProfile} leftIcon={Save}>
-              {savingProfile ? 'Saving...' : 'Save Company Profile'}
+              {savingProfile
+                ? pick('Saving...', 'محفوظ ہو رہا ہے...')
+                : pick('Save Company Profile', 'کمپنی پروفائل محفوظ کریں')}
             </Button>
           </div>
         </form>
@@ -217,10 +236,13 @@ export function CarrierProfilePage() {
         >
           <div className="pb-4 border-b border-[#E2E8F0]">
             <h2 className="font-display text-base font-semibold text-[#0B192C]">
-              Fleet &amp; Notification Settings
+              {pick('Fleet & Notification Settings', 'فلیٹ اور اطلاعات کی سیٹنگز')}
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Customize corridor alerts and bid notifications for your dispatch desk.
+              {pick(
+                'Customize corridor alerts and bid notifications for your dispatch desk.',
+                'اپنے ڈسپیچ ڈیسک کے لیے کوریڈور الرٹس اور بولیوں کی اطلاعات سیٹ کریں۔'
+              )}
             </p>
           </div>
 
@@ -232,14 +254,17 @@ export function CarrierProfilePage() {
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-[#0B192C]">
-                  Fleet preferences saved to your account.
+                  {pick('Fleet preferences saved to your account.', 'فلیٹ کی ترجیحات آپ کے اکاؤنٹ میں محفوظ ہو گئیں۔')}
                 </span>
               </div>
             ) : null}
 
             <Checkbox
               id="carrier-pref-loads"
-              label="Highlight new open loads matching my home hub and primary truck type"
+              label={pick(
+                'Highlight new open loads matching my home hub and primary truck type',
+                'میرے بنیادی شہر اور ٹرک کی قسم سے مطابقت رکھنے والے نئے لوڈز نمایاں کریں'
+              )}
               checked={prefs.loadMatchAlerts}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, loadMatchAlerts: e.target.checked}));
@@ -249,7 +274,10 @@ export function CarrierProfilePage() {
 
             <Checkbox
               id="carrier-pref-bids"
-              label="Show shipper bid acceptance and booking updates in the top notification bell"
+              label={pick(
+                'Show shipper bid acceptance and booking updates in the top notification bell',
+                'اوپری نوٹیفکیشن بیل میں شپر کی بولی منظوری اور بکنگ اپ ڈیٹس دکھائیں'
+              )}
               checked={prefs.bidStatusUpdates}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, bidStatusUpdates: e.target.checked}));
@@ -259,7 +287,10 @@ export function CarrierProfilePage() {
 
             <Checkbox
               id="carrier-pref-backhaul"
-              label="Suggest return-corridor backhaul loads along M-2 and M-5 routes"
+              label={pick(
+                'Suggest return-corridor backhaul loads along M-2 and M-5 routes',
+                'M-2 اور M-5 روٹس پر واپسی کے لوڈز کی تجاویز دکھائیں'
+              )}
               checked={prefs.corridorBackhaulAlerts}
               onChange={(e) => {
                 setPrefs((prev) => ({...prev, corridorBackhaulAlerts: e.target.checked}));
@@ -269,7 +300,9 @@ export function CarrierProfilePage() {
 
             <div className="pt-4 border-t border-[#E2E8F0] flex justify-end">
               <Button type="submit" variant="primary" disabled={savingPrefs} leftIcon={Save}>
-                {savingPrefs ? 'Saving...' : 'Save Preferences'}
+                {savingPrefs
+                  ? pick('Saving...', 'محفوظ ہو رہا ہے...')
+                  : pick('Save Preferences', 'ترجیحات محفوظ کریں')}
               </Button>
             </div>
           </form>

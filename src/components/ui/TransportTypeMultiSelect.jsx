@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Check, Plus, Truck, X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { TRANSPORT_TYPES } from '../../data/freightData.js';
+import { tTruckType } from '../../i18n/domainLabels.js';
 
 export function parseTransportTypes(value) {
   if (Array.isArray(value)) {
@@ -29,19 +31,33 @@ export function serializeTransportTypes(list) {
 
 export function TransportTypeMultiSelect({
   id = 'transport-types',
-  label = 'Fleet Vehicle Types (Select all that apply)',
+  label,
   required = false,
   value = '',
   onChange,
   error = '',
-  hint = 'Companies operating mixed fleets can select multiple vehicle categories or add custom truck types.',
+  hint,
 }) {
+  const { language, pick, t } = useLanguage();
   const [customInput, setCustomInput] = useState('');
   const selected = parseTransportTypes(value);
   const selectedKeys = new Set(selected.map((s) => s.toLowerCase()));
 
-  const standardKeys = new Set(TRANSPORT_TYPES.map((t) => t.toLowerCase()));
+  const standardKeys = new Set(TRANSPORT_TYPES.map((item) => item.toLowerCase()));
   const customSelected = selected.filter((item) => !standardKeys.has(item.toLowerCase()));
+
+  const resolvedLabel =
+    label ||
+    pick(
+      'Fleet Vehicle Types (Select all that apply)',
+      'فلیٹ گاڑیوں کی اقسام (تمام متعلقہ منتخب کریں)'
+    );
+  const resolvedHint =
+    hint ||
+    pick(
+      'Companies operating mixed fleets can select multiple vehicle categories or add custom truck types.',
+      'مختلف اقسام کے ٹرک رکھنے والی کمپنیاں متعدد اقسام منتخب کر سکتی ہیں یا نئی قسم شامل کر سکتی ہیں۔'
+    );
 
   function toggleType(option) {
     const key = option.toLowerCase();
@@ -64,11 +80,11 @@ export function TransportTypeMultiSelect({
     <div id={id} className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="block text-xs font-semibold text-[#0F1E33]">
-          {label} {required ? <span className="text-[#B91C1C]">*</span> : null}
+          {resolvedLabel} {required ? <span className="text-[#B91C1C]">*</span> : null}
         </label>
         <div className="flex items-center gap-3 text-[11px]">
           <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
-            {selected.length} selected
+            {selected.length} {t('common.selected')}
           </span>
           {selected.length < TRANSPORT_TYPES.length ? (
             <button
@@ -78,7 +94,7 @@ export function TransportTypeMultiSelect({
               }
               className="font-semibold text-[#B47B14] hover:text-[#0B192C] cursor-pointer"
             >
-              Select All
+              {t('common.selectAll')}
             </button>
           ) : null}
           {selected.length > 0 ? (
@@ -87,7 +103,7 @@ export function TransportTypeMultiSelect({
               onClick={() => onChange('')}
               className="font-semibold text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
             >
-              Clear
+              {t('common.clear')}
             </button>
           ) : null}
         </div>
@@ -109,7 +125,7 @@ export function TransportTypeMultiSelect({
               aria-checked={isChecked}
               onClick={() => toggleType(option)}
               className={[
-                'text-left px-3 py-2.5 rounded-lg border transition-all duration-150 cursor-pointer flex items-center justify-between gap-2.5 text-xs active:scale-[0.99]',
+                'text-start px-3 py-2.5 rounded-lg border transition-all duration-150 cursor-pointer flex items-center justify-between gap-2.5 text-xs active:scale-[0.99]',
                 isChecked
                   ? 'bg-[#0B192C] text-white border-[#0B192C] font-semibold shadow-xs'
                   : 'bg-white text-[#0F1E33] border-[#D8E0E8] hover:border-[#0B192C] hover:bg-[#F8FAFC]',
@@ -123,7 +139,7 @@ export function TransportTypeMultiSelect({
                   ].join(' ')}
                   aria-hidden="true"
                 />
-                <span className="truncate">{option}</span>
+                <span className="truncate">{tTruckType(option, language)}</span>
               </span>
               <span
                 className={[
@@ -150,7 +166,7 @@ export function TransportTypeMultiSelect({
               <span>{item}</span>
               <button
                 type="button"
-                aria-label={`Remove ${item}`}
+                aria-label={pick(`Remove ${item}`, `${item} ہٹائیں`)}
                 onClick={() => toggleType(item)}
                 className="text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
               >
@@ -172,8 +188,11 @@ export function TransportTypeMultiSelect({
               handleAddCustom();
             }
           }}
-          placeholder="Other fleet type (e.g., Car Carrier, Dumper, Low-Bed Trailer)..."
-          aria-label="Add custom fleet vehicle type"
+          placeholder={pick(
+            'Other fleet type (e.g., Car Carrier, Dumper, Low-Bed Trailer)...',
+            'دیگر گاڑی کی قسم (مثلاً کار کیریئر، ڈمپر، لو بیڈ ٹریلر)...'
+          )}
+          aria-label={pick('Add custom fleet vehicle type', 'گاڑی کی نئی قسم شامل کریں')}
           className="flex-1 min-h-[38px] px-3 rounded-lg bg-white border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
         />
         <button
@@ -183,15 +202,16 @@ export function TransportTypeMultiSelect({
           className="min-h-[38px] px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] disabled:opacity-50 text-xs font-semibold text-[#0B192C] inline-flex items-center gap-1 cursor-pointer shrink-0 transition-all duration-150 active:scale-[0.98]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Add</span>
+          <span>{t('common.add')}</span>
         </button>
       </div>
 
       {error ? (
         <p className="text-xs font-medium text-[#B91C1C]">{error}</p>
-      ) : hint ? (
-        <p className="text-xs text-[#64748B]">{hint}</p>
+      ) : resolvedHint ? (
+        <p className="text-xs text-[#64748B]">{resolvedHint}</p>
       ) : null}
     </div>
   );
 }
+

@@ -19,6 +19,8 @@ import {
   RefreshCw,
   Truck,
 } from 'lucide-react';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tCity, tPriority, tRoute} from '../../i18n/domainLabels.js';
 
 const PAKISTAN_DEFAULT_CENTER = {lat: 30.3753, lng: 69.3451};
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
@@ -94,6 +96,7 @@ function LiveTruckMarker({
   updatedAt,
   isLiveGps,
 }) {
+  const {pick} = useLanguage();
   const [markerRef, marker] = useAdvancedMarkerRef();
   const [open, setOpen] = useState(false);
 
@@ -111,6 +114,7 @@ function LiveTruckMarker({
         onClick={() => setOpen((prev) => !prev)}
       >
         <div
+          dir="ltr"
           className={[
             'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border-2 shadow-md cursor-pointer select-none transition-transform duration-150 hover:scale-105',
             isLiveGps
@@ -129,20 +133,20 @@ function LiveTruckMarker({
         <InfoWindow anchor={marker} maxWidth={270} onCloseClick={() => setOpen(false)}>
           <div className="text-xs text-[#0B192C] space-y-1.5 p-0.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono font-bold text-sm">{vehiclePlate}</span>
-              <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#FEF9EC] text-[#92400E] border border-[#E0A82E]">
-                {speedKmh > 0 ? `${speedKmh} km/h` : 'Stationary'}
+              <span className="font-mono font-bold text-sm ltr-isolate">{vehiclePlate}</span>
+              <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#FEF9EC] text-[#92400E] border border-[#E0A82E] ltr-isolate">
+                {speedKmh > 0 ? `${speedKmh} km/h` : pick('Stationary', 'رُکا ہوا')}
               </span>
             </div>
             <p className="text-[#334155] font-medium">
-              Driver: {driverName} · {checkpoint}
+              {pick('Driver:', 'ڈرائیور:')} {driverName} · {checkpoint}
             </p>
-            <p className="font-mono text-[11px] text-[#64748B] tabular-nums">
+            <p className="font-mono text-[11px] text-[#64748B] tabular-nums ltr-isolate">
               {position.lat.toFixed(5)}, {position.lng.toFixed(5)}
             </p>
             <p className="text-[11px] text-[#64748B]">
-              Source: {gpsSource}
-              {updatedAt ? ` · ${updatedAt}` : ''}
+              {pick('Source:', 'ذریعہ:')} {gpsSource}
+              {updatedAt ? <span className="ltr-isolate"> · {updatedAt}</span> : ''}
             </p>
           </div>
         </InfoWindow>
@@ -312,6 +316,7 @@ function MapSurface({
   onRouteResolved,
   onRouteStatusChange,
 }) {
+  const {language, pick} = useLanguage();
   const loadingStatus = useApiLoadingStatus();
 
   const originPos = useMemo(() => {
@@ -378,11 +383,13 @@ function MapSurface({
       <div className="h-[380px] sm:h-[420px] bg-[#0B192C] text-white flex flex-col items-center justify-center p-6 text-center">
         <AlertTriangle className="h-8 w-8 text-[#E0A82E] mb-2" aria-hidden="true" />
         <p className="font-display text-sm font-bold">
-          Unable to load interactive Google Map
+          {pick('Unable to load interactive Google Map', 'انٹرایکٹو گوگل میپ لوڈ نہیں ہو سکا')}
         </p>
         <p className="mt-1 text-xs text-[#CBD5E1] max-w-md">
-          Please check your network connection or API key quota. Live GPS telemetry and route
-          alerts below remain active.
+          {pick(
+            'Please check your network connection or API key quota. Live GPS telemetry and route alerts below remain active.',
+            'براہ کرم اپنا انٹرنیٹ کنکشن یا API کوٹہ چیک کریں۔ نیچے موجود لائیو GPS ٹیلی میٹری اور روٹ الرٹس فعال ہیں۔'
+          )}
         </p>
       </div>
     );
@@ -413,12 +420,12 @@ function MapSurface({
         {originPos ? (
           <InteractivePinMarker
             position={originPos}
-            title={`Pickup: ${shipment.pickupLocation.city}`}
+            title={`${pick('Pickup:', 'پک اپ:')} ${tCity(shipment.pickupLocation.city, language)}`}
             pinBackground="#0B192C"
             pinBorder="#FFFFFF"
             pinGlyphColor="#E0A82E"
             glyphText="A"
-            infoTitle={`Origin · ${shipment.pickupLocation.city}`}
+            infoTitle={`${pick('Origin', 'آغاز')} · ${tCity(shipment.pickupLocation.city, language)}`}
             infoSubtitle={shipment.pickupLocation.address}
             infoMeta={`${originPos.lat.toFixed(4)}, ${originPos.lng.toFixed(4)}`}
             zIndex={20}
@@ -428,12 +435,12 @@ function MapSurface({
         {destPos ? (
           <InteractivePinMarker
             position={destPos}
-            title={`Destination: ${shipment.destination.city}`}
+            title={`${pick('Destination:', 'منزل:')} ${tCity(shipment.destination.city, language)}`}
             pinBackground="#0F766E"
             pinBorder="#FFFFFF"
             pinGlyphColor="#FFFFFF"
             glyphText="B"
-            infoTitle={`Drop-off · ${shipment.destination.city}`}
+            infoTitle={`${pick('Drop-off', 'ڈراپ آف')} · ${tCity(shipment.destination.city, language)}`}
             infoSubtitle={shipment.destination.address}
             infoMeta={`${destPos.lat.toFixed(4)}, ${destPos.lng.toFixed(4)}`}
             zIndex={20}
@@ -450,8 +457,8 @@ function MapSurface({
             checkpoint={shipment.currentCheckpoint}
             gpsSource={
               truckDisplayPos.isLiveGps
-                ? shipment.gps?.source || 'Live GPS'
-                : 'Route Estimate'
+                ? shipment.gps?.source || pick('Live GPS', 'لائیو GPS')
+                : pick('Route Estimate', 'روٹ اندازہ')
             }
             updatedAt={shipment.gps?.updatedAt || ''}
             isLiveGps={truckDisplayPos.isLiveGps}
@@ -468,7 +475,7 @@ function MapSurface({
             <InteractivePinMarker
               key={alert.id}
               position={pos}
-              title={`${alert.severity} Alert: ${alert.title}`}
+              title={`${tPriority(alert.severity, language)} ${pick('Alert:', 'الرٹ:')} ${alert.title}`}
               pinBackground={
                 alert.severity === 'Critical' || alert.severity === 'High'
                   ? '#B91C1C'
@@ -477,9 +484,9 @@ function MapSurface({
               pinBorder="#FFFFFF"
               pinGlyphColor="#FFFFFF"
               glyphText="!"
-              infoTitle={`${alert.severity} · ${alert.title}`}
+              infoTitle={`${tPriority(alert.severity, language)} · ${alert.title}`}
               infoSubtitle={`${alert.locationLabel} — ${alert.description}`}
-              infoMeta={`Delay Impact: +${alert.delayMinutes} min · ${alert.createdAt}`}
+              infoMeta={`${pick('Delay Impact:', 'تاخیر کا اثر:')} +${alert.delayMinutes} ${pick('min', 'منٹ')} · ${alert.createdAt}`}
               zIndex={40}
             />
           );
@@ -490,6 +497,7 @@ function MapSurface({
 }
 
 export function LiveGpsMap({shipment, onRouteSynced}) {
+  const {language, pick} = useLanguage();
   const [routeState, setRouteState] = useState({
     originPos: null,
     destPos: null,
@@ -543,13 +551,14 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
       <div className="px-4 py-3 bg-[#F4F6F8] border-b border-[#D8E0E8] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-[#0B192C]">
           <Navigation className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-          <span>{shipment.corridor}</span>
+          <span>{tRoute(shipment.corridor, language)}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {routeState.distanceKm ? (
             <span className="font-mono text-[11px] font-semibold text-[#0B192C] tabular-nums">
-              {routeState.distanceKm} km highway route
+              <span className="ltr-isolate">{routeState.distanceKm} km</span>{' '}
+              {pick('highway route', 'ہائی وے روٹ')}
             </span>
           ) : null}
 
@@ -562,7 +571,11 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
             ].join(' ')}
           >
             <Crosshair className="h-3 w-3" aria-hidden="true" />
-            <span>{hasLiveGps ? 'Live GPS Active' : 'Route Corridor View'}</span>
+            <span>
+              {hasLiveGps
+                ? pick('Live GPS Active', 'لائیو GPS فعال')
+                : pick('Route Corridor View', 'روٹ کوریڈور منظر')}
+            </span>
           </span>
 
           {MAPS_API_KEY ? (
@@ -576,7 +589,7 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
                 className={`h-3 w-3 ${routeStatus.loading ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              <span>Recalculate</span>
+              <span>{pick('Recalculate', 'دوبارہ حساب لگائیں')}</span>
             </button>
           ) : null}
         </div>
@@ -602,11 +615,13 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
         <div className="h-[340px] bg-[#0B192C] text-white flex flex-col items-center justify-center p-6 text-center">
           <MapPin className="h-8 w-8 text-[#E0A82E] mb-2" aria-hidden="true" />
           <p className="font-display text-sm font-bold">
-            Google Maps API key not configured
+            {pick('Google Maps API key not configured', 'گوگل میپس API کلید سیٹ نہیں ہے')}
           </p>
           <p className="mt-1 text-xs text-[#CBD5E1] max-w-md">
-            Set <span className="font-mono">VITE_GOOGLE_MAPS_API_KEY</span> to render the live
-            corridor map. GPS coordinates and disruption alerts continue syncing below.
+            {pick(
+              'Set VITE_GOOGLE_MAPS_API_KEY to render the live corridor map. GPS coordinates and disruption alerts continue syncing below.',
+              'لائیو کوریڈور نقشہ دکھانے کے لیے VITE_GOOGLE_MAPS_API_KEY سیٹ کریں۔ GPS کوآرڈینیٹس اور روٹ الرٹس نیچے جاری ہیں۔'
+            )}
           </p>
         </div>
       )}
@@ -617,12 +632,12 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-[#E0A82E] shrink-0" aria-hidden="true" />
             <span>
-              Checkpoint:{' '}
+              {pick('Checkpoint:', 'چیک پوائنٹ:')}{' '}
               <strong className="text-white">{shipment.currentCheckpoint}</strong>
             </span>
           </span>
           {hasLiveGps ? (
-            <span className="font-mono text-[11px] text-[#E0A82E] tabular-nums">
+            <span className="font-mono text-[11px] text-[#E0A82E] tabular-nums ltr-isolate">
               GPS: {shipment.gps.currentLat.toFixed(4)}, {shipment.gps.currentLng.toFixed(4)} ·{' '}
               {shipment.gps.speedKmh} km/h
             </span>
@@ -632,7 +647,10 @@ export function LiveGpsMap({shipment, onRouteSynced}) {
         <span className="text-[11px] text-[#94A3B8]">
           {routeStatus.error
             ? routeStatus.error
-            : 'Powered by Google Maps Platform · Subject to Google Maps Terms'}
+            : pick(
+                'Powered by Google Maps Platform · Subject to Google Maps Terms',
+                'گوگل میپس پلیٹ فارم سے منسلک · گوگل میپس کی شرائط کے تابع'
+              )}
         </span>
       </div>
     </div>

@@ -13,6 +13,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api.ts';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import { tCity, tPriority, tStatus, tTruckType } from '../../i18n/domainLabels.js';
 import { Button, Card, Textarea, VerificationBadge } from '../ui/index.js';
 
 const STATUS_TABS = ['All', 'Pending', 'Verified', 'Rejected', 'Unverified'];
@@ -45,6 +47,7 @@ function isSafeDownloadDoc(doc) {
 }
 
 function DocumentPreviewBox({ title, doc, altText }) {
+  const { pick } = useLanguage();
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold text-[#0B192C]">{title}</p>
@@ -53,8 +56,8 @@ function DocumentPreviewBox({ title, doc, altText }) {
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B192C] truncate">
               <FileText className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
-              <span className="truncate">{doc.name}</span>
-              <span className="font-mono text-[#64748B] shrink-0 tabular-nums">
+              <span className="truncate ltr-isolate">{doc.name}</span>
+              <span className="font-mono text-[#64748B] shrink-0 tabular-nums ltr-isolate">
                 ({doc.sizeKb} KB)
               </span>
             </span>
@@ -65,7 +68,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
                 className="inline-flex items-center gap-1 font-semibold text-[#B47B14] hover:text-[#0B192C] shrink-0"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download</span>
+                <span>{pick('Download', 'ڈاؤن لوڈ')}</span>
               </a>
             ) : null}
           </div>
@@ -85,13 +88,16 @@ function DocumentPreviewBox({ title, doc, altText }) {
             />
           ) : (
             <p className="text-xs text-[#64748B]">
-              Document metadata recorded ({doc.mimeType}).
+              {pick(
+                `Document metadata recorded (${doc.mimeType}).`,
+                `دستاویز کا میٹا ڈیٹا محفوظ ہے (${doc.mimeType})۔`
+              )}
             </p>
           )}
         </div>
       ) : (
         <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] px-3.5 py-3 text-xs text-[#64748B]">
-          No file uploaded yet.
+          {pick('No file uploaded yet.', 'ابھی تک کوئی فائل اپلوڈ نہیں کی گئی۔')}
         </div>
       )}
     </div>
@@ -99,6 +105,7 @@ function DocumentPreviewBox({ title, doc, altText }) {
 }
 
 export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
+  const { language, pick } = useLanguage();
   const [entityType, setEntityType] = useState('drivers');
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -181,7 +188,9 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
       }));
     } catch (error) {
       setAiError(
-        error instanceof Error ? error.message : 'Unable to run AI fleet KYC check.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to run AI fleet KYC check.', 'AI فلیٹ KYC چیک نہیں ہو سکا۔')
       );
     } finally {
       setRunningAi(false);
@@ -196,7 +205,10 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
     const trimmedNotes = reviewNotes.trim();
     if (nextStatus === 'Rejected' && trimmedNotes.length < 5) {
       setActionError(
-        'Please enter a short rejection reason (at least 5 characters) before rejecting.'
+        pick(
+          'Please enter a short rejection reason (at least 5 characters) before rejecting.',
+          'مسترد کرنے سے پہلے براہ کرم کم از کم 5 حروف کی مختصر وجہ درج کریں۔'
+        )
       );
       return;
     }
@@ -219,10 +231,17 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
       const updated = selectedItem.kind === 'driver' ? data.driver : data.vehicle;
       onItemUpdated?.(selectedItem.kind, updated);
       const label = selectedItem.kind === 'driver' ? updated.name : updated.registration;
-      setActionSuccess(`${label} KYC updated to ${updated.kycStatus}.`);
+      setActionSuccess(
+        pick(
+          `${label} KYC updated to ${updated.kycStatus}.`,
+          `${label} کا KYC اسٹیٹس "${tStatus(updated.kycStatus, language)}" کر دیا گیا۔`
+        )
+      );
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : 'Unable to update KYC decision.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to update KYC decision.', 'KYC فیصلہ اپ ڈیٹ نہیں ہو سکا۔')
       );
     } finally {
       setSubmittingDecision(false);
@@ -250,7 +269,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
-                Drivers ({driversList.length})
+                {pick('Drivers', 'ڈرائیورز')} <span className="ltr-isolate">({driversList.length})</span>
               </button>
               <button
                 type="button"
@@ -266,7 +285,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
-                Vehicles ({vehiclesList.length})
+                {pick('Vehicles', 'گاڑیاں')} <span className="ltr-isolate">({vehiclesList.length})</span>
               </button>
             </div>
 
@@ -285,7 +304,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         : 'bg-[#F4F6F8] text-[#475569] border-[#D8E0E8] hover:text-[#0B192C] hover:bg-white',
                     ].join(' ')}
                   >
-                    {tab}
+                    {tab === 'All' ? pick('All', 'تمام') : tStatus(tab, language)}
                   </button>
                 );
               })}
@@ -294,7 +313,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
 
           <div className="relative">
             <Search
-              className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-3.5 w-3.5 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -303,11 +322,11 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 entityType === 'drivers'
-                  ? 'Search driver, CNIC, license...'
-                  : 'Search plate, permit, carrier...'
+                  ? pick('Search driver, CNIC, license...', 'ڈرائیور، شناختی کارڈ یا لائسنس تلاش کریں...')
+                  : pick('Search plate, permit, carrier...', 'نمبر پلیٹ، پرمٹ یا کیریئر تلاش کریں...')
               }
-              aria-label="Search fleet KYC records"
-              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
+              aria-label={pick('Search fleet KYC records', 'فلیٹ KYC ریکارڈ تلاش کریں')}
+              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white ps-8 pe-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </div>
         </div>
@@ -318,22 +337,32 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
         <Card padding="none" className="lg:col-span-5 overflow-hidden">
           <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#F4F6F8] flex items-center justify-between">
             <span className="font-display text-xs font-bold text-[#0B192C]">
-              {entityType === 'drivers' ? 'Driver KYC Queue' : 'Vehicle KYC Queue'} ({filteredItems.length})
+              {entityType === 'drivers'
+                ? pick('Driver KYC Queue', 'ڈرائیور KYC قطار')
+                : pick('Vehicle KYC Queue', 'گاڑی KYC قطار')}{' '}
+              <span className="ltr-isolate">({filteredItems.length})</span>
             </span>
-            <span className="text-[11px] text-[#64748B]">Select to inspect docs</span>
+            <span className="text-[11px] text-[#64748B]">
+              {pick('Select to inspect docs', 'دستاویزات دیکھنے کے لیے منتخب کریں')}
+            </span>
           </div>
 
           {loading && !fleetKyc ? (
             <div className="p-8 text-center text-xs text-[#64748B]">
-              Loading fleet KYC documents from Cloud SQL...
+              {pick('Loading fleet KYC documents...', 'فلیٹ KYC دستاویزات لوڈ ہو رہی ہیں...')}
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="p-10 text-center space-y-2">
               <p className="text-sm font-semibold text-[#0B192C]">
-                No {entityType} KYC submissions found
+                {entityType === 'drivers'
+                  ? pick('No driver KYC submissions found', 'کوئی ڈرائیور KYC اندراج نہیں ملا')
+                  : pick('No vehicle KYC submissions found', 'کوئی گاڑی KYC اندراج نہیں ملا')}
               </p>
               <p className="text-xs text-[#64748B]">
-                When carrier companies add drivers or trucks with mandatory documents, they appear here for review.
+                {pick(
+                  'When carrier companies add drivers or trucks with mandatory documents, they appear here for review.',
+                  'جب کیریئر کمپنیاں لازمی دستاویزات کے ساتھ ڈرائیور یا ٹرک شامل کرتی ہیں تو وہ یہاں جائزے کے لیے آتے ہیں۔'
+                )}
               </p>
             </div>
           ) : (
@@ -351,7 +380,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                       setActionError('');
                     }}
                     className={[
-                      'w-full text-left px-4 py-3.5 transition-colors cursor-pointer flex items-start justify-between gap-3',
+                      'w-full text-start px-4 py-3.5 transition-colors cursor-pointer flex items-start justify-between gap-3',
                       isSelected
                         ? 'bg-[#FEF9EC]/60 ring-1 ring-inset ring-[#E0A82E]'
                         : 'bg-white hover:bg-[#F8FAFC]',
@@ -359,7 +388,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 text-xs text-[#64748B]">
-                        <span className="font-mono font-semibold text-[#B47B14] tabular-nums">
+                        <span className="font-mono font-semibold text-[#B47B14] tabular-nums ltr-isolate">
                           {item.code}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -373,14 +402,39 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         </span>
                       </div>
 
-                      <p className="font-display text-sm font-bold text-[#0B192C] truncate">
+                      <p
+                        className={[
+                          'font-display text-sm font-bold text-[#0B192C] truncate',
+                          item.kind === 'vehicle' ? 'ltr-isolate inline-block' : '',
+                        ].join(' ')}
+                      >
                         {item.kind === 'driver' ? item.name : item.registration}
                       </p>
 
                       <p className="text-xs text-[#475569] font-mono tabular-nums truncate">
-                        {item.kind === 'driver'
-                          ? `CNIC: ${item.cnicNumber || 'Missing'} · Lic: ${item.licenseNumber || 'Missing'}`
-                          : `Permit: ${item.routePermitNumber || 'Missing'} · Fitness: ${item.fitnessExpiry || 'Missing'}`}
+                        {item.kind === 'driver' ? (
+                          <>
+                            CNIC:{' '}
+                            <span className="ltr-isolate">
+                              {item.cnicNumber || pick('Missing', 'موجود نہیں')}
+                            </span>{' '}
+                            · {pick('Lic:', 'لائسنس:')}{' '}
+                            <span className="ltr-isolate">
+                              {item.licenseNumber || pick('Missing', 'موجود نہیں')}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            {pick('Permit:', 'پرمٹ:')}{' '}
+                            <span className="ltr-isolate">
+                              {item.routePermitNumber || pick('Missing', 'موجود نہیں')}
+                            </span>{' '}
+                            · {pick('Fitness:', 'فٹنس:')}{' '}
+                            <span className="ltr-isolate">
+                              {item.fitnessExpiry || pick('Missing', 'موجود نہیں')}
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
 
@@ -398,32 +452,55 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
         <Card padding="lg" className="lg:col-span-7">
           {!selectedItem ? (
             <div className="py-16 text-center text-sm text-[#64748B]">
-              Select a driver or vehicle from the queue to inspect KYC documents and approve or reject.
+              {pick(
+                'Select a driver or vehicle from the queue to inspect KYC documents and approve or reject.',
+                'KYC دستاویزات کی جانچ اور منظوری یا مسترد کرنے کے لیے قطار میں سے ڈرائیور یا گاڑی منتخب کریں۔'
+              )}
             </div>
           ) : (
             <div className="space-y-5">
               <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 text-xs text-[#64748B]">
-                    <span className="font-mono font-bold text-[#B47B14] tabular-nums">
+                    <span className="font-mono font-bold text-[#B47B14] tabular-nums ltr-isolate">
                       {selectedItem.code}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[#0B192C] capitalize">
-                      {selectedItem.kind} KYC
+                    <span className="font-semibold text-[#0B192C]">
+                      {selectedItem.kind === 'driver'
+                        ? pick('Driver KYC', 'ڈرائیور KYC')
+                        : pick('Vehicle KYC', 'گاڑی KYC')}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{selectedItem.carrierCompany}</span>
                   </div>
-                  <h2 className="mt-1 font-display text-xl font-bold text-[#0B192C]">
+                  <h2
+                    className={[
+                      'mt-1 font-display text-xl font-bold text-[#0B192C]',
+                      selectedItem.kind === 'vehicle' ? 'ltr-isolate inline-block' : '',
+                    ].join(' ')}
+                  >
                     {selectedItem.kind === 'driver'
                       ? selectedItem.name
                       : selectedItem.registration}
                   </h2>
                   <p className="text-xs text-[#475569] mt-0.5">
-                    {selectedItem.kind === 'driver'
-                      ? `${selectedItem.city} · Phone: ${selectedItem.phone} · Assigned: ${selectedItem.assignedVehicle}`
-                      : `${selectedItem.truckType} · ${selectedItem.capacityTons} Tons · Hub: ${selectedItem.homeHub}`}
+                    {selectedItem.kind === 'driver' ? (
+                      <>
+                        {tCity(selectedItem.city, language)} · {pick('Phone:', 'فون:')}{' '}
+                        <span className="ltr-isolate font-mono">{selectedItem.phone}</span> ·{' '}
+                        {pick('Assigned:', 'تفویض شدہ:')}{' '}
+                        <span className="ltr-isolate font-mono">{selectedItem.assignedVehicle}</span>
+                      </>
+                    ) : (
+                      <>
+                        {tTruckType(selectedItem.truckType, language)} ·{' '}
+                        <span className="ltr-isolate">
+                          {selectedItem.capacityTons} {pick('Tons', 'ٹن')}
+                        </span>{' '}
+                        · {pick('Hub:', 'حب:')} {tCity(selectedItem.homeHub, language)}
+                      </>
+                    )}
                   </p>
                 </div>
 
@@ -433,36 +510,46 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
               {selectedItem.kind === 'driver' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="rounded-lg border border-[#D8E0E8] p-3">
-                    <p className="text-[11px] font-semibold text-[#64748B]">CNIC Number</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                      {selectedItem.cnicNumber || 'Not provided'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('CNIC Number', 'شناختی کارڈ نمبر')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {selectedItem.cnicNumber || pick('Not provided', 'درج نہیں')}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#D8E0E8] p-3">
-                    <p className="text-[11px] font-semibold text-[#64748B]">HTV License No.</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                      {selectedItem.licenseNumber || 'Not provided'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('HTV License No.', 'HTV لائسنس نمبر')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {selectedItem.licenseNumber || pick('Not provided', 'درج نہیں')}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#D8E0E8] p-3">
-                    <p className="text-[11px] font-semibold text-[#64748B]">License Expiry</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums">
-                      {selectedItem.licenseExpiry || 'Not provided'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('License Expiry', 'لائسنس کی میعاد')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums ltr-isolate inline-block">
+                      {selectedItem.licenseExpiry || pick('Not provided', 'درج نہیں')}
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-[#D8E0E8] p-3">
-                    <p className="text-[11px] font-semibold text-[#64748B]">Route Permit No.</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                      {selectedItem.routePermitNumber || 'Not provided'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('Route Permit No.', 'روٹ پرمٹ نمبر')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {selectedItem.routePermitNumber || pick('Not provided', 'درج نہیں')}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#D8E0E8] p-3">
-                    <p className="text-[11px] font-semibold text-[#64748B]">Fitness Expiry</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums">
-                      {selectedItem.fitnessExpiry || 'Not provided'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('Fitness Expiry', 'فٹنس سرٹیفکیٹ میعاد')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0F766E] tabular-nums ltr-isolate inline-block">
+                      {selectedItem.fitnessExpiry || pick('Not provided', 'درج نہیں')}
                     </p>
                   </div>
                 </div>
@@ -472,19 +559,21 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 <div className="text-xs text-[#475569] space-y-1 border-t border-b border-[#E2E8F0] py-3">
                   {selectedItem.kycSubmittedAt ? (
                     <p>
-                      Submitted:{' '}
-                      <span className="font-mono text-[#0B192C]">
+                      {pick('Submitted:', 'جمع کرایا گیا:')}{' '}
+                      <span className="font-mono text-[#0B192C] ltr-isolate inline-block">
                         {selectedItem.kycSubmittedAt}
                       </span>
                     </p>
                   ) : null}
                   {selectedItem.kycReviewedAt ? (
                     <p>
-                      Last Reviewed:{' '}
-                      <span className="font-mono text-[#0B192C]">
+                      {pick('Last Reviewed:', 'آخری جائزہ:')}{' '}
+                      <span className="font-mono text-[#0B192C] ltr-isolate inline-block">
                         {selectedItem.kycReviewedAt}
                       </span>
-                      {selectedItem.kycReviewedBy ? ` by ${selectedItem.kycReviewedBy}` : ''}
+                      {selectedItem.kycReviewedBy
+                        ? ` ${pick('by', 'از')} ${selectedItem.kycReviewedBy}`
+                        : ''}
                     </p>
                   ) : null}
                 </div>
@@ -495,12 +584,12 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 {selectedItem.kind === 'driver' ? (
                   <>
                     <DocumentPreviewBox
-                      title="Driver CNIC Document"
+                      title={pick('Driver CNIC Document', 'ڈرائیور کا شناختی کارڈ')}
                       doc={selectedItem.cnicDoc}
                       altText={`CNIC document for ${selectedItem.name}`}
                     />
                     <DocumentPreviewBox
-                      title="HTV Driving License Document"
+                      title={pick('HTV Driving License Document', 'HTV ڈرائیونگ لائسنس')}
                       doc={selectedItem.licenseDoc}
                       altText={`Driving license for ${selectedItem.name}`}
                     />
@@ -508,12 +597,12 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                 ) : (
                   <>
                     <DocumentPreviewBox
-                      title="Registration Book / Smart Card"
+                      title={pick('Registration Book / Smart Card', 'رجسٹریشن بک / سمارٹ کارڈ')}
                       doc={selectedItem.registrationDoc}
                       altText={`Registration document for ${selectedItem.registration}`}
                     />
                     <DocumentPreviewBox
-                      title="Fitness & Route Permit Certificate"
+                      title={pick('Fitness & Route Permit Certificate', 'فٹنس اور روٹ پرمٹ سرٹیفکیٹ')}
                       doc={selectedItem.fitnessDoc}
                       altText={`Fitness certificate for ${selectedItem.registration}`}
                     />
@@ -527,10 +616,15 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                   <div>
                     <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
                       <Sparkles className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-                      AI {selectedItem.kind === 'driver' ? 'Driver CNIC & HTV' : 'Vehicle & Fitness'} Audit
+                      {selectedItem.kind === 'driver'
+                        ? pick('AI Driver CNIC & HTV Audit', 'AI ڈرائیور شناختی کارڈ اور HTV آڈٹ')
+                        : pick('AI Vehicle & Fitness Audit', 'AI گاڑی اور فٹنس آڈٹ')}
                     </p>
                     <p className="text-[11px] text-[#475569] mt-0.5">
-                      Inspects uploaded docs for mismatches, expiry dates, tampering clues, and DB duplicates.
+                      {pick(
+                        'Inspects uploaded docs for mismatches, expiry dates, tampering clues, and DB duplicates.',
+                        'اپلوڈ دستاویزات میں عدم مطابقت، میعاد ختم ہونے، ردوبدل اور ڈپلیکیٹ ریکارڈ کی جانچ کرتا ہے۔'
+                      )}
                     </p>
                   </div>
                   <Button
@@ -541,12 +635,16 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     disabled={runningAi}
                     onClick={handleRunAiFleetCheck}
                   >
-                    {runningAi ? 'Inspecting Docs...' : 'Run AI KYC Check'}
+                    {runningAi
+                      ? pick('Inspecting Docs...', 'دستاویزات کی جانچ جاری...')
+                      : pick('Run AI KYC Check', 'AI KYC چیک چلائیں')}
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-[11px] pt-1 border-t border-[#E0A82E]/30">
-                  <span className="font-semibold text-[#475569]">Official Cross-Check:</span>
+                  <span className="font-semibold text-[#475569]">
+                    {pick('Official Cross-Check:', 'سرکاری ریکارڈ سے تصدیق:')}
+                  </span>
                   {selectedItem.kind === 'driver' ? (
                     <>
                       <a
@@ -555,7 +653,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                       >
-                        <span>DLIMS Punjab Verify</span>
+                        <span>{pick('DLIMS Punjab Verify', 'DLIMS پنجاب تصدیق')}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                       <a
@@ -564,7 +662,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                       >
-                        <span>Sindh Driving License</span>
+                        <span>{pick('Sindh Driving License', 'سندھ ڈرائیونگ لائسنس')}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     </>
@@ -576,7 +674,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                       >
-                        <span>Punjab Excise MTMIS</span>
+                        <span>{pick('Punjab Excise MTMIS', 'پنجاب ایکسائز MTMIS')}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                       <a
@@ -585,7 +683,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                       >
-                        <span>Sindh Excise Lookup</span>
+                        <span>{pick('Sindh Excise Lookup', 'سندھ ایکسائز تلاش')}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     </>
@@ -616,16 +714,18 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                               : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
                           ].join(' ')}
                         >
-                          Risk: {currentAiReport.analysis.riskLevel}
+                          {pick('Risk:', 'خطرہ:')}{' '}
+                          {tPriority(currentAiReport.analysis.riskLevel, language)}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
-                          Expiry: {currentAiReport.analysis.expiryStatus}
+                          {pick('Expiry:', 'میعاد:')} {currentAiReport.analysis.expiryStatus}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
-                          Match: {currentAiReport.analysis.formMatchStatus}
+                          {pick('Match:', 'مطابقت:')} {currentAiReport.analysis.formMatchStatus}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-[#0B192C] text-white font-semibold">
-                          Suggested: {currentAiReport.analysis.recommendedAdminAction}
+                          {pick('Suggested:', 'تجویز:')}{' '}
+                          {currentAiReport.analysis.recommendedAdminAction}
                         </span>
                       </div>
                       <button
@@ -637,26 +737,26 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                         }
                         className="text-[11px] font-semibold text-[#B47B14] hover:text-[#0B192C] cursor-pointer"
                       >
-                        Copy Summary to Notes
+                        {pick('Copy Summary to Notes', 'خلاصہ نوٹس میں کاپی کریں')}
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
                       <div>
-                        <span className="text-[#64748B]">Detected: </span>
+                        <span className="text-[#64748B]">{pick('Detected:', 'شناخت:')} </span>
                         <span className="font-semibold text-[#0B192C]">
                           {currentAiReport.analysis.documentTypeDetected}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#64748B]">Read ID: </span>
-                        <span className="font-mono font-bold text-[#0B192C]">
+                        <span className="text-[#64748B]">{pick('Read ID:', 'پڑھا گیا نمبر:')} </span>
+                        <span className="font-mono font-bold text-[#0B192C] ltr-isolate inline-block">
                           {currentAiReport.analysis.extractedIdentifier}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#64748B]">Read Expiry: </span>
-                        <span className="font-mono font-bold text-[#0B192C]">
+                        <span className="text-[#64748B]">{pick('Read Expiry:', 'پڑھی گئی میعاد:')} </span>
+                        <span className="font-mono font-bold text-[#0B192C] ltr-isolate inline-block">
                           {currentAiReport.analysis.extractedExpiryDate}
                         </span>
                       </div>
@@ -664,11 +764,18 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
 
                     {currentAiReport.duplicateFlags?.length > 0 ? (
                       <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-2.5 space-y-1 text-[#B91C1C]">
-                        <p className="font-bold">Cross-Account Database Duplicates Found:</p>
-                        <ul className="list-disc pl-4 space-y-0.5">
+                        <p className="font-bold">
+                          {pick(
+                            'Cross-Account Database Duplicates Found:',
+                            'دیگر اکاؤنٹس میں مماثل ڈپلیکیٹ ریکارڈ ملے:'
+                          )}
+                        </p>
+                        <ul className="list-disc ps-4 space-y-0.5">
                           {currentAiReport.duplicateFlags.map((dup, idx) => (
                             <li key={`${dup.field}-${idx}`}>
-                              {dup.field} ({dup.matchedValue}) matches {dup.matchedRecordCode} —{' '}
+                              {dup.field} (<span className="ltr-isolate">{dup.matchedValue}</span>){' '}
+                              {pick('matches', 'مماثل ہے')}{' '}
+                              <span className="ltr-isolate">{dup.matchedRecordCode}</span> —{' '}
                               {dup.matchedOwnerLabel}
                             </li>
                           ))}
@@ -678,8 +785,10 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
 
                     {currentAiReport.analysis.redFlags?.length > 0 ? (
                       <div className="space-y-1">
-                        <p className="font-semibold text-[#B91C1C]">Detected Red Flags:</p>
-                        <ul className="list-disc pl-4 space-y-0.5 text-[#475569]">
+                        <p className="font-semibold text-[#B91C1C]">
+                          {pick('Detected Red Flags:', 'نشان زدہ خدشات:')}
+                        </p>
+                        <ul className="list-disc ps-4 space-y-0.5 text-[#475569]">
                           {currentAiReport.analysis.redFlags.map((flag, idx) => (
                             <li key={idx}>{flag}</li>
                           ))}
@@ -718,9 +827,12 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
 
                 <Textarea
                   id="admin-fleet-kyc-notes"
-                  label="Compliance Review Notes"
+                  label={pick('Compliance Review Notes', 'کمپلائنس جائزہ نوٹس')}
                   rows={2}
-                  placeholder="Enter KYC review notes or rejection reason (required when rejecting)..."
+                  placeholder={pick(
+                    'Enter KYC review notes or rejection reason (required when rejecting)...',
+                    'KYC جائزہ نوٹس یا مسترد کرنے کی وجہ درج کریں (مسترد کرتے وقت لازمی)...'
+                  )}
                   value={reviewNotes}
                   onChange={(e) => {
                     setReviewNotes(e.target.value);
@@ -738,7 +850,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     onClick={() => handleDecision('Verified')}
                     className="bg-[#0F766E] border-[#0F766E] hover:bg-[#0D625B]"
                   >
-                    Approve &amp; Verify KYC
+                    {pick('Approve & Verify KYC', 'منظور اور KYC تصدیق کریں')}
                   </Button>
 
                   <Button
@@ -749,7 +861,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     disabled={submittingDecision}
                     onClick={() => handleDecision('Rejected')}
                   >
-                    Reject KYC
+                    {pick('Reject KYC', 'KYC مسترد کریں')}
                   </Button>
 
                   <Button
@@ -760,7 +872,7 @@ export function AdminFleetKycPanel({ fleetKyc, loading, onItemUpdated }) {
                     disabled={submittingDecision}
                     onClick={() => handleDecision('Pending')}
                   >
-                    Mark Pending
+                    {pick('Mark Pending', 'زیر غور رکھیں')}
                   </Button>
                 </div>
               </div>

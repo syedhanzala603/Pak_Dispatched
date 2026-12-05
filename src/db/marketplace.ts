@@ -36,7 +36,7 @@ export const PAK_DISPATCHED_ESCROW_ACCOUNT = {
   iban: 'PK64MEZN0002980105829102',
   branch: 'Main Corporate Branch, I.I. Chundrigar Road, Karachi',
   raastId: 'raast.pay@pakdispatched.pk',
-  supportHelpdesk: '021-38901200 / escrow@pakdispatched.pk',
+  supportHelpdesk: '03020024033 / innovatecode121@gmail.com',
 };
 
 export function maskPhoneNumber(phone: string | null | undefined, isUnlocked = false): string {

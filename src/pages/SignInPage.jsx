@@ -16,11 +16,13 @@ import {
   isInAppMobileBrowser,
   useAuth,
 } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { BRAND } from '../styles/tokens.js';
 
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { pick } = useLanguage();
   const {
     isAuthenticated,
     needsOnboarding,
@@ -77,7 +79,10 @@ export function SignInPage() {
       (!requestedFrom || requestedFrom.startsWith('/admin') || !signedInUser.onboarded)
     ) {
       setSuccessMessage(
-        `Signed in as Administrator (${signedInUser.email}). Opening Admin Portal...`
+        pick(
+          `Signed in as Administrator (${signedInUser.email}). Opening Admin Portal...`,
+          `بطور ایڈمنسٹریٹر (${signedInUser.email}) سائن ان ہو گیا۔ ایڈمن پورٹل کھولا جا رہا ہے...`
+        )
       );
       navigate('/admin', { replace: true });
       return;
@@ -90,7 +95,10 @@ export function SignInPage() {
 
     if (!signedInUser.isAdmin && signedInUser.verificationStatus !== 'Verified') {
       setSuccessMessage(
-        `Signed in as ${signedInUser.name}. Opening your Verification Status Tracker...`
+        pick(
+          `Signed in as ${signedInUser.name}. Opening your Verification Status Tracker...`,
+          `${signedInUser.name} کے طور پر سائن ان ہو گیا۔ تصدیقی اسٹیٹس ٹریکر کھولا جا رہا ہے...`
+        )
       );
       navigate('/verification-status', { replace: true });
       return;
@@ -105,7 +113,10 @@ export function SignInPage() {
         : getPostLoginPath(signedInUser);
 
     setSuccessMessage(
-      `Signed in as ${signedInUser.name}. Redirecting to your workspace...`
+      pick(
+        `Signed in as ${signedInUser.name}. Redirecting to your workspace...`,
+        `${signedInUser.name} کے طور پر سائن ان ہو گیا۔ آپ کے ورک اسپیس کی طرف منتقل کیا جا رہا ہے...`
+      )
     );
     navigate(targetPath, { replace: true });
   }
@@ -116,11 +127,11 @@ export function SignInPage() {
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setFormBannerError('Enter a valid email address.');
+      setFormBannerError(pick('Enter a valid email address.', 'درست ای میل ایڈریس درج کریں۔'));
       return;
     }
     if (!password) {
-      setFormBannerError('Enter your password.');
+      setFormBannerError(pick('Enter your password.', 'اپنا پاس ورڈ درج کریں۔'));
       return;
     }
 
@@ -166,36 +177,50 @@ export function SignInPage() {
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#223650]">
                 <img
                   src="/src/assets/images/corp_highway_convoy_1795869264032.jpg"
-                  alt="Commercial container semi-trucks operating on a divided expressway in Pakistan"
+                  alt={pick(
+                    'Commercial container semi-trucks operating on a divided expressway in Pakistan',
+                    'پاکستان کی موٹروے پر رواں تجارتی کنٹینر ٹرک'
+                  )}
                   className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                 />
               </div>
               <div className="p-6 sm:p-8">
                 <p className="font-display text-xs font-semibold text-[#E0A82E]">
-                  {BRAND.name} · Dispatch Portal
+                  {pick(`${BRAND.name} · Dispatch Portal`, 'پاک ڈسپیچڈ · ڈسپیچ پورٹل')}
                 </p>
                 <h1 className="mt-3 font-display text-2xl font-bold tracking-tight leading-snug text-white">
-                  Sign in to manage freight lanes, quotes, and active dispatches
+                  {pick(
+                    'Sign in to manage freight lanes, quotes, and active dispatches',
+                    'فریٹ روٹس، بولیوں اور فعال ڈسپیچز کے انتظام کے لیے سائن ان کریں'
+                  )}
                 </h1>
                 <p className="mt-3 text-sm text-[#CBD5E1] leading-relaxed">
-                  Access your Shipper load workspace or Carrier fleet portal across
-                  Pakistan&apos;s intercity freight corridors.
+                  {pick(
+                    "Access your Shipper load workspace or Carrier fleet portal across Pakistan's intercity freight corridors.",
+                    'پاکستان کے بین الاضلاعی فریٹ کوریڈورز پر اپنے شپر لوڈ ورک اسپیس یا کیریئر فلیٹ پورٹل تک رسائی حاصل کریں۔'
+                  )}
                 </p>
               </div>
             </div>
 
             <div className="px-6 sm:px-8 py-5 border-t border-[#223650] bg-[#0F233C] space-y-2.5 text-xs text-[#CBD5E1]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#94A3B8]">Sign-In Methods</span>
-                <span className="font-mono text-white">Email &amp; Password · Google</span>
+                <span className="text-[#94A3B8]">{pick('Sign-In Methods', 'لاگ ان کے طریقے')}</span>
+                <span className="font-mono text-white">
+                  {pick('Email & Password · Google', 'ای میل اور پاس ورڈ · گوگل')}
+                </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#94A3B8]">Portal Roles</span>
-                <span className="font-mono text-white">Shipper · Carrier · Admin</span>
+                <span className="text-[#94A3B8]">{pick('Portal Roles', 'پورٹل کردار')}</span>
+                <span className="font-mono text-white">
+                  {pick('Shipper · Carrier · Admin', 'شپر · کیریئر · ایڈمن')}
+                </span>
               </div>
               <p className="pt-2 border-t border-[#223650] text-[11px] text-[#94A3B8] leading-relaxed">
-                Sign in with your registered company email and password, or use Google
-                Sign-In for instant portal access.
+                {pick(
+                  'Sign in with your registered company email and password, or use Google Sign-In for instant portal access.',
+                  'اپنے رجسٹرڈ کمپنی ای میل اور پاس ورڈ سے سائن ان کریں، یا فوری رسائی کے لیے گوگل سائن ان استعمال کریں۔'
+                )}
               </p>
             </div>
           </div>
@@ -206,10 +231,13 @@ export function SignInPage() {
               <div>
                 <div className="pb-5 border-b border-[#E2E8F0]">
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B192C]">
-                    Sign In to Pak Dispatched
+                    {pick('Sign In to Pak Dispatched', 'پاک ڈسپیچڈ میں سائن ان کریں')}
                   </h2>
                   <p className="mt-1 text-sm text-[#475569]">
-                    Enter your email and password, or continue with your Google account.
+                    {pick(
+                      'Enter your email and password, or continue with your Google account.',
+                      'اپنا ای میل اور پاس ورڈ درج کریں، یا اپنے گوگل اکاؤنٹ سے جاری رکھیں۔'
+                    )}
                   </p>
                 </div>
 
@@ -220,8 +248,8 @@ export function SignInPage() {
                   >
                     <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                     <span>
-                      Please sign in to access{' '}
-                      <strong className="font-mono text-[#0B192C]">{requestedFrom}</strong>.
+                      {pick('Please sign in to access', 'رسائی کے لیے براہ کرم سائن ان کریں:')}{' '}
+                      <strong className="font-mono text-[#0B192C] ltr-isolate">{requestedFrom}</strong>.
                     </span>
                   </div>
                 ) : null}
@@ -233,7 +261,10 @@ export function SignInPage() {
                   >
                     <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                     <span>
-                      You appear to be using an in-app browser (such as WhatsApp or Facebook). For <strong>Continue with Google</strong>, tap the menu and choose <strong>Open in Chrome / Safari</strong>.
+                      {pick(
+                        'You appear to be using an in-app browser (such as WhatsApp or Facebook). For Continue with Google, tap the menu and choose Open in Chrome / Safari.',
+                        'ایسا لگتا ہے آپ واٹس ایپ یا فیس بک کے اندرونی براؤزر میں ہیں۔ گوگل سائن ان کے لیے مینو کھول کر Open in Chrome / Safari منتخب کریں۔'
+                      )}
                     </span>
                   </div>
                 ) : null}
@@ -249,7 +280,7 @@ export function SignInPage() {
                       <span>{formBannerError}</span>
                     </div>
                     {googleOnlyPrompt ? (
-                      <div className="pl-6">
+                      <div className="ps-6">
                         <Button
                           type="button"
                           variant="primary"
@@ -259,8 +290,8 @@ export function SignInPage() {
                           rightIcon={ArrowRight}
                         >
                           {submittingMethod === 'google'
-                            ? 'Connecting Google...'
-                            : 'Continue with Google Now'}
+                            ? pick('Connecting Google...', 'گوگل سے منسلک ہو رہا ہے...')
+                            : pick('Continue with Google Now', 'ابھی گوگل کے ساتھ جاری رکھیں')}
                         </Button>
                       </div>
                     ) : null}
@@ -281,9 +312,10 @@ export function SignInPage() {
                   <Input
                     id="signin-email"
                     type="email"
-                    label="Email Address"
+                    label={pick('Email Address', 'ای میل ایڈریس')}
                     placeholder="operations@company.pk"
                     autoComplete="email"
+                    dir="ltr"
                     required
                     value={email}
                     onChange={(e) => {
@@ -297,26 +329,31 @@ export function SignInPage() {
                       htmlFor="signin-password"
                       className="block text-xs font-semibold text-[#0F1E33]"
                     >
-                      Password <span className="text-[#B91C1C]">*</span>
+                      {pick('Password', 'پاس ورڈ')} <span className="text-[#B91C1C]">*</span>
                     </label>
                     <div className="relative">
                       <input
                         id="signin-password"
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
-                        placeholder="Enter your password"
+                        dir="ltr"
+                        placeholder={pick('Enter your password', 'اپنا پاس ورڈ درج کریں')}
                         value={password}
                         onChange={(e) => {
                           setPassword(e.target.value);
                           if (formBannerError) setFormBannerError('');
                         }}
-                        className="w-full min-h-[42px] px-3.5 pr-10 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
+                        className="w-full min-h-[42px] px-3.5 pe-10 rounded-lg bg-white border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
+                        aria-label={
+                          showPassword
+                            ? pick('Hide password', 'پاس ورڈ چھپائیں')
+                            : pick('Show password', 'پاس ورڈ دکھائیں')
+                        }
+                        className="absolute end-2.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#64748B] hover:text-[#0B192C] cursor-pointer"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -337,15 +374,15 @@ export function SignInPage() {
                       rightIcon={ArrowRight}
                     >
                       {submittingMethod === 'email'
-                        ? 'Signing in...'
-                        : 'Sign In with Email'}
+                        ? pick('Signing in...', 'سائن ان ہو رہا ہے...')
+                        : pick('Sign In with Email', 'ای میل سے سائن ان کریں')}
                     </Button>
                   </div>
                 </form>
 
                 <div className="my-5 flex items-center gap-3">
                   <div className="h-px flex-1 bg-[#E2E8F0]" />
-                  <span className="text-xs font-semibold text-[#64748B]">OR</span>
+                  <span className="text-xs font-semibold text-[#64748B]">{pick('OR', 'یا')}</span>
                   <div className="h-px flex-1 bg-[#E2E8F0]" />
                 </div>
 
@@ -359,26 +396,31 @@ export function SignInPage() {
                   rightIcon={ArrowRight}
                 >
                   {submittingMethod === 'google'
-                    ? 'Signing in with Google...'
-                    : 'Continue with Google'}
+                    ? pick('Signing in with Google...', 'گوگل کے ذریعے سائن ان ہو رہا ہے...')
+                    : pick('Continue with Google', 'گوگل کے ساتھ جاری رکھیں')}
                 </Button>
 
                 <div className="mt-5 rounded-lg bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-3 flex items-start gap-2.5 text-xs text-[#475569]">
                   <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    Both Email/Password and Google accounts are protected with server-verified sessions and role-based portal access.
+                    {pick(
+                      'Both Email/Password and Google accounts are protected with server-verified sessions and role-based portal access.',
+                      'ای میل/پاس ورڈ اور گوگل دونوں اکاؤنٹس سرور سے تصدیق شدہ سیشن اور کردار پر مبنی پورٹل سیکیورٹی سے محفوظ ہیں۔'
+                    )}
                   </span>
                 </div>
               </div>
 
               <div className="mt-7 pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                <span className="text-[#475569]">Registering a new company or fleet?</span>
+                <span className="text-[#475569]">
+                  {pick('Registering a new company or fleet?', 'نئی کمپنی یا فلیٹ رجسٹر کر رہے ہیں؟')}
+                </span>
                 <Link
                   to="/sign-up"
                   className="font-bold text-[#0B192C] hover:text-[#B47B14] inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <span>Create Shipper or Carrier Account</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>{pick('Create Shipper or Carrier Account', 'شپر یا کیریئر اکاؤنٹ بنائیں')}</span>
+                  <ArrowRight className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
                 </Link>
               </div>
             </Card>

@@ -10,9 +10,17 @@ import {
 } from 'lucide-react';
 import { Button, Card, Input, Select, VerificationBadge } from '../../components/ui/index.js';
 import { KycDocumentUpload } from '../../components/verification/KycDocumentUpload.jsx';
-import { SHIPPER_CITIES, TRUCK_REQUIREMENTS } from '../../data/shipperData.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import {
+  getShipperCityOptions,
+  getTruckRequirementOptions,
+  tCity,
+  tStatus,
+  tTruckType,
+} from '../../i18n/domainLabels.js';
 
 export function CarrierVehiclesPage() {
+  const { language, pick } = useLanguage();
   const { vehicles, addVehicle, updateVehicleKyc } = useOutletContext();
   const [showAdd, setShowAdd] = useState(false);
   const [registration, setRegistration] = useState('');
@@ -37,27 +45,38 @@ export function CarrierVehiclesPage() {
   const [kycSubmitting, setKycSubmitting] = useState(false);
   const [kycSubmitError, setKycSubmitError] = useState('');
 
+  const cityOptions = getShipperCityOptions(language);
+  const truckOptions = getTruckRequirementOptions(language);
+
   async function handleAddVehicle(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!registration.trim()) nextErrors.registration = 'Enter plate number (e.g. LHR-9920).';
-    if (!truckType) nextErrors.truckType = 'Select truck type.';
+    if (!registration.trim()) {
+      nextErrors.registration = pick('Enter plate number (e.g. LHR-9920).', 'نمبر پلیٹ درج کریں (مثلاً LHR-9920)۔');
+    }
+    if (!truckType) nextErrors.truckType = pick('Select truck type.', 'ٹرک کی قسم منتخب کریں۔');
     const cap = Number(capacityTons);
     if (!capacityTons || Number.isNaN(cap) || cap < 1) {
-      nextErrors.capacityTons = 'Enter valid tonnage capacity.';
+      nextErrors.capacityTons = pick('Enter valid tonnage capacity.', 'ٹن میں درست گنجائش درج کریں۔');
     }
-    if (!homeHub) nextErrors.homeHub = 'Select home terminal city.';
+    if (!homeHub) nextErrors.homeHub = pick('Select home terminal city.', 'بنیادی ٹرمینل شہر منتخب کریں۔');
     if (!routePermitNumber.trim() || routePermitNumber.trim().length < 3) {
-      nextErrors.routePermitNumber = 'Enter valid Route Permit number.';
+      nextErrors.routePermitNumber = pick('Enter valid Route Permit number.', 'درست روٹ پرمٹ نمبر درج کریں۔');
     }
     if (!fitnessExpiry) {
-      nextErrors.fitnessExpiry = 'Select fitness certificate expiry date.';
+      nextErrors.fitnessExpiry = pick('Select fitness certificate expiry date.', 'فٹنس سرٹیفکیٹ کی میعاد کی تاریخ منتخب کریں۔');
     }
     if (!registrationDoc) {
-      nextErrors.registrationDoc = 'Vehicle registration / smart card upload is mandatory.';
+      nextErrors.registrationDoc = pick(
+        'Vehicle registration / smart card upload is mandatory.',
+        'گاڑی کی رجسٹریشن / اسمارٹ کارڈ اپ لوڈ کرنا لازمی ہے۔'
+      );
     }
     if (!fitnessDoc) {
-      nextErrors.fitnessDoc = 'Vehicle fitness / route permit document upload is mandatory.';
+      nextErrors.fitnessDoc = pick(
+        'Vehicle fitness / route permit document upload is mandatory.',
+        'گاڑی کا فٹنس / روٹ پرمٹ سرٹیفکیٹ اپ لوڈ کرنا لازمی ہے۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -89,10 +108,17 @@ export function CarrierVehiclesPage() {
       setRegistrationDoc(null);
       setFitnessDoc(null);
       setErrors({});
-      setAddedPlate(`Vehicle ${plate} added and compliance documents submitted for KYC review.`);
+      setAddedPlate(
+        pick(
+          `Vehicle ${plate} added and compliance documents submitted for KYC review.`,
+          `گاڑی ${plate} شامل کر دی گئی اور دستاویزات KYC جائزے کے لیے جمع ہو گئیں۔`
+        )
+      );
       setShowAdd(false);
     } catch (err) {
-      setSubmitError(err.message || 'Unable to register vehicle right now.');
+      setSubmitError(
+        err.message || pick('Unable to register vehicle right now.', 'اس وقت گاڑی رجسٹر نہیں ہو سکی۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -116,16 +142,22 @@ export function CarrierVehiclesPage() {
     event.preventDefault();
     const nextErrors = {};
     if (!kycPermit.trim() || kycPermit.trim().length < 3) {
-      nextErrors.routePermitNumber = 'Enter valid Route Permit number.';
+      nextErrors.routePermitNumber = pick('Enter valid Route Permit number.', 'درست روٹ پرمٹ نمبر درج کریں۔');
     }
     if (!kycFitnessExpiry) {
-      nextErrors.fitnessExpiry = 'Select fitness certificate expiry date.';
+      nextErrors.fitnessExpiry = pick('Select fitness certificate expiry date.', 'فٹنس سرٹیفکیٹ کی میعاد کی تاریخ منتخب کریں۔');
     }
     if (!kycRegDoc && !vehicle.registrationDocName) {
-      nextErrors.registrationDoc = 'Registration / Smart Card document is required.';
+      nextErrors.registrationDoc = pick(
+        'Registration / Smart Card document is required.',
+        'رجسٹریشن / اسمارٹ کارڈ دستاویز درکار ہے۔'
+      );
     }
     if (!kycFitnessDoc && !vehicle.fitnessDocName) {
-      nextErrors.fitnessDoc = 'Fitness / Route Permit document is required.';
+      nextErrors.fitnessDoc = pick(
+        'Fitness / Route Permit document is required.',
+        'فٹنس / روٹ پرمٹ دستاویز درکار ہے۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -144,10 +176,17 @@ export function CarrierVehiclesPage() {
       if (kycFitnessDoc) payload.fitnessDoc = kycFitnessDoc;
 
       await updateVehicleKyc(vehicle.id, payload);
-      setAddedPlate(`${vehicle.registration} KYC documents updated and submitted for review.`);
+      setAddedPlate(
+        pick(
+          `${vehicle.registration} KYC documents updated and submitted for review.`,
+          `${vehicle.registration} کی KYC دستاویزات اپ ڈیٹ کر کے جائزے کے لیے جمع کر دی گئیں۔`
+        )
+      );
       setEditingVehicleId(null);
     } catch (err) {
-      setKycSubmitError(err.message || 'Unable to update vehicle KYC right now.');
+      setKycSubmitError(
+        err.message || pick('Unable to update vehicle KYC right now.', 'اس وقت گاڑی کی KYC اپ ڈیٹ نہیں ہو سکی۔')
+      );
     } finally {
       setKycSubmitting(false);
     }
@@ -158,10 +197,13 @@ export function CarrierVehiclesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-            My Vehicles &amp; Fleet KYC
+            {pick('My Vehicles & Fleet KYC', 'میری گاڑیاں اور فلیٹ KYC')}
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Register trucks with mandatory Registration Smart Card and Fitness / Route Permit certificates.
+            {pick(
+              'Register trucks with mandatory Registration Smart Card and Fitness / Route Permit certificates.',
+              'لازمی رجسٹریشن اسمارٹ کارڈ اور فٹنس / روٹ پرمٹ سرٹیفکیٹس کے ساتھ اپنے ٹرک رجسٹر کریں۔'
+            )}
           </p>
         </div>
 
@@ -174,7 +216,7 @@ export function CarrierVehiclesPage() {
             setSubmitError('');
           }}
         >
-          {showAdd ? 'Close Form' : 'Add Vehicle & Docs'}
+          {showAdd ? pick('Close Form', 'فارم بند کریں') : pick('Add Vehicle & Docs', 'نئی گاڑی اور دستاویزات شامل کریں')}
         </Button>
       </div>
 
@@ -193,10 +235,16 @@ export function CarrierVehiclesPage() {
           <form onSubmit={handleAddVehicle} noValidate className="space-y-5">
             <div className="pb-3 border-b border-[#E2E8F0]">
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Register Fleet Vehicle &amp; Upload Compliance Documents
+                {pick(
+                  'Register Fleet Vehicle & Upload Compliance Documents',
+                  'فلیٹ گاڑی رجسٹر کریں اور تعمیلی دستاویزات اپ لوڈ کریں'
+                )}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Registration smart card and valid commercial fitness / route permit certificate are mandatory.
+                {pick(
+                  'Registration smart card and valid commercial fitness / route permit certificate are mandatory.',
+                  'رجسٹریشن اسمارٹ کارڈ اور درست کمرشل فٹنس / روٹ پرمٹ سرٹیفکیٹ لازمی ہیں۔'
+                )}
               </p>
             </div>
 
@@ -213,7 +261,8 @@ export function CarrierVehiclesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Input
                 id="veh-reg"
-                label="Registration Plate"
+                dir="ltr"
+                label={pick('Registration Plate', 'رجسٹریشن نمبر پلیٹ')}
                 placeholder="e.g., LHR-9920"
                 required
                 value={registration}
@@ -225,9 +274,9 @@ export function CarrierVehiclesPage() {
               />
               <Select
                 id="veh-type"
-                label="Truck Type"
+                label={pick('Truck Type', 'ٹرک کی قسم')}
                 required
-                options={TRUCK_REQUIREMENTS}
+                options={truckOptions}
                 value={truckType}
                 onChange={(e) => {
                   setTruckType(e.target.value);
@@ -238,8 +287,9 @@ export function CarrierVehiclesPage() {
               <Input
                 id="veh-cap"
                 type="number"
+                dir="ltr"
                 min="1"
-                label="Capacity (Tons)"
+                label={pick('Capacity (Tons)', 'گنجائش (ٹن)')}
                 placeholder="e.g., 22"
                 required
                 value={capacityTons}
@@ -251,9 +301,9 @@ export function CarrierVehiclesPage() {
               />
               <Select
                 id="veh-hub"
-                label="Home City Hub"
+                label={pick('Home City Hub', 'بنیادی شہر ہب')}
                 required
-                options={SHIPPER_CITIES}
+                options={cityOptions}
                 value={homeHub}
                 onChange={(e) => {
                   setHomeHub(e.target.value);
@@ -266,7 +316,8 @@ export function CarrierVehiclesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 id="veh-permit"
-                label="Route Permit Number"
+                dir="ltr"
+                label={pick('Route Permit Number', 'روٹ پرمٹ نمبر')}
                 placeholder="e.g., RTA-PB-44819"
                 required
                 value={routePermitNumber}
@@ -281,7 +332,8 @@ export function CarrierVehiclesPage() {
               <Input
                 id="veh-fitness-exp"
                 type="date"
-                label="Fitness Certificate Expiry"
+                dir="ltr"
+                label={pick('Fitness Certificate Expiry', 'فٹنس سرٹیفکیٹ کی میعاد')}
                 required
                 value={fitnessExpiry}
                 onChange={(e) => {
@@ -295,8 +347,8 @@ export function CarrierVehiclesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <KycDocumentUpload
                 id="veh-reg-doc"
-                label="Vehicle Registration / Smart Card"
-                hint="Upload excise registration book or smart card"
+                label={pick('Vehicle Registration / Smart Card', 'گاڑی کی رجسٹریشن / اسمارٹ کارڈ')}
+                hint={pick('Upload excise registration book or smart card', 'ایکسائز رجسٹریشن بک یا اسمارٹ کارڈ اپ لوڈ کریں')}
                 required
                 value={registrationDoc}
                 error={errors.registrationDoc}
@@ -308,8 +360,8 @@ export function CarrierVehiclesPage() {
               />
               <KycDocumentUpload
                 id="veh-fitness-doc"
-                label="Fitness & Route Permit Certificate"
-                hint="Upload commercial fitness & route permit scan"
+                label={pick('Fitness & Route Permit Certificate', 'فٹنس اور روٹ پرمٹ سرٹیفکیٹ')}
+                hint={pick('Upload commercial fitness & route permit scan', 'کمرشل فٹنس اور روٹ پرمٹ کی اسکین کاپی اپ لوڈ کریں')}
                 required
                 value={fitnessDoc}
                 error={errors.fitnessDoc}
@@ -323,10 +375,12 @@ export function CarrierVehiclesPage() {
 
             <div className="flex justify-end gap-3 pt-2 border-t border-[#E2E8F0]">
               <Button type="button" variant="ghost" onClick={() => setShowAdd(false)}>
-                Cancel
+                {pick('Cancel', 'منسوخ کریں')}
               </Button>
               <Button type="submit" variant="accent" disabled={submitting}>
-                {submitting ? 'Uploading & Saving...' : 'Save Vehicle & Submit KYC'}
+                {submitting
+                  ? pick('Uploading & Saving...', 'اپ لوڈ اور محفوظ ہو رہا ہے...')
+                  : pick('Save Vehicle & Submit KYC', 'گاڑی محفوظ کریں اور KYC جمع کروائیں')}
               </Button>
             </div>
           </form>
@@ -336,14 +390,17 @@ export function CarrierVehiclesPage() {
       {vehicles.length === 0 ? (
         <Card padding="lg" className="text-center space-y-2">
           <p className="font-display text-base font-bold text-[#0B192C]">
-            No Fleet Vehicles Registered Yet
+            {pick('No Fleet Vehicles Registered Yet', 'ابھی کوئی گاڑی رجسٹرڈ نہیں ہے')}
           </p>
           <p className="text-xs text-[#64748B] max-w-md mx-auto">
-            Add your commercial trucks and trailers along with registration smart cards and fitness certificates to verify your fleet.
+            {pick(
+              'Add your commercial trucks and trailers along with registration smart cards and fitness certificates to verify your fleet.',
+              'اپنے فلیٹ کی تصدیق کے لیے کمرشل ٹرک اور ٹریلر مع رجسٹریشن اسمارٹ کارڈ اور فٹنس سرٹیفکیٹ شامل کریں۔'
+            )}
           </p>
           <div className="pt-2">
             <Button variant="accent" size="sm" leftIcon={Plus} onClick={() => setShowAdd(true)}>
-              Register First Vehicle
+              {pick('Register First Vehicle', 'پہلی گاڑی رجسٹر کریں')}
             </Button>
           </div>
         </Card>
@@ -360,12 +417,14 @@ export function CarrierVehiclesPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="font-mono text-xs text-[#64748B] tabular-nums">
-                        {vehicle.id} · {vehicle.status}
+                        <span className="ltr-isolate">{vehicle.id}</span> · {tStatus(vehicle.status, language)}
                       </p>
-                      <h2 className="font-display text-base font-bold text-[#0B192C] mt-0.5 truncate">
+                      <h2 className="font-display text-base font-bold text-[#0B192C] mt-0.5 truncate ltr-isolate">
                         {vehicle.registration}
                       </h2>
-                      <p className="text-xs text-[#475569] mt-0.5 truncate">{vehicle.truckType}</p>
+                      <p className="text-xs text-[#475569] mt-0.5 truncate">
+                        {tTruckType(vehicle.truckType, language)}
+                      </p>
                     </div>
                   </div>
 
@@ -374,25 +433,27 @@ export function CarrierVehiclesPage() {
 
                 <dl className="pt-3.5 border-t border-[#E2E8F0] grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <div>
-                    <dt className="text-[#64748B]">Home Terminal</dt>
-                    <dd className="font-semibold text-[#0F1E33]">{vehicle.homeHub}</dd>
+                    <dt className="text-[#64748B]">{pick('Home Terminal', 'بنیادی ٹرمینل')}</dt>
+                    <dd className="font-semibold text-[#0F1E33]">{tCity(vehicle.homeHub, language)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">Max Capacity</dt>
+                    <dt className="text-[#64748B]">{pick('Max Capacity', 'زیادہ سے زیادہ وزن')}</dt>
                     <dd className="font-mono font-semibold text-[#B47B14] tabular-nums">
-                      {vehicle.capacityTons} Tons
+                      <span className="ltr-isolate">
+                        {vehicle.capacityTons} {pick('Tons', 'ٹن')}
+                      </span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">Route Permit</dt>
-                    <dd className="font-mono font-semibold text-[#0B192C] tabular-nums">
-                      {vehicle.routePermitNumber || 'Pending upload'}
+                    <dt className="text-[#64748B]">{pick('Route Permit', 'روٹ پرمٹ')}</dt>
+                    <dd className="font-mono font-semibold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {vehicle.routePermitNumber || pick('Pending upload', 'اپ لوڈ زیر التواء')}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">Fitness Expiry</dt>
-                    <dd className="font-mono font-semibold text-[#0F766E] tabular-nums">
-                      {vehicle.fitnessExpiry || 'Not set'}
+                    <dt className="text-[#64748B]">{pick('Fitness Expiry', 'فٹنس میعاد')}</dt>
+                    <dd className="font-mono font-semibold text-[#0F766E] tabular-nums ltr-isolate inline-block">
+                      {vehicle.fitnessExpiry || pick('Not set', 'مقرر نہیں')}
                     </dd>
                   </div>
                 </dl>
@@ -402,8 +463,8 @@ export function CarrierVehiclesPage() {
                     <FileCheck2 className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                     <span className="truncate">
                       {vehicle.registrationDocName && vehicle.fitnessDocName
-                        ? `Docs: ${vehicle.registrationDocName}, ${vehicle.fitnessDocName}`
-                        : 'Missing Registration / Fitness docs'}
+                        ? `${pick('Docs:', 'دستاویزات:')} ${vehicle.registrationDocName}, ${vehicle.fitnessDocName}`
+                        : pick('Missing Registration / Fitness docs', 'رجسٹریشن / فٹنس دستاویزات نامکمل ہیں')}
                     </span>
                   </span>
                   <Button
@@ -412,7 +473,7 @@ export function CarrierVehiclesPage() {
                     size="sm"
                     onClick={() => openKycEditor(vehicle)}
                   >
-                    {isEditing ? 'Close' : 'Update KYC Docs'}
+                    {isEditing ? pick('Close', 'بند کریں') : pick('Update KYC Docs', 'KYC دستاویزات اپ ڈیٹ کریں')}
                   </Button>
                 </div>
 
@@ -441,7 +502,8 @@ export function CarrierVehiclesPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Input
                         id={`kyc-permit-${vehicle.id}`}
-                        label="Route Permit Number"
+                        dir="ltr"
+                        label={pick('Route Permit Number', 'روٹ پرمٹ نمبر')}
                         required
                         value={kycPermit}
                         onChange={(e) => {
@@ -455,7 +517,8 @@ export function CarrierVehiclesPage() {
                       <Input
                         id={`kyc-fit-exp-${vehicle.id}`}
                         type="date"
-                        label="Fitness Expiry"
+                        dir="ltr"
+                        label={pick('Fitness Expiry', 'فٹنس میعاد')}
                         required
                         value={kycFitnessExpiry}
                         onChange={(e) => {
@@ -471,7 +534,7 @@ export function CarrierVehiclesPage() {
                     <div className="grid grid-cols-1 gap-3">
                       <KycDocumentUpload
                         id={`kyc-reg-doc-${vehicle.id}`}
-                        label="Registration / Smart Card"
+                        label={pick('Registration / Smart Card', 'رجسٹریشن / اسمارٹ کارڈ')}
                         required={!vehicle.registrationDocName}
                         value={kycRegDoc}
                         existingFileName={vehicle.registrationDocName}
@@ -486,7 +549,7 @@ export function CarrierVehiclesPage() {
                       />
                       <KycDocumentUpload
                         id={`kyc-fit-doc-${vehicle.id}`}
-                        label="Fitness & Route Permit Certificate"
+                        label={pick('Fitness & Route Permit Certificate', 'فٹنس اور روٹ پرمٹ سرٹیفکیٹ')}
                         required={!vehicle.fitnessDocName}
                         value={kycFitnessDoc}
                         existingFileName={vehicle.fitnessDocName}
@@ -508,10 +571,12 @@ export function CarrierVehiclesPage() {
                         size="sm"
                         onClick={() => setEditingVehicleId(null)}
                       >
-                        Cancel
+                        {pick('Cancel', 'منسوخ کریں')}
                       </Button>
                       <Button type="submit" variant="accent" size="sm" disabled={kycSubmitting}>
-                        {kycSubmitting ? 'Resubmitting...' : 'Submit KYC Update'}
+                        {kycSubmitting
+                          ? pick('Resubmitting...', 'دوبارہ جمع ہو رہا ہے...')
+                          : pick('Submit KYC Update', 'KYC اپ ڈیٹ جمع کروائیں')}
                       </Button>
                     </div>
                   </form>

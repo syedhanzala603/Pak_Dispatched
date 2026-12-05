@@ -1,4 +1,5 @@
 import {AlertCircle, ChevronDown} from 'lucide-react';
+import {useLanguage} from '../../context/LanguageContext.jsx';
 
 const LIGHT_INPUT_CLASSES =
   'w-full rounded-lg bg-white border px-3 py-2 text-sm text-[#0F1E33] placeholder:text-[#94A3B8] transition-all duration-150 focus:outline-none focus:ring-2';
@@ -54,7 +55,7 @@ export function Input({
       <div className="relative">
         {LeftIcon ? (
           <LeftIcon
-            className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="h-4 w-4 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
         ) : null}
@@ -65,8 +66,8 @@ export function Input({
           className={[
             LIGHT_INPUT_CLASSES,
             'min-h-[40px]',
-            LeftIcon ? 'pl-9' : '',
-            rightElement ? 'pr-10' : '',
+            LeftIcon ? 'ps-9' : '',
+            rightElement ? 'pe-10' : '',
             getBorderState(error),
             className,
           ]
@@ -75,7 +76,7 @@ export function Input({
           {...props}
         />
         {rightElement ? (
-          <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center">
+          <div className="absolute end-1.5 top-1/2 -translate-y-1/2 flex items-center">
             {rightElement}
           </div>
         ) : null}
@@ -91,10 +92,15 @@ export function Select({
   hint,
   error,
   options = [],
-  placeholder = 'Select an option',
+  placeholder,
+  children,
   className = '',
   ...props
 }) {
+  const {t} = useLanguage();
+  const resolvedPlaceholder = placeholder || t('common.selectOption');
+  const hasChildren = Boolean(children);
+
   return (
     <FieldWrapper id={id} label={label} required={required} hint={hint} error={error}>
       <div className="relative">
@@ -104,7 +110,7 @@ export function Select({
           aria-invalid={Boolean(error)}
           className={[
             LIGHT_INPUT_CLASSES,
-            'min-h-[40px] appearance-none pr-9 cursor-pointer',
+            'min-h-[40px] appearance-none pe-9 cursor-pointer',
             getBorderState(error),
             className,
           ]
@@ -112,21 +118,27 @@ export function Select({
             .join(' ')}
           {...props}
         >
-          <option value="" className="bg-white text-[#64748B]">
-            {placeholder}
-          </option>
-          {options.map((option) => {
-            const value = typeof option === 'string' ? option : option.value;
-            const text = typeof option === 'string' ? option : option.label;
-            return (
-              <option key={value} value={value} className="bg-white text-[#0F1E33]">
-                {text}
+          {hasChildren ? (
+            children
+          ) : (
+            <>
+              <option value="" className="bg-white text-[#64748B]">
+                {resolvedPlaceholder}
               </option>
-            );
-          })}
+              {options.map((option) => {
+                const value = typeof option === 'string' ? option : option.value;
+                const text = typeof option === 'string' ? option : option.label;
+                return (
+                  <option key={value} value={value} className="bg-white text-[#0F1E33]">
+                    {text}
+                  </option>
+                );
+              })}
+            </>
+          )}
         </select>
         <ChevronDown
-          className="h-4 w-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          className="h-4 w-4 text-[#64748B] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none"
           aria-hidden="true"
         />
       </div>
@@ -183,3 +195,4 @@ export function Checkbox({id, label, checked, onChange, className = '', ...props
     </label>
   );
 }
+

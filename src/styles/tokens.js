@@ -3,8 +3,8 @@ export const BRAND = {
   tagline: 'Digital Road Freight Marketplace',
   shortCode: 'PK-DSP',
   headquarters: 'Karachi · Lahore · Islamabad',
-  supportEmail: 'dispatch@pakdispatched.pk',
-  supportPhone: '+92 (21) 111-725-377',
+  supportEmail: 'innovatecode121@gmail.com',
+  supportPhone: '03020024033',
 };
 
 export const DESIGN_TOKENS = {

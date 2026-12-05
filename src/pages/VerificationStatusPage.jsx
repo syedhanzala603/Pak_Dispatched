@@ -20,6 +20,8 @@ import {
 import { CompanyVerificationPanel } from '../components/verification/CompanyVerificationPanel.jsx';
 import { Button, Card, VerificationBadge } from '../components/ui/index.js';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import { tCity } from '../i18n/domainLabels.js';
 import { apiFetch } from '../lib/api.ts';
 
 function getNotificationIcon(stage) {
@@ -38,6 +40,7 @@ function getNotificationIcon(stage) {
 export function VerificationStatusPage() {
   const navigate = useNavigate();
   const { user, syncUser } = useAuth();
+  const { language, pick } = useLanguage();
   const [notifications, setNotifications] = useState([]);
   const [smtpConfigured, setSmtpConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -76,7 +79,10 @@ export function VerificationStatusPage() {
         setLoadError(
           error instanceof Error
             ? error.message
-            : 'Unable to check verification status right now.'
+            : pick(
+                'Unable to check verification status right now.',
+                'اس وقت تصدیقی اسٹیٹس چیک نہیں ہو سکا۔'
+              )
         );
       } finally {
         inFlightRef.current = false;
@@ -84,7 +90,7 @@ export function VerificationStatusPage() {
         setRefreshing(false);
       }
     },
-    []
+    [pick]
   );
 
   useEffect(() => {
@@ -116,7 +122,10 @@ export function VerificationStatusPage() {
 
   const dashboardPath = getDashboardPathForRole(user?.accountType);
   const orgCode = user?.dbId ? `ORG-${String(user.dbId).padStart(4, '0')}` : 'ORG-NEW';
-  const roleLabel = user?.accountType === 'carrier' ? 'Carrier / Transport' : 'Shipper / Business';
+  const roleLabel =
+    user?.accountType === 'carrier'
+      ? pick('Carrier / Transport', 'کیریئر / ٹرانسپورٹر')
+      : pick('Shipper / Business', 'شپر / کاروباری ادارہ');
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const hasAdminReviewUpdate =
@@ -141,7 +150,9 @@ export function VerificationStatusPage() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                <span className="font-mono font-bold text-[#B47B14] tabular-nums">{orgCode}</span>
+                <span className="font-mono font-bold text-[#B47B14] tabular-nums ltr-isolate">
+                  {orgCode}
+                </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#0B192C]">
                   {user?.accountType === 'carrier' ? (
@@ -152,16 +163,19 @@ export function VerificationStatusPage() {
                   {roleLabel}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{user?.city || 'Pakistan'}</span>
+                <span>{user?.city ? tCity(user.city, language) : pick('Pakistan', 'پاکستان')}</span>
               </div>
 
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0B192C]">
-                {user?.companyName || 'Organization Verification Status'}
+                {user?.companyName || pick('Organization Verification Status', 'کمپنی کی تصدیق کا اسٹیٹس')}
               </h1>
 
               <p className="text-sm text-[#475569]">
-                Live compliance verification tracker and notification center for{' '}
-                <span className="font-mono text-[#0B192C]">{user?.email}</span>.
+                {pick(
+                  'Live compliance verification tracker and notification center for',
+                  'لائیو کمپلائنس تصدیقی ٹریکر اور اطلاعاتی مرکز برائے'
+                )}{' '}
+                <span className="font-mono text-[#0B192C] ltr-isolate">{user?.email}</span>.
               </p>
             </div>
 
@@ -176,7 +190,9 @@ export function VerificationStatusPage() {
                 disabled={refreshing || loading}
                 onClick={() => loadStatusAndNotifications({ mode: 'manual' })}
               >
-                {refreshing ? 'Checking...' : 'Check Status Now'}
+                {refreshing
+                  ? pick('Checking...', 'چیک ہو رہا ہے...')
+                  : pick('Check Status Now', 'اسٹیٹس ابھی چیک کریں')}
               </Button>
 
               {status === 'Verified' ? (
@@ -187,7 +203,7 @@ export function VerificationStatusPage() {
                   rightIcon={ArrowRight}
                   onClick={() => navigate(dashboardPath)}
                 >
-                  Open Dashboard
+                  {pick('Open Dashboard', 'ڈیش بورڈ کھولیں')}
                 </Button>
               ) : null}
             </div>
@@ -201,18 +217,34 @@ export function VerificationStatusPage() {
                   <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-[#0B192C]">
-                      Company Approved — Full Marketplace Dashboard Unlocked
+                      {pick(
+                        'Company Approved — Full Marketplace Dashboard Unlocked',
+                        'کمپنی منظور شدہ — مکمل مارکیٹ پلیس ڈیش بورڈ کھل چکا ہے'
+                      )}
                     </p>
                     <p className="text-xs text-[#0F766E] mt-0.5">
-                      Verified {user?.verificationReviewedAt ? `on ${user.verificationReviewedAt}` : ''}
-                      {user?.verificationReviewedBy ? ` by ${user.verificationReviewedBy}` : ''}. You can now access all{' '}
-                      {user?.accountType === 'carrier' ? 'Carrier' : 'Shipper'} operations.
+                      {pick('Verified', 'تصدیق مکمل')}{' '}
+                      {user?.verificationReviewedAt
+                        ? `${pick('on', 'بتاریخ')} ${user.verificationReviewedAt}`
+                        : ''}
+                      {user?.verificationReviewedBy
+                        ? ` ${pick('by', 'از')} ${user.verificationReviewedBy}`
+                        : ''}
+                      .{' '}
+                      {pick(
+                        `You can now access all ${
+                          user?.accountType === 'carrier' ? 'Carrier' : 'Shipper'
+                        } operations.`,
+                        `اب آپ تمام ${
+                          user?.accountType === 'carrier' ? 'کیریئر' : 'شپر'
+                        } آپریشنز استعمال کر سکتے ہیں۔`
+                      )}
                     </p>
                   </div>
                 </div>
                 <Link to={dashboardPath} className="shrink-0">
                   <Button variant="primary" size="sm" rightIcon={ArrowRight}>
-                    Go to Portal
+                    {pick('Go to Portal', 'پورٹل پر جائیں')}
                   </Button>
                 </Link>
               </div>
@@ -221,11 +253,17 @@ export function VerificationStatusPage() {
                 <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-bold text-[#0B192C]">
-                    Dashboard Locked — Administrator Requested Document Corrections
+                    {pick(
+                      'Dashboard Locked — Administrator Requested Document Corrections',
+                      'ڈیش بورڈ مقفل — ایڈمنسٹریٹر نے دستاویزات میں درستگی طلب کی ہے'
+                    )}
                   </p>
                   <p className="text-xs text-[#B91C1C] mt-0.5">
                     {user?.verificationNotes ||
-                      'Please review your FBR NTN, registration number, and uploaded certificate below and resubmit.'}
+                      pick(
+                        'Please review your FBR NTN, registration number, and uploaded certificate below and resubmit.',
+                        'براہ کرم ذیل میں اپنا FBR NTN، رجسٹریشن نمبر اور اپ لوڈ کردہ سرٹیفکیٹ درست کر کے دوبارہ جمع کرائیں۔'
+                      )}
                   </p>
                 </div>
               </div>
@@ -235,15 +273,23 @@ export function VerificationStatusPage() {
                   <Lock className="h-5 w-5 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-[#0B192C]">
-                      Dashboard Access Pending Administrator Approval
+                      {pick(
+                        'Dashboard Access Pending Administrator Approval',
+                        'ڈیش بورڈ تک رسائی ایڈمن منظوری کی منتظر ہے'
+                      )}
                     </p>
                     <p className="text-xs text-[#854D0E] mt-0.5">
-                      For marketplace safety, new accounts remain gated until Pak Dispatched Administration verifies your FBR NTN and business registration certificate.
+                      {pick(
+                        'For marketplace safety, new accounts remain gated until Pak Dispatched Administration verifies your FBR NTN and business registration certificate.',
+                        'مارکیٹ پلیس کے تحفظ کے لیے نئے اکاؤنٹس اس وقت تک محدود رہتے ہیں جب تک پاک ڈسپیچڈ انتظامیہ آپ کے FBR NTN اور رجسٹریشن سرٹیفکیٹ کی تصدیق نہ کر لے۔'
+                      )}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-[#854D0E] whitespace-nowrap shrink-0 tabular-nums">
-                  {lastCheckedAt ? `Auto-sync · ${lastCheckedAt}` : 'Auto-sync active'}
+                <span className="font-mono text-[11px] font-semibold text-[#854D0E] whitespace-nowrap shrink-0 tabular-nums ltr-isolate">
+                  {lastCheckedAt
+                    ? `${pick('Auto-sync', 'خودکار ہم آہنگی')} · ${lastCheckedAt}`
+                    : pick('Auto-sync active', 'خودکار ہم آہنگی فعال')}
                 </span>
               </div>
             )}
@@ -265,14 +311,18 @@ export function VerificationStatusPage() {
           <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Live Verification Progress Tracker
+                {pick('Live Verification Progress Tracker', 'لائیو تصدیقی پیش رفت ٹریکر')}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Real-time stage progression updated automatically as Administration reviews your dossier.
+                {pick(
+                  'Real-time stage progression updated automatically as Administration reviews your dossier.',
+                  'انتظامیہ کی جانب سے آپ کی فائل کا جائزہ لینے کے ساتھ ساتھ مراحل خودکار اپ ڈیٹ ہوتے ہیں۔'
+                )}
               </p>
             </div>
             <span className="font-mono text-xs text-[#475569] tabular-nums">
-              NTN: {user?.ntnNumber || 'Pending'} · Reg: {user?.registrationNumber || 'Pending'}
+              NTN: <span className="ltr-isolate">{user?.ntnNumber || pick('Pending', 'زیر التواء')}</span> · Reg:{' '}
+              <span className="ltr-isolate">{user?.registrationNumber || pick('Pending', 'زیر التواء')}</span>
             </span>
           </div>
 
@@ -288,7 +338,7 @@ export function VerificationStatusPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-                  STEP 01
+                  {pick('STEP 01', 'مرحلہ 01')}
                 </span>
                 <CheckCircle2
                   className={[
@@ -299,13 +349,16 @@ export function VerificationStatusPage() {
                 />
               </div>
               <h3 className="font-display text-sm font-bold text-[#0B192C]">
-                Request &amp; Documents Submitted
+                {pick('Request & Documents Submitted', 'درخواست اور دستاویزات جمع')}
               </h3>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Company profile, FBR NTN, registration permit, and certificate uploaded.
+                {pick(
+                  'Company profile, FBR NTN, registration permit, and certificate uploaded.',
+                  'کمپنی پروفائل، FBR NTN، رجسٹریشن پرمٹ اور سرٹیفکیٹ اپ لوڈ ہو چکے ہیں۔'
+                )}
               </p>
-              <p className="font-mono text-[11px] text-[#64748B] pt-1">
-                {user?.verificationSubmittedAt || 'Awaiting submission'}
+              <p className="font-mono text-[11px] text-[#64748B] pt-1 ltr-isolate">
+                {user?.verificationSubmittedAt || pick('Awaiting submission', 'جمع کرانے کا انتظار')}
               </p>
             </div>
 
@@ -322,7 +375,7 @@ export function VerificationStatusPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-                  STEP 02
+                  {pick('STEP 02', 'مرحلہ 02')}
                 </span>
                 {step2State === 'done' ? (
                   <CheckCircle2 className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
@@ -331,18 +384,24 @@ export function VerificationStatusPage() {
                 )}
               </div>
               <h3 className="font-display text-sm font-bold text-[#0B192C]">
-                Administrator Compliance Review
+                {pick('Administrator Compliance Review', 'ایڈمنسٹریٹر کمپلائنس جائزہ')}
               </h3>
               <p className="text-xs text-[#475569] leading-relaxed">
                 {hasAdminReviewUpdate
                   ? user?.verificationNotes ||
-                    'Admin team is actively inspecting your NTN and uploaded registration file.'
-                  : 'Queued for verification by Pak Dispatched Compliance Officers.'}
+                    pick(
+                      'Admin team is actively inspecting your NTN and uploaded registration file.',
+                      'ایڈمن ٹیم آپ کے NTN اور اپ لوڈ کردہ رجسٹریشن فائل کا جائزہ لے رہی ہے۔'
+                    )
+                  : pick(
+                      'Queued for verification by Pak Dispatched Compliance Officers.',
+                      'پاک ڈسپیچڈ کمپلائنس افسران کی تصدیق کے لیے قطار میں شامل ہے۔'
+                    )}
               </p>
               <p className="font-mono text-[11px] text-[#64748B] pt-1">
                 {user?.verificationReviewedAt
-                  ? `Updated ${user.verificationReviewedAt}`
-                  : 'In Compliance Queue'}
+                  ? `${pick('Updated', 'اپ ڈیٹ')} ${user.verificationReviewedAt}`
+                  : pick('In Compliance Queue', 'کمپلائنس قطار میں')}
               </p>
             </div>
 
@@ -359,7 +418,7 @@ export function VerificationStatusPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-                  STEP 03
+                  {pick('STEP 03', 'مرحلہ 03')}
                 </span>
                 {step3State === 'approved' ? (
                   <ShieldCheck className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
@@ -371,24 +430,33 @@ export function VerificationStatusPage() {
               </div>
               <h3 className="font-display text-sm font-bold text-[#0B192C]">
                 {step3State === 'approved'
-                  ? 'Approved & Dashboard Unlocked'
+                  ? pick('Approved & Dashboard Unlocked', 'منظور شدہ اور ڈیش بورڈ فعال')
                   : step3State === 'rejected'
-                  ? 'Returned for Correction'
-                  : 'Final Approval & Portal Access'}
+                  ? pick('Returned for Correction', 'درستگی کے لیے واپس')
+                  : pick('Final Approval & Portal Access', 'حتمی منظوری اور پورٹل رسائی')}
               </h3>
               <p className="text-xs text-[#475569] leading-relaxed">
                 {step3State === 'approved'
-                  ? 'Full marketplace access granted. Click Open Dashboard above to begin.'
+                  ? pick(
+                      'Full marketplace access granted. Click Open Dashboard above to begin.',
+                      'مکمل مارکیٹ پلیس رسائی دے دی گئی ہے۔ شروع کرنے کے لیے اوپر ڈیش بورڈ کھولیں پر کلک کریں۔'
+                    )
                   : step3State === 'rejected'
-                  ? 'Resubmit corrected details below to re-enter the review queue.'
-                  : 'Once approved, your dashboard opens immediately and an email confirmation is sent.'}
+                  ? pick(
+                      'Resubmit corrected details below to re-enter the review queue.',
+                      'دوبارہ جائزے کے لیے ذیل میں درست تفصیلات جمع کرائیں۔'
+                    )
+                  : pick(
+                      'Once approved, your dashboard opens immediately and an email confirmation is sent.',
+                      'منظوری کے فوراً بعد آپ کا ڈیش بورڈ کھل جائے گا اور تصدیقی ای میل بھیجی جائے گی۔'
+                    )}
               </p>
               <p className="font-mono text-[11px] text-[#64748B] pt-1">
                 {step3State === 'approved'
-                  ? 'Verified Partner'
+                  ? pick('Verified Partner', 'تصدیق شدہ پارٹنر')
                   : step3State === 'rejected'
-                  ? 'Action Required'
-                  : 'Waiting for Decision'}
+                  ? pick('Action Required', 'کارروائی درکار')
+                  : pick('Waiting for Decision', 'فیصلے کا انتظار')}
               </p>
             </div>
           </div>
@@ -403,11 +471,11 @@ export function VerificationStatusPage() {
               </span>
               <div>
                 <h2 className="font-display text-base font-bold text-[#0B192C]">
-                  Live Notifications &amp; Email Dispatch Log
+                  {pick('Live Notifications & Email Dispatch Log', 'لائیو اطلاعات اور ای میل ریکارڈ')}
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  Every status update is recorded here and emailed to{' '}
-                  <span className="font-mono text-[#0B192C]">{user?.email}</span>.
+                  {pick('Every status update is recorded here and emailed to', 'ہر اسٹیٹس اپ ڈیٹ یہاں محفوظ ہوتی ہے اور ای میل کی جاتی ہے:')}{' '}
+                  <span className="font-mono text-[#0B192C] ltr-isolate">{user?.email}</span>.
                 </p>
               </div>
             </div>
@@ -416,8 +484,8 @@ export function VerificationStatusPage() {
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D8E0E8] bg-[#F4F6F8] text-[11px] font-semibold text-[#0B192C]">
                 <Mail className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                 {smtpConfigured
-                  ? 'SMTP Email Delivery Active'
-                  : 'Live Tracker Active · SMTP Email Queued'}
+                  ? pick('SMTP Email Delivery Active', 'ای میل سروس فعال ہے')
+                  : pick('Live Tracker Active · SMTP Email Queued', 'لائیو ٹریکر فعال · ای میل قطار میں')}
               </span>
 
               {unreadCount > 0 ? (
@@ -428,7 +496,7 @@ export function VerificationStatusPage() {
                   leftIcon={CheckCheck}
                   onClick={handleMarkAllRead}
                 >
-                  Mark All Read ({unreadCount})
+                  {pick(`Mark All Read (${unreadCount})`, `سب پڑھا ہوا نشان زد کریں (${unreadCount})`)}
                 </Button>
               ) : null}
             </div>
@@ -436,15 +504,18 @@ export function VerificationStatusPage() {
 
           {loading ? (
             <div className="py-10 text-center text-xs text-[#64748B]">
-              Loading verification timeline from Cloud SQL...
+              {pick('Loading verification timeline...', 'تصدیقی ریکارڈ لوڈ ہو رہا ہے...')}
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-10 text-center space-y-1.5">
               <p className="text-sm font-semibold text-[#0B192C]">
-                No notifications logged yet
+                {pick('No notifications logged yet', 'ابھی تک کوئی اطلاع موجود نہیں')}
               </p>
               <p className="text-xs text-[#64748B]">
-                Submit or update your company verification documents below to begin tracking.
+                {pick(
+                  'Submit or update your company verification documents below to begin tracking.',
+                  'ٹریکنگ شروع کرنے کے لیے ذیل میں اپنی کمپنی کی تصدیقی دستاویزات جمع کرائیں۔'
+                )}
               </p>
             </div>
           ) : (
@@ -475,7 +546,7 @@ export function VerificationStatusPage() {
                           </h3>
                           {!item.isRead ? (
                             <span className="px-1.5 py-0.5 rounded-md bg-[#E0A82E] text-[#0B192C] font-mono text-[10px] font-bold">
-                              NEW
+                              {pick('NEW', 'نئی')}
                             </span>
                           ) : null}
                         </div>
@@ -483,9 +554,13 @@ export function VerificationStatusPage() {
                           {item.message}
                         </p>
                         <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-[#64748B]">
-                          <span className="font-mono tabular-nums">{item.createdAtLabel}</span>
+                          <span className="font-mono tabular-nums ltr-isolate">
+                            {item.createdAtLabel}
+                          </span>
                           <span aria-hidden="true">·</span>
-                          <span>Updated by: {item.actorLabel}</span>
+                          <span>
+                            {pick('Updated by:', 'اپ ڈیٹ کنندہ:')} {item.actorLabel}
+                          </span>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1 font-medium text-[#0B192C]">
                             <Mail className="h-3 w-3 text-[#B47B14]" aria-hidden="true" />

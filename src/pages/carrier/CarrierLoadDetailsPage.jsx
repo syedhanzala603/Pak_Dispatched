@@ -2,10 +2,13 @@ import {useEffect, useState} from 'react';
 import {Link, useNavigate, useOutletContext, useParams} from 'react-router-dom';
 import {AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Gavel} from 'lucide-react';
 import {Button, Card, Input, Textarea} from '../../components/ui/index.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tCargoCategory, tCity, tTruckType} from '../../i18n/domainLabels.js';
 
 export function CarrierLoadDetailsPage() {
   const {loadId} = useParams();
   const navigate = useNavigate();
+  const {language, pick} = useLanguage();
   const {marketplaceLoads, myBids, submitBid} = useOutletContext();
 
   const load = marketplaceLoads.find((item) => item.id === loadId);
@@ -35,9 +38,14 @@ export function CarrierLoadDetailsPage() {
   if (!load) {
     return (
       <Card padding="lg" className="text-center">
-        <h1 className="font-display text-xl font-bold text-[#0B192C]">Load Not Found</h1>
+        <h1 className="font-display text-xl font-bold text-[#0B192C]">
+          {pick('Load Not Found', 'لوڈ نہیں ملا')}
+        </h1>
         <p className="mt-2 text-sm text-[#475569]">
-          The requested load reference ({loadId}) is no longer active.
+          {pick(
+            `The requested load reference (${loadId}) is no longer active.`,
+            `مطلوبہ لوڈ حوالہ (${loadId}) اب فعال نہیں ہے۔`
+          )}
         </p>
         <div className="mt-6">
           <Button
@@ -45,7 +53,7 @@ export function CarrierLoadDetailsPage() {
             leftIcon={ArrowLeft}
             onClick={() => navigate('/dashboard/carrier/find-loads')}
           >
-            Back to Find Loads
+            {pick('Back to Find Loads', 'لوڈز کی فہرست پر واپس')}
           </Button>
         </div>
       </Card>
@@ -66,13 +74,22 @@ export function CarrierLoadDetailsPage() {
 
     const priceNum = Number(offeredPrice);
     if (!offeredPrice || Number.isNaN(priceNum) || priceNum < 5000) {
-      nextErrors.offeredPrice = 'Enter a valid offered price in PKR (minimum 5,000).';
+      nextErrors.offeredPrice = pick(
+        'Enter a valid offered price in PKR (minimum 5,000).',
+        'روپوں میں درست پیش کردہ قیمت درج کریں (کم از کم 5,000)۔'
+      );
     }
     if (!estimatedDeliveryTime.trim()) {
-      nextErrors.estimatedDeliveryTime = 'Enter your estimated delivery time (e.g., 18 hours).';
+      nextErrors.estimatedDeliveryTime = pick(
+        'Enter your estimated delivery time (e.g., 18 hours).',
+        'متوقع ڈیلیوری وقت درج کریں (مثلاً 18 گھنٹے)۔'
+      );
     }
     if (!message.trim()) {
-      nextErrors.message = 'Add a short note on truck availability or dispatch timing.';
+      nextErrors.message = pick(
+        'Add a short note on truck availability or dispatch timing.',
+        'ٹرک کی دستیابی یا روانگی کے وقت سے متعلق مختصر نوٹ لکھیں۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -93,7 +110,11 @@ export function CarrierLoadDetailsPage() {
       setSubmittedBid(created);
       setErrors({});
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to submit bid.');
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : pick('Unable to submit bid.', 'بولی جمع نہیں ہو سکی۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -107,8 +128,8 @@ export function CarrierLoadDetailsPage() {
           to="/dashboard/carrier/find-loads"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B192C] hover:text-[#B47B14] transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Find Loads</span>
+          <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+          <span>{pick('Back to Find Loads', 'لوڈز کی فہرست پر واپس')}</span>
         </Link>
 
         {!bidFormOpen ? (
@@ -118,7 +139,7 @@ export function CarrierLoadDetailsPage() {
             leftIcon={Gavel}
             onClick={handleOpenBidForm}
           >
-            Place Bid
+            {pick('Place Bid', 'بولی لگائیں')}
           </Button>
         ) : null}
       </div>
@@ -130,16 +151,19 @@ export function CarrierLoadDetailsPage() {
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
               <div>
                 <p className="font-mono text-xs font-semibold text-[#B47B14] tabular-nums">
-                  {load.id} · {load.highway}
+                  <span className="ltr-isolate">{load.id}</span> · {load.highway}
                 </p>
                 <h1 className="mt-1.5 font-display text-2xl font-bold text-[#0B192C]">
-                  {load.pickupCity} → {load.deliveryCity}
+                  {tCity(load.pickupCity, language)} {language === 'ur' ? '←' : '→'}{' '}
+                  {tCity(load.deliveryCity, language)}
                 </h1>
               </div>
 
-              <div className="text-left sm:text-right shrink-0">
-                <p className="text-xs font-medium text-[#64748B]">Shipper Target Budget</p>
-                <p className="mt-0.5 font-mono text-xl font-bold text-[#0B192C] tabular-nums">
+              <div className="text-start sm:text-end shrink-0">
+                <p className="text-xs font-medium text-[#64748B]">
+                  {pick('Shipper Target Budget', 'شپر کا متوقع بجٹ')}
+                </p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
                   PKR {load.budgetPkr.toLocaleString()}
                 </p>
               </div>
@@ -148,44 +172,52 @@ export function CarrierLoadDetailsPage() {
             {/* Detailed Specifications Grid */}
             <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
               <div>
-                <dt className="text-xs text-[#64748B]">Pickup Location</dt>
-                <dd className="font-semibold text-[#0B192C] mt-0.5">{load.pickupCity}</dd>
+                <dt className="text-xs text-[#64748B]">{pick('Pickup Location', 'پک اپ کا مقام')}</dt>
+                <dd className="font-semibold text-[#0B192C] mt-0.5">{tCity(load.pickupCity, language)}</dd>
                 <dd className="text-xs text-[#475569] mt-0.5">{load.pickupAddress}</dd>
               </div>
 
               <div>
-                <dt className="text-xs text-[#64748B]">Delivery Location</dt>
-                <dd className="font-semibold text-[#0B192C] mt-0.5">{load.deliveryCity}</dd>
+                <dt className="text-xs text-[#64748B]">{pick('Delivery Location', 'ڈیلیوری کا مقام')}</dt>
+                <dd className="font-semibold text-[#0B192C] mt-0.5">{tCity(load.deliveryCity, language)}</dd>
                 <dd className="text-xs text-[#475569] mt-0.5">{load.deliveryAddress}</dd>
               </div>
 
               <div>
-                <dt className="text-xs text-[#64748B]">Cargo Category</dt>
-                <dd className="font-semibold text-[#0F1E33] mt-0.5">{load.cargoCategory}</dd>
-              </div>
-
-              <div>
-                <dt className="text-xs text-[#64748B]">Cargo Weight</dt>
-                <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums">
-                  {load.cargoWeight} Tons
+                <dt className="text-xs text-[#64748B]">{pick('Cargo Category', 'کارگو کی قسم')}</dt>
+                <dd className="font-semibold text-[#0F1E33] mt-0.5">
+                  {tCargoCategory(load.cargoCategory, language)}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-xs text-[#64748B]">Required Truck Type</dt>
-                <dd className="font-semibold text-[#0F1E33] mt-0.5">{load.truckType}</dd>
+                <dt className="text-xs text-[#64748B]">{pick('Cargo Weight', 'کارگو کا وزن')}</dt>
+                <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums">
+                  <span className="ltr-isolate">
+                    {load.cargoWeight} {pick('Tons', 'ٹن')}
+                  </span>
+                </dd>
               </div>
 
               <div>
-                <dt className="text-xs text-[#64748B]">Scheduled Pickup Date</dt>
-                <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums">
+                <dt className="text-xs text-[#64748B]">{pick('Required Truck Type', 'مطلوبہ ٹرک کی قسم')}</dt>
+                <dd className="font-semibold text-[#0F1E33] mt-0.5">
+                  {tTruckType(load.truckType, language)}
+                </dd>
+              </div>
+
+              <div>
+                <dt className="text-xs text-[#64748B]">{pick('Scheduled Pickup Date', 'طے شدہ پک اپ تاریخ')}</dt>
+                <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums ltr-isolate inline-block">
                   {load.pickupDate}
                 </dd>
               </div>
             </dl>
 
             <div className="mt-5 pt-5 border-t border-[#E2E8F0]">
-              <p className="text-xs font-semibold text-[#0B192C]">Handling &amp; Gate Instructions</p>
+              <p className="text-xs font-semibold text-[#0B192C]">
+                {pick('Handling & Gate Instructions', 'ہینڈلنگ اور گیٹ ہدایات')}
+              </p>
               <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">{load.instructions}</p>
             </div>
 
@@ -197,7 +229,7 @@ export function CarrierLoadDetailsPage() {
                   leftIcon={Gavel}
                   onClick={handleOpenBidForm}
                 >
-                  Place Bid on This Load
+                  {pick('Place Bid on This Load', 'اس لوڈ پر بولی لگائیں')}
                 </Button>
               </div>
             ) : null}
@@ -208,10 +240,13 @@ export function CarrierLoadDetailsPage() {
             <Card id="carrier-bid-section" padding="lg">
               <div className="pb-4 border-b border-[#E2E8F0]">
                 <h2 className="font-display text-lg font-bold text-[#0B192C]">
-                  Submit Carrier Bid
+                  {pick('Submit Carrier Bid', 'کیریئر بولی جمع کروائیں')}
                 </h2>
                 <p className="mt-0.5 text-sm text-[#475569]">
-                  Propose your PKR rate and estimated transit duration for {load.id}.
+                  {pick(
+                    `Propose your PKR rate and estimated transit duration for ${load.id}.`,
+                    `${load.id} کے لیے اپنا PKR کرایہ اور متوقع ٹرانزٹ وقت تجویز کریں۔`
+                  )}
                 </p>
               </div>
 
@@ -224,15 +259,19 @@ export function CarrierLoadDetailsPage() {
                     <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <p className="font-semibold text-[#0B192C]">
-                        Bid Submitted ({(submittedBid || existingBid).id})
+                        {pick('Bid Submitted', 'بولی جمع ہو گئی')}{' '}
+                        (<span className="ltr-isolate">{(submittedBid || existingBid).id}</span>)
                       </p>
                       <p className="mt-0.5 text-[#475569]">
-                        Offered{' '}
-                        <strong className="font-mono tabular-nums text-[#0B192C]">
+                        {pick('Offered', 'پیش کردہ رقم')}{' '}
+                        <strong className="font-mono tabular-nums text-[#0B192C] ltr-isolate">
                           PKR {(submittedBid || existingBid).offeredPricePkr.toLocaleString()}
                         </strong>{' '}
-                        · Estimated delivery in{' '}
-                        {(submittedBid || existingBid).estimatedDeliveryTime}.
+                        · {pick('Estimated delivery in', 'متوقع ڈیلیوری وقت:')}{' '}
+                        <span className="ltr-isolate">
+                          {(submittedBid || existingBid).estimatedDeliveryTime}
+                        </span>
+                        {language === 'ur' ? '۔' : '.'}
                       </p>
                     </div>
                   </div>
@@ -242,14 +281,14 @@ export function CarrierLoadDetailsPage() {
                       variant="secondary"
                       onClick={() => navigate('/dashboard/carrier/find-loads')}
                     >
-                      Browse More Loads
+                      {pick('Browse More Loads', 'مزید لوڈز دیکھیں')}
                     </Button>
                     <Button
                       variant="accent"
                       rightIcon={ArrowRight}
                       onClick={() => navigate('/dashboard/carrier/my-bids')}
                     >
-                      Go to My Bids
+                      {pick('Go to My Bids', 'میری بولیاں دیکھیں')}
                     </Button>
                   </div>
                 </div>
@@ -262,7 +301,11 @@ export function CarrierLoadDetailsPage() {
                     >
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        {submitError || 'Please complete all bid fields before submitting.'}
+                        {submitError ||
+                          pick(
+                            'Please complete all bid fields before submitting.',
+                            'بولی جمع کرانے سے پہلے تمام ضروری خانے مکمل کریں۔'
+                          )}
                       </span>
                     </div>
                   ) : null}
@@ -271,9 +314,10 @@ export function CarrierLoadDetailsPage() {
                     <Input
                       id="bid-offered-price"
                       type="number"
+                      dir="ltr"
                       min="5000"
                       step="500"
-                      label="Offered Price (PKR)"
+                      label={pick('Offered Price (PKR)', 'پیش کردہ کرایہ (PKR)')}
                       placeholder="e.g., 190000"
                       required
                       value={offeredPrice}
@@ -289,8 +333,8 @@ export function CarrierLoadDetailsPage() {
                     <Input
                       id="bid-delivery-time"
                       type="text"
-                      label="Estimated Delivery Time"
-                      placeholder="e.g., 18 - 20 hours"
+                      label={pick('Estimated Delivery Time', 'متوقع ڈیلیوری وقت')}
+                      placeholder={pick('e.g., 18 - 20 hours', 'مثلاً 18 سے 20 گھنٹے')}
                       required
                       value={estimatedDeliveryTime}
                       onChange={(e) => {
@@ -305,10 +349,13 @@ export function CarrierLoadDetailsPage() {
 
                   <Textarea
                     id="bid-message"
-                    label="Message to Shipper"
+                    label={pick('Message to Shipper', 'شپر کے لیے پیغام')}
                     rows={3}
                     required
-                    placeholder="Mention truck registration, driver readiness, container seal availability, or loading arrival time..."
+                    placeholder={pick(
+                      'Mention truck registration, driver readiness, container seal availability, or loading arrival time...',
+                      'ٹرک کی دستیابی، ڈرائیور کی تیاری، کنٹینر سیل یا لوڈنگ پر پہنچنے کے وقت کے بارے میں لکھیں...'
+                    )}
                     value={message}
                     onChange={(e) => {
                       setMessage(e.target.value);
@@ -325,7 +372,7 @@ export function CarrierLoadDetailsPage() {
                       variant="ghost"
                       onClick={() => setBidFormOpen(false)}
                     >
-                      Cancel
+                      {pick('Cancel', 'منسوخ کریں')}
                     </Button>
                     <Button
                       type="submit"
@@ -334,7 +381,9 @@ export function CarrierLoadDetailsPage() {
                       disabled={submitting}
                       rightIcon={ArrowRight}
                     >
-                      {submitting ? 'Submitting Bid...' : 'Submit Bid'}
+                      {submitting
+                        ? pick('Submitting Bid...', 'بولی جمع ہو رہی ہے...')
+                        : pick('Submit Bid', 'بولی جمع کروائیں')}
                     </Button>
                   </div>
                 </form>
@@ -347,43 +396,49 @@ export function CarrierLoadDetailsPage() {
         <Card padding="lg" className="lg:col-span-4 space-y-4">
           <div className="pb-4 border-b border-[#E2E8F0]">
             <p className="font-display text-xs font-semibold text-[#64748B]">
-              Shipper Organization
+              {pick('Shipper Organization', 'شپر ادارہ')}
             </p>
             <h2 className="mt-1 font-display text-lg font-bold text-[#0B192C]">
               {load.shipper.businessName}
             </h2>
             <p className="mt-1 text-xs font-semibold text-[#0F766E]">
-              Registered Shipper · Member Since {load.shipper.verifiedSince}
+              {pick(
+                `Registered Shipper · Member Since ${load.shipper.verifiedSince}`,
+                `رجسٹرڈ شپر · ممبر از ${load.shipper.verifiedSince}`
+              )}
             </p>
           </div>
 
           <dl className="space-y-3 text-xs">
             <div>
-              <dt className="text-[#64748B]">Dispatch Contact</dt>
+              <dt className="text-[#64748B]">{pick('Dispatch Contact', 'ڈسپیچ رابطہ کار')}</dt>
               <dd className="font-semibold text-[#0F1E33] mt-0.5">
                 {load.shipper.contactPerson}
               </dd>
             </div>
 
             <div>
-              <dt className="text-[#64748B]">Contact Number</dt>
-              <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums">
+              <dt className="text-[#64748B]">{pick('Contact Number', 'رابطہ نمبر')}</dt>
+              <dd className="font-mono font-semibold text-[#0F1E33] mt-0.5 tabular-nums ltr-isolate inline-block">
                 {load.shipper.phone}
               </dd>
             </div>
 
             <div>
-              <dt className="text-[#64748B]">Headquarters</dt>
+              <dt className="text-[#64748B]">{pick('Headquarters', 'ہیڈکوارٹرز')}</dt>
               <dd className="font-semibold text-[#0F1E33] mt-0.5">
-                {load.shipper.city}, Pakistan
+                {tCity(load.shipper.city, language)}, {pick('Pakistan', 'پاکستان')}
               </dd>
             </div>
           </dl>
 
           <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
-            <span className="text-[#64748B]">Sample Dispatches Logged</span>
+            <span className="text-[#64748B]">
+              {pick('Sample Dispatches Logged', 'ریکارڈ شدہ شپمنٹس')}
+            </span>
             <span className="font-mono font-semibold text-[#B47B14] tabular-nums">
-              {load.shipper.completedShipments} Loads
+              <span className="ltr-isolate">{load.shipper.completedShipments}</span>{' '}
+              {pick('Loads', 'لوڈز')}
             </span>
           </div>
         </Card>

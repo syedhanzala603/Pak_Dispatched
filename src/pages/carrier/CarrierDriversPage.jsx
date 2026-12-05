@@ -10,7 +10,8 @@ import {
 } from 'lucide-react';
 import { Button, Card, Input, Select, VerificationBadge } from '../../components/ui/index.js';
 import { KycDocumentUpload } from '../../components/verification/KycDocumentUpload.jsx';
-import { SHIPPER_CITIES } from '../../data/shipperData.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getShipperCityOptions, tCity, tStatus } from '../../i18n/domainLabels.js';
 
 function normalizeCnicInput(raw) {
   const digits = raw.replace(/[\s-]/g, '');
@@ -19,6 +20,7 @@ function normalizeCnicInput(raw) {
 }
 
 export function CarrierDriversPage() {
+  const { language, pick } = useLanguage();
   const { drivers, vehicles, addDriver, updateDriverKyc } = useOutletContext();
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState('');
@@ -46,30 +48,38 @@ export function CarrierDriversPage() {
   const [kycSubmitting, setKycSubmitting] = useState(false);
   const [kycSubmitError, setKycSubmitError] = useState('');
 
+  const cityOptions = getShipperCityOptions(language);
+
   async function handleAddDriver(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!name.trim()) nextErrors.name = 'Enter driver full name.';
+    if (!name.trim()) nextErrors.name = pick('Enter driver full name.', 'ڈرائیور کا پورا نام درج کریں۔');
     const digits = phone.replace(/[\s\-+()]/g, '');
     if (!phone.trim() || !/^(92|0)?3\d{9}$|^\d{10,13}$/.test(digits)) {
-      nextErrors.phone = 'Enter valid Pakistani mobile number.';
+      nextErrors.phone = pick('Enter valid Pakistani mobile number.', 'درست پاکستانی موبائل نمبر درج کریں۔');
     }
-    if (!city) nextErrors.city = 'Select base city.';
+    if (!city) nextErrors.city = pick('Select base city.', 'بنیادی شہر منتخب کریں۔');
     const normalizedCnic = normalizeCnicInput(cnicNumber);
     if (!normalizedCnic) {
-      nextErrors.cnicNumber = 'Enter valid 13-digit CNIC (e.g., 35202-1234567-1).';
+      nextErrors.cnicNumber = pick(
+        'Enter valid 13-digit CNIC (e.g., 35202-1234567-1).',
+        'درست 13 ہندسوں کا شناختی کارڈ نمبر درج کریں (مثلاً 35202-1234567-1)۔'
+      );
     }
     if (!licenseNumber.trim() || licenseNumber.trim().length < 4) {
-      nextErrors.licenseNumber = 'Enter HTV driving license number.';
+      nextErrors.licenseNumber = pick('Enter HTV driving license number.', 'HTV ڈرائیونگ لائسنس نمبر درج کریں۔');
     }
     if (!licenseExpiry) {
-      nextErrors.licenseExpiry = 'Select license expiry date.';
+      nextErrors.licenseExpiry = pick('Select license expiry date.', 'لائسنس کی میعاد کی تاریخ منتخب کریں۔');
     }
     if (!cnicDoc) {
-      nextErrors.cnicDoc = 'Driver CNIC copy upload is mandatory.';
+      nextErrors.cnicDoc = pick('Driver CNIC copy upload is mandatory.', 'ڈرائیور کے شناختی کارڈ کی کاپی اپ لوڈ کرنا لازمی ہے۔');
     }
     if (!licenseDoc) {
-      nextErrors.licenseDoc = 'HTV driving license copy upload is mandatory.';
+      nextErrors.licenseDoc = pick(
+        'HTV driving license copy upload is mandatory.',
+        'HTV ڈرائیونگ لائسنس کی کاپی اپ لوڈ کرنا لازمی ہے۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -103,10 +113,17 @@ export function CarrierDriversPage() {
       setCnicDoc(null);
       setLicenseDoc(null);
       setErrors({});
-      setAddedName(`${driverName} (KYC submitted for review)`);
+      setAddedName(
+        pick(
+          `${driverName} (KYC submitted for review)`,
+          `${driverName} (KYC جائزے کے لیے جمع کر دی گئی)`
+        )
+      );
       setShowAdd(false);
     } catch (err) {
-      setSubmitError(err.message || 'Unable to add driver right now.');
+      setSubmitError(
+        err.message || pick('Unable to add driver right now.', 'اس وقت ڈرائیور شامل نہیں ہو سکا۔')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -132,19 +149,22 @@ export function CarrierDriversPage() {
     const nextErrors = {};
     const normalizedCnic = normalizeCnicInput(kycCnic);
     if (!normalizedCnic) {
-      nextErrors.cnicNumber = 'Enter valid 13-digit CNIC (e.g., 35202-1234567-1).';
+      nextErrors.cnicNumber = pick(
+        'Enter valid 13-digit CNIC (e.g., 35202-1234567-1).',
+        'درست 13 ہندسوں کا شناختی کارڈ نمبر درج کریں (مثلاً 35202-1234567-1)۔'
+      );
     }
     if (!kycLicenseNumber.trim() || kycLicenseNumber.trim().length < 4) {
-      nextErrors.licenseNumber = 'Enter HTV driving license number.';
+      nextErrors.licenseNumber = pick('Enter HTV driving license number.', 'HTV ڈرائیونگ لائسنس نمبر درج کریں۔');
     }
     if (!kycLicenseExpiry) {
-      nextErrors.licenseExpiry = 'Select license expiry date.';
+      nextErrors.licenseExpiry = pick('Select license expiry date.', 'لائسنس کی میعاد کی تاریخ منتخب کریں۔');
     }
     if (!kycCnicDoc && !driver.cnicDocName) {
-      nextErrors.cnicDoc = 'Driver CNIC copy upload is required.';
+      nextErrors.cnicDoc = pick('Driver CNIC copy upload is required.', 'ڈرائیور کے شناختی کارڈ کی کاپی درکار ہے۔');
     }
     if (!kycLicenseDoc && !driver.licenseDocName) {
-      nextErrors.licenseDoc = 'HTV driving license copy upload is required.';
+      nextErrors.licenseDoc = pick('HTV driving license copy upload is required.', 'HTV ڈرائیونگ لائسنس کی کاپی درکار ہے۔');
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -164,10 +184,17 @@ export function CarrierDriversPage() {
       if (kycLicenseDoc) payload.licenseDoc = kycLicenseDoc;
 
       await updateDriverKyc(driver.id, payload);
-      setAddedName(`${driver.name} KYC documents updated and submitted for review`);
+      setAddedName(
+        pick(
+          `${driver.name} KYC documents updated and submitted for review`,
+          `${driver.name} کی KYC دستاویزات اپ ڈیٹ کر کے جائزے کے لیے جمع کر دی گئیں`
+        )
+      );
       setEditingDriverId(null);
     } catch (err) {
-      setKycSubmitError(err.message || 'Unable to update driver KYC right now.');
+      setKycSubmitError(
+        err.message || pick('Unable to update driver KYC right now.', 'اس وقت ڈرائیور کی KYC اپ ڈیٹ نہیں ہو سکی۔')
+      );
     } finally {
       setKycSubmitting(false);
     }
@@ -178,10 +205,13 @@ export function CarrierDriversPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-            Drivers &amp; Mandatory KYC
+            {pick('Drivers & Mandatory KYC', 'ڈرائیورز اور لازمی KYC')}
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Carrier companies must submit each driver&apos;s CNIC and valid HTV license documents for compliance verification.
+            {pick(
+              "Carrier companies must submit each driver's CNIC and valid HTV license documents for compliance verification.",
+              'تعمیل کی تصدیق کے لیے کیریئر کمپنیوں کو ہر ڈرائیور کا شناختی کارڈ اور درست HTV لائسنس جمع کرانا ضروری ہے۔'
+            )}
           </p>
         </div>
 
@@ -194,7 +224,7 @@ export function CarrierDriversPage() {
             setSubmitError('');
           }}
         >
-          {showAdd ? 'Close Form' : 'Add Driver & KYC'}
+          {showAdd ? pick('Close Form', 'فارم بند کریں') : pick('Add Driver & KYC', 'ڈرائیور اور KYC شامل کریں')}
         </Button>
       </div>
 
@@ -213,10 +243,16 @@ export function CarrierDriversPage() {
           <form onSubmit={handleAddDriver} noValidate className="space-y-5">
             <div className="pb-3 border-b border-[#E2E8F0]">
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Register Fleet Driver &amp; Upload Mandatory KYC Documents
+                {pick(
+                  'Register Fleet Driver & Upload Mandatory KYC Documents',
+                  'فلیٹ ڈرائیور رجسٹر کریں اور لازمی KYC دستاویزات اپ لوڈ کریں'
+                )}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Both CNIC copy and valid HTV driving license are required before submitting.
+                {pick(
+                  'Both CNIC copy and valid HTV driving license are required before submitting.',
+                  'جمع کرانے سے پہلے شناختی کارڈ کی کاپی اور درست HTV ڈرائیونگ لائسنس دونوں لازمی ہیں۔'
+                )}
               </p>
             </div>
 
@@ -233,8 +269,8 @@ export function CarrierDriversPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Input
                 id="drv-name"
-                label="Full Name"
-                placeholder="e.g., Rashid Mehmood"
+                label={pick('Full Name', 'مکمل نام')}
+                placeholder={pick('e.g., Rashid Mehmood', 'مثلاً راشد محمود')}
                 required
                 value={name}
                 onChange={(e) => {
@@ -245,7 +281,8 @@ export function CarrierDriversPage() {
               />
               <Input
                 id="drv-phone"
-                label="Mobile Number"
+                dir="ltr"
+                label={pick('Mobile Number', 'موبائل نمبر')}
                 placeholder="0300-1234567"
                 required
                 value={phone}
@@ -257,17 +294,17 @@ export function CarrierDriversPage() {
               />
               <Select
                 id="drv-veh"
-                label="Assigned Vehicle"
+                label={pick('Assigned Vehicle', 'تفویض شدہ گاڑی')}
                 options={vehicles.map((v) => v.registration)}
-                placeholder="Select vehicle"
+                placeholder={pick('Select vehicle', 'گاڑی منتخب کریں')}
                 value={assignedVehicle}
                 onChange={(e) => setAssignedVehicle(e.target.value)}
               />
               <Select
                 id="drv-city"
-                label="Base City"
+                label={pick('Base City', 'بنیادی شہر')}
                 required
-                options={SHIPPER_CITIES}
+                options={cityOptions}
                 value={city}
                 onChange={(e) => {
                   setCity(e.target.value);
@@ -280,7 +317,8 @@ export function CarrierDriversPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
                 id="drv-cnic"
-                label="CNIC Number"
+                dir="ltr"
+                label={pick('CNIC Number', 'شناختی کارڈ نمبر (CNIC)')}
                 placeholder="35202-1234567-1"
                 required
                 value={cnicNumber}
@@ -289,11 +327,12 @@ export function CarrierDriversPage() {
                   if (errors.cnicNumber) setErrors((p) => ({ ...p, cnicNumber: '' }));
                 }}
                 error={errors.cnicNumber}
-                hint="13-digit Pakistani CNIC"
+                hint={pick('13-digit Pakistani CNIC', '13 ہندسوں کا پاکستانی شناختی کارڈ')}
               />
               <Input
                 id="drv-license-no"
-                label="HTV License Number"
+                dir="ltr"
+                label={pick('HTV License Number', 'HTV لائسنس نمبر')}
                 placeholder="e.g., HTV-LHR-88412"
                 required
                 value={licenseNumber}
@@ -306,7 +345,8 @@ export function CarrierDriversPage() {
               <Input
                 id="drv-license-exp"
                 type="date"
-                label="License Expiry Date"
+                dir="ltr"
+                label={pick('License Expiry Date', 'لائسنس کی میعاد کی تاریخ')}
                 required
                 value={licenseExpiry}
                 onChange={(e) => {
@@ -320,8 +360,8 @@ export function CarrierDriversPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <KycDocumentUpload
                 id="drv-cnic-doc"
-                label="Driver CNIC Copy (Front/Back)"
-                hint="Upload scanned CNIC image or PDF"
+                label={pick('Driver CNIC Copy (Front/Back)', 'ڈرائیور کے شناختی کارڈ کی کاپی (فرنٹ/بیک)')}
+                hint={pick('Upload scanned CNIC image or PDF', 'اسکین شدہ شناختی کارڈ تصویر یا PDF اپ لوڈ کریں')}
                 required
                 value={cnicDoc}
                 error={errors.cnicDoc}
@@ -333,8 +373,8 @@ export function CarrierDriversPage() {
               />
               <KycDocumentUpload
                 id="drv-license-doc"
-                label="HTV Driving License Copy"
-                hint="Upload valid HTV license image or PDF"
+                label={pick('HTV Driving License Copy', 'HTV ڈرائیونگ لائسنس کی کاپی')}
+                hint={pick('Upload valid HTV license image or PDF', 'درست HTV لائسنس تصویر یا PDF اپ لوڈ کریں')}
                 required
                 value={licenseDoc}
                 error={errors.licenseDoc}
@@ -348,10 +388,12 @@ export function CarrierDriversPage() {
 
             <div className="flex justify-end gap-3 pt-2 border-t border-[#E2E8F0]">
               <Button type="button" variant="ghost" onClick={() => setShowAdd(false)}>
-                Cancel
+                {pick('Cancel', 'منسوخ کریں')}
               </Button>
               <Button type="submit" variant="accent" disabled={submitting}>
-                {submitting ? 'Uploading & Saving...' : 'Save Driver & Submit KYC'}
+                {submitting
+                  ? pick('Uploading & Saving...', 'اپ لوڈ اور محفوظ ہو رہا ہے...')
+                  : pick('Save Driver & Submit KYC', 'ڈرائیور محفوظ کریں اور KYC جمع کروائیں')}
               </Button>
             </div>
           </form>
@@ -361,14 +403,17 @@ export function CarrierDriversPage() {
       {drivers.length === 0 ? (
         <Card padding="lg" className="text-center space-y-2">
           <p className="font-display text-base font-bold text-[#0B192C]">
-            No Drivers Registered Yet
+            {pick('No Drivers Registered Yet', 'ابھی کوئی ڈرائیور رجسٹرڈ نہیں ہے')}
           </p>
           <p className="text-xs text-[#64748B] max-w-md mx-auto">
-            Add your company&apos;s HTV-licensed drivers along with their CNIC and driving license documents to qualify for verified B2B dispatch.
+            {pick(
+              "Add your company's HTV-licensed drivers along with their CNIC and driving license documents to qualify for verified B2B dispatch.",
+              'تصدیق شدہ B2B ڈسپیچ کے لیے اپنی کمپنی کے HTV لائسنس یافتہ ڈرائیورز کے شناختی کارڈ اور لائسنس دستاویزات شامل کریں۔'
+            )}
           </p>
           <div className="pt-2">
             <Button variant="accent" size="sm" leftIcon={Plus} onClick={() => setShowAdd(true)}>
-              Add First Driver
+              {pick('Add First Driver', 'پہلا ڈرائیور شامل کریں')}
             </Button>
           </div>
         </Card>
@@ -388,7 +433,8 @@ export function CarrierDriversPage() {
                         {driver.name}
                       </h2>
                       <p className="text-xs text-[#64748B]">
-                        {driver.id} · {driver.city} · {driver.status}
+                        <span className="ltr-isolate">{driver.id}</span> · {tCity(driver.city, language)} ·{' '}
+                        {tStatus(driver.status, language)}
                       </p>
                     </div>
                   </div>
@@ -397,22 +443,28 @@ export function CarrierDriversPage() {
 
                 <dl className="pt-3.5 border-t border-[#E2E8F0] grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <div>
-                    <dt className="text-[#64748B]">Contact</dt>
-                    <dd className="font-mono text-[#0F1E33] tabular-nums">{driver.phone}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#64748B]">Assigned Vehicle</dt>
-                    <dd className="font-mono text-[#475569]">{driver.assignedVehicle}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#64748B]">CNIC Number</dt>
-                    <dd className="font-mono font-semibold text-[#0B192C] tabular-nums">
-                      {driver.cnicNumber || 'Pending upload'}
+                    <dt className="text-[#64748B]">{pick('Contact', 'رابطہ نمبر')}</dt>
+                    <dd className="font-mono text-[#0F1E33] tabular-nums ltr-isolate inline-block">
+                      {driver.phone}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">HTV License</dt>
-                    <dd className="font-mono text-[#0F766E] font-semibold tabular-nums">
+                    <dt className="text-[#64748B]">{pick('Assigned Vehicle', 'تفویض شدہ گاڑی')}</dt>
+                    <dd className="font-mono text-[#475569]">
+                      {driver.assignedVehicle === 'Unassigned'
+                        ? pick('Unassigned', 'غیر تفویض شدہ')
+                        : <span className="ltr-isolate">{driver.assignedVehicle}</span>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#64748B]">{pick('CNIC Number', 'شناختی کارڈ نمبر')}</dt>
+                    <dd className="font-mono font-semibold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {driver.cnicNumber || pick('Pending upload', 'اپ لوڈ زیر التواء')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#64748B]">{pick('HTV License', 'HTV لائسنس')}</dt>
+                    <dd className="font-mono text-[#0F766E] font-semibold tabular-nums ltr-isolate inline-block">
                       {driver.licenseNumber
                         ? `${driver.licenseNumber} (${driver.licenseExpiry})`
                         : driver.licenseType}
@@ -425,8 +477,8 @@ export function CarrierDriversPage() {
                     <FileCheck2 className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                     <span className="truncate">
                       {driver.cnicDocName && driver.licenseDocName
-                        ? `Docs: ${driver.cnicDocName}, ${driver.licenseDocName}`
-                        : 'Missing CNIC / License documents'}
+                        ? `${pick('Docs:', 'دستاویزات:')} ${driver.cnicDocName}, ${driver.licenseDocName}`
+                        : pick('Missing CNIC / License documents', 'شناختی کارڈ / لائسنس دستاویزات نامکمل ہیں')}
                     </span>
                   </span>
                   <Button
@@ -435,7 +487,7 @@ export function CarrierDriversPage() {
                     size="sm"
                     onClick={() => openKycEditor(driver)}
                   >
-                    {isEditing ? 'Close' : 'Update KYC Docs'}
+                    {isEditing ? pick('Close', 'بند کریں') : pick('Update KYC Docs', 'KYC دستاویزات اپ ڈیٹ کریں')}
                   </Button>
                 </div>
 
@@ -464,7 +516,8 @@ export function CarrierDriversPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <Input
                         id={`kyc-cnic-${driver.id}`}
-                        label="CNIC Number"
+                        dir="ltr"
+                        label={pick('CNIC Number', 'شناختی کارڈ نمبر')}
                         required
                         value={kycCnic}
                         onChange={(e) => {
@@ -475,7 +528,8 @@ export function CarrierDriversPage() {
                       />
                       <Input
                         id={`kyc-lic-${driver.id}`}
-                        label="HTV License No."
+                        dir="ltr"
+                        label={pick('HTV License No.', 'HTV لائسنس نمبر')}
                         required
                         value={kycLicenseNumber}
                         onChange={(e) => {
@@ -489,7 +543,8 @@ export function CarrierDriversPage() {
                       <Input
                         id={`kyc-exp-${driver.id}`}
                         type="date"
-                        label="License Expiry"
+                        dir="ltr"
+                        label={pick('License Expiry', 'لائسنس کی میعاد')}
                         required
                         value={kycLicenseExpiry}
                         onChange={(e) => {
@@ -505,7 +560,7 @@ export function CarrierDriversPage() {
                     <div className="grid grid-cols-1 gap-3">
                       <KycDocumentUpload
                         id={`kyc-cnic-doc-${driver.id}`}
-                        label="Driver CNIC Copy"
+                        label={pick('Driver CNIC Copy', 'ڈرائیور کے شناختی کارڈ کی کاپی')}
                         required={!driver.cnicDocName}
                         value={kycCnicDoc}
                         existingFileName={driver.cnicDocName}
@@ -518,7 +573,7 @@ export function CarrierDriversPage() {
                       />
                       <KycDocumentUpload
                         id={`kyc-lic-doc-${driver.id}`}
-                        label="HTV License Copy"
+                        label={pick('HTV License Copy', 'HTV لائسنس کی کاپی')}
                         required={!driver.licenseDocName}
                         value={kycLicenseDoc}
                         existingFileName={driver.licenseDocName}
@@ -538,10 +593,12 @@ export function CarrierDriversPage() {
                         size="sm"
                         onClick={() => setEditingDriverId(null)}
                       >
-                        Cancel
+                        {pick('Cancel', 'منسوخ کریں')}
                       </Button>
                       <Button type="submit" variant="accent" size="sm" disabled={kycSubmitting}>
-                        {kycSubmitting ? 'Resubmitting...' : 'Submit KYC Update'}
+                        {kycSubmitting
+                          ? pick('Resubmitting...', 'دوبارہ جمع ہو رہا ہے...')
+                          : pick('Submit KYC Update', 'KYC اپ ڈیٹ جمع کروائیں')}
                       </Button>
                     </div>
                   </form>

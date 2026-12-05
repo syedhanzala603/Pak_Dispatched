@@ -16,7 +16,8 @@ import {
   User,
   X,
 } from 'lucide-react';
-import {BRAND} from '../../styles/tokens.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {LanguageToggle} from '../ui/LanguageToggle.jsx';
 
 function getInitials(name) {
   const parts = String(name || 'PD')
@@ -39,13 +40,14 @@ export function DashboardShell({
   settingsPath,
   isAdmin = false,
   notifications = [],
-  searchPlaceholder = 'Search loads, IDs, cities...',
+  searchPlaceholder,
   onSearchSubmit,
   onLogout,
   outletContext,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const {t} = useLanguage();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -91,6 +93,7 @@ export function DashboardShell({
   }, []);
 
   const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
+  const resolvedSearchPlaceholder = searchPlaceholder || t('dashboardShell.shipperSearchPlaceholder');
 
   function handleMarkAllRead() {
     setReadIds(new Set(notifications.map((n) => n.id)));
@@ -189,12 +192,12 @@ export function DashboardShell({
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6F8] text-[#0F1E33]">
       {/* Crisp Corporate TMS Top Navbar */}
-      <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur-sm border-b border-[#D8E0E8] px-3 sm:px-5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(11,25,44,0.03)]">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur-sm border-b border-[#D8E0E8] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_2px_rgba(11,25,44,0.03)]">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
-            aria-label="Open sidebar navigation"
+            aria-label={t('dashboardShell.openSidebar')}
             className="lg:hidden h-9 w-9 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
@@ -203,14 +206,22 @@ export function DashboardShell({
           <button
             type="button"
             onClick={() => setSidebarCollapsed((prev) => !prev)}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={
+              sidebarCollapsed
+                ? t('dashboardShell.expandSidebar')
+                : t('dashboardShell.collapseSidebar')
+            }
+            title={
+              sidebarCollapsed
+                ? t('dashboardShell.expandSidebar')
+                : t('dashboardShell.collapseSidebar')
+            }
             className="hidden lg:inline-flex h-8 w-8 rounded-lg items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              <PanelLeftOpen className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
             ) : (
-              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              <PanelLeftClose className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
             )}
           </button>
 
@@ -222,46 +233,48 @@ export function DashboardShell({
               <Truck className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="font-display text-sm font-bold tracking-tight text-[#0B192C]">
-              {BRAND.name}
+              {t('brandName')}
             </span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-1.5 pl-3 ml-1 border-l border-[#D8E0E8] min-w-0">
+          <div className="hidden sm:flex items-center gap-1.5 ps-3 ms-1 border-s border-[#D8E0E8] min-w-0">
             <span className="text-xs font-medium text-[#64748B] whitespace-nowrap">
               {portalLabel}
             </span>
-            <ChevronRight className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" aria-hidden="true" />
+            <ChevronRight className="h-3.5 w-3.5 text-[#94A3B8] shrink-0 pd-rtl-flip" aria-hidden="true" />
             <h1 className="font-display text-xs font-bold text-[#0B192C] truncate">
               {pageTitle}
             </h1>
           </div>
         </div>
 
-        {/* Right: Search, Notifications, Account */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* End: Search, Language Toggle, Notifications, Account */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <form onSubmit={handleFormSearch} className="hidden md:block relative">
             <Search
-              className="h-3.5 w-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-3.5 w-3.5 text-[#64748B] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              aria-label="Search workspace"
-              className="h-8 w-52 lg:w-64 pl-8 pr-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
+              placeholder={resolvedSearchPlaceholder}
+              aria-label={t('dashboardShell.searchAria')}
+              className="h-8 w-44 lg:w-60 ps-8 pe-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-xs text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </form>
 
           <button
             type="button"
             onClick={() => setMobileSearchOpen((prev) => !prev)}
-            aria-label="Toggle search"
+            aria-label={t('dashboardShell.searchAria')}
             className="md:hidden h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
+
+          <LanguageToggle compact />
 
           {isAdmin ? (
             <Link
@@ -269,7 +282,7 @@ export function DashboardShell({
               className="h-8 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-colors whitespace-nowrap shrink-0"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Admin Portal</span>
+              <span className="hidden sm:inline">{t('dashboardShell.adminPortal')}</span>
             </Link>
           ) : null}
 
@@ -281,15 +294,15 @@ export function DashboardShell({
                 setNotificationsOpen((prev) => !prev);
                 setProfileMenuOpen(false);
               }}
-              aria-label="Notifications"
+              aria-label={t('dashboardShell.notificationsLabel')}
               aria-expanded={notificationsOpen}
               className="relative h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C] border border-transparent hover:border-[#D8E0E8] transition-colors cursor-pointer"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               {unreadCount > 0 ? (
                 <span
-                  aria-label={`${unreadCount} unread notifications`}
-                  className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#E0A82E]"
+                  aria-label={`${unreadCount} ${t('dashboardShell.unread')}`}
+                  className="absolute top-1.5 end-1.5 h-1.5 w-1.5 rounded-full bg-[#E0A82E]"
                 />
               ) : null}
             </button>
@@ -297,17 +310,17 @@ export function DashboardShell({
             {notificationsOpen ? (
               <div
                 role="menu"
-                aria-label="Workspace notifications"
-                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
+                aria-label={t('dashboardShell.workspaceUpdates')}
+                className="absolute end-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
               >
                 <div className="px-4 py-2.5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F4F6F8]">
                   <div className="flex items-center gap-2">
                     <span className="font-display text-xs font-bold text-[#0B192C]">
-                      Workspace Updates
+                      {t('dashboardShell.workspaceUpdates')}
                     </span>
                     {unreadCount > 0 ? (
                       <span className="font-mono text-[11px] font-bold text-[#B47B14] tabular-nums">
-                        {unreadCount} unread
+                        {unreadCount} {t('dashboardShell.unread')}
                       </span>
                     ) : null}
                   </div>
@@ -318,7 +331,7 @@ export function DashboardShell({
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B192C] hover:text-[#B47B14] transition-colors cursor-pointer"
                     >
                       <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      Mark all read
+                      {t('dashboardShell.markAllRead')}
                     </button>
                   ) : null}
                 </div>
@@ -326,7 +339,7 @@ export function DashboardShell({
                 <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0]">
                   {notifications.length === 0 ? (
                     <div className="px-4 py-6 text-center text-xs text-[#64748B]">
-                      No workspace updates yet.
+                      {t('dashboardShell.noUpdates')}
                     </div>
                   ) : (
                     notifications.map((item) => {
@@ -337,7 +350,7 @@ export function DashboardShell({
                           type="button"
                           onClick={() => handleNotificationClick(item)}
                           className={[
-                            'w-full text-left px-4 py-2.5 flex items-start gap-2.5 transition-colors cursor-pointer',
+                            'w-full text-start px-4 py-2.5 flex items-start gap-2.5 transition-colors cursor-pointer',
                             isRead ? 'bg-white hover:bg-[#F4F6F8]' : 'bg-[#FEF9EC]/60 hover:bg-[#F4F6F8]',
                           ].join(' ')}
                         >
@@ -369,7 +382,7 @@ export function DashboardShell({
           </div>
 
           {/* Account Menu */}
-          <div className="relative pl-1 sm:pl-2 border-l border-[#D8E0E8]" ref={profileMenuRef}>
+          <div className="relative ps-1 sm:ps-2 border-s border-[#D8E0E8]" ref={profileMenuRef}>
             <button
               type="button"
               onClick={() => {
@@ -384,7 +397,7 @@ export function DashboardShell({
                 {getInitials(userName)}
               </span>
 
-              <div className="hidden sm:block text-left leading-tight max-w-[130px]">
+              <div className="hidden sm:block text-start leading-tight max-w-[130px]">
                 <p className="text-xs font-bold text-[#0B192C] truncate">
                   {userName}
                 </p>
@@ -406,7 +419,7 @@ export function DashboardShell({
               <div
                 role="menu"
                 aria-label="User account menu"
-                className="absolute right-0 mt-2 w-56 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
+                className="absolute end-0 mt-2 w-56 rounded-xl bg-white border border-[#D8E0E8] shadow-xl overflow-hidden animate-pd-modal z-50"
               >
                 <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#F4F6F8]">
                   <p className="text-xs font-bold text-[#0B192C] truncate">
@@ -433,7 +446,7 @@ export function DashboardShell({
                     className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
                   >
                     <User className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                    <span>Profile</span>
+                    <span>{t('dashboardShell.profile')}</span>
                   </button>
 
                   <button
@@ -446,7 +459,7 @@ export function DashboardShell({
                     className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#0F1E33] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
                   >
                     <Settings className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                    <span>Settings</span>
+                    <span>{t('dashboardShell.settings')}</span>
                   </button>
 
                   {isAdmin ? (
@@ -460,7 +473,7 @@ export function DashboardShell({
                       className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#B47B14] hover:bg-[#FEF9EC] transition-colors cursor-pointer"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Admin Verification Portal</span>
+                      <span>{t('dashboardShell.adminVerificationPortal')}</span>
                     </button>
                   ) : null}
                 </div>
@@ -476,7 +489,7 @@ export function DashboardShell({
                     className="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Logout</span>
+                    <span>{t('dashboardShell.logout')}</span>
                   </button>
                 </div>
               </div>
@@ -491,23 +504,23 @@ export function DashboardShell({
           <form onSubmit={handleFormSearch} className="relative flex items-center gap-2">
             <div className="relative flex-1">
               <Search
-                className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="h-4 w-4 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={searchPlaceholder}
+                placeholder={resolvedSearchPlaceholder}
                 autoFocus
-                className="h-9 w-full pl-9 pr-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10"
+                className="h-9 w-full ps-9 pe-3 rounded-lg bg-[#F4F6F8] border border-[#CBD5E1] text-sm text-[#0F1E33] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10"
               />
             </div>
             <button
               type="submit"
               className="h-9 px-3 rounded-lg bg-[#E0A82E] text-[#0B192C] text-xs font-bold cursor-pointer"
             >
-              Go
+              {t('dashboardShell.go')}
             </button>
           </form>
         </div>
@@ -518,7 +531,7 @@ export function DashboardShell({
         {/* Desktop Sidebar */}
         <aside
           className={[
-            'hidden lg:flex flex-col shrink-0 bg-[#0B192C] border-r border-[#223650] sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-200',
+            'hidden lg:flex flex-col shrink-0 bg-[#0B192C] border-e border-[#223650] sticky top-14 h-[calc(100vh-3.5rem)] transition-all duration-200',
             sidebarCollapsed ? 'w-[68px]' : 'w-60',
           ].join(' ')}
         >
@@ -528,14 +541,14 @@ export function DashboardShell({
             <button
               type="button"
               onClick={onLogout}
-              title={sidebarCollapsed ? 'Logout' : undefined}
+              title={sidebarCollapsed ? t('dashboardShell.logout') : undefined}
               className={[
                 'w-full min-h-[38px] rounded-lg flex items-center text-[13px] font-medium text-[#CBD5E1] hover:bg-[#10243E] hover:text-[#FCA5A5] transition-colors cursor-pointer',
                 sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5',
               ].join(' ')}
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {!sidebarCollapsed ? <span>Logout</span> : null}
+              {!sidebarCollapsed ? <span>{t('dashboardShell.logout')}</span> : null}
             </button>
           </div>
         </aside>
@@ -548,7 +561,7 @@ export function DashboardShell({
               onClick={() => setMobileSidebarOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 w-68 max-w-[82vw] h-full bg-[#0B192C] border-r border-[#223650] flex flex-col shadow-2xl animate-pd-drawer">
+            <aside className="relative z-10 w-68 max-w-[82vw] h-full bg-[#0B192C] border-e border-[#223650] flex flex-col shadow-2xl animate-pd-drawer">
               <div className="h-14 px-4 flex items-center justify-between border-b border-[#223650] shrink-0">
                 <Link
                   to="/"
@@ -559,14 +572,14 @@ export function DashboardShell({
                     <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="font-display text-sm font-bold tracking-tight">
-                    {BRAND.name}
+                    {t('brandName')}
                   </span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(false)}
-                  aria-label="Close sidebar"
+                  aria-label={t('dashboardShell.closeSidebar')}
                   className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-[#CBD5E1] hover:bg-[#10243E] hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -592,7 +605,7 @@ export function DashboardShell({
                   className="w-full min-h-[38px] px-2.5 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[#FCA5A5] hover:bg-[#31181D] transition-colors cursor-pointer"
                 >
                   <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Logout</span>
+                  <span>{t('dashboardShell.logout')}</span>
                 </button>
               </div>
             </aside>
@@ -606,7 +619,7 @@ export function DashboardShell({
         >
           <div className="sm:hidden mb-3 flex items-center gap-1.5 text-xs text-[#64748B]">
             <span>{portalLabel}</span>
-            <ChevronRight className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
+            <ChevronRight className="h-3.5 w-3.5 text-[#94A3B8] pd-rtl-flip" aria-hidden="true" />
             <span className="font-bold text-[#0B192C]">{pageTitle}</span>
           </div>
 
@@ -618,3 +631,4 @@ export function DashboardShell({
     </div>
   );
 }
+

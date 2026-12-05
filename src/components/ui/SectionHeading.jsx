@@ -7,7 +7,7 @@ export function SectionHeading({
   tone = 'light',
   className = '',
 }) {
-  const alignment = align === 'center' ? 'text-center mx-auto' : 'text-left';
+  const alignment = align === 'center' ? 'text-center mx-auto' : 'text-start';
   const isDark = tone === 'dark';
 
   return (
@@ -31,7 +31,7 @@ export function SectionHeading({
         {number ? (
           <span
             className={[
-              'font-mono text-sm font-semibold mr-2.5 tabular-nums',
+              'font-mono text-sm font-semibold me-2.5 tabular-nums ltr-isolate',
               isDark ? 'text-[#E0A82E]' : 'text-[#B47B14]',
             ].join(' ')}
           >

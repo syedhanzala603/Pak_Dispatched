@@ -1,4 +1,6 @@
 import {CheckCircle2, Clock, Gavel, Truck, XCircle} from 'lucide-react';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tStatus} from '../../i18n/domainLabels.js';
 
 const STATUS_STYLES = {
   'Open for Bids': {
@@ -24,6 +26,7 @@ const STATUS_STYLES = {
 };
 
 export function ShipmentStatus({status = 'Open for Bids', className = ''}) {
+  const {language} = useLanguage();
   const config = STATUS_STYLES[status] || STATUS_STYLES['Open for Bids'];
   const Icon = config.icon;
 
@@ -38,7 +41,8 @@ export function ShipmentStatus({status = 'Open for Bids', className = ''}) {
         .join(' ')}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{status}</span>
+      <span>{tStatus(status, language)}</span>
     </span>
   );
 }
+

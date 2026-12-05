@@ -13,19 +13,21 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import { tRoute, tStatus } from '../../i18n/domainLabels.js';
 import { apiFetch } from '../../lib/api.ts';
 import { DashboardShell } from './DashboardShell.jsx';
 
-const ROUTE_TITLES = {
-  '/dashboard/carrier': 'Overview',
-  '/dashboard/carrier/find-loads': 'Find Loads',
-  '/dashboard/carrier/my-bids': 'My Bids',
-  '/dashboard/carrier/bookings': 'Active Bookings',
-  '/dashboard/carrier/completed': 'Completed Deliveries',
-  '/dashboard/carrier/vehicles': 'My Vehicles',
-  '/dashboard/carrier/drivers': 'Drivers',
-  '/dashboard/carrier/complaints': 'Complaints & Support',
-  '/dashboard/carrier/profile': 'Company Profile',
+const ROUTE_TITLE_KEYS = {
+  '/dashboard/carrier': 'carrierNav.overview',
+  '/dashboard/carrier/find-loads': 'carrierNav.findLoads',
+  '/dashboard/carrier/my-bids': 'carrierNav.myBids',
+  '/dashboard/carrier/bookings': 'carrierNav.activeBookings',
+  '/dashboard/carrier/completed': 'carrierNav.completedDeliveries',
+  '/dashboard/carrier/vehicles': 'carrierNav.myVehicles',
+  '/dashboard/carrier/drivers': 'carrierNav.drivers',
+  '/dashboard/carrier/complaints': 'carrierNav.complaintsSupport',
+  '/dashboard/carrier/profile': 'carrierNav.companyProfile',
 };
 
 const OPEN_COMPLAINT_STATUSES = new Set([
@@ -39,6 +41,7 @@ export function CarrierDashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, updateSessionProfile } = useAuth();
+  const { language, t, pick } = useLanguage();
 
   const [profile, setProfile] = useState(() => ({
     companyName: user?.companyName || '',
@@ -253,15 +256,15 @@ export function CarrierDashboardLayout() {
   }
 
   const currentPageTitle = location.pathname.includes('/loads/')
-    ? 'Load Details'
+    ? t('carrierNav.loadDetails')
     : location.pathname.includes('/shipments/')
-    ? 'Shipment Tracking'
+    ? t('carrierNav.shipmentTracking')
     : location.pathname.includes('/complaints/')
-    ? 'Complaint Details'
+    ? t('carrierNav.complaintDetails')
     : location.pathname === '/dashboard/carrier/profile' &&
       location.search.includes('section=settings')
-    ? 'Settings'
-    : ROUTE_TITLES[location.pathname] || 'Overview';
+    ? t('carrierNav.settings')
+    : t(ROUTE_TITLE_KEYS[location.pathname] || 'carrierNav.overview');
 
   const activeBidsCount = myBids.filter((b) => b.status === 'Pending').length;
   const openComplaintsCount = complaints.filter((c) =>
@@ -270,38 +273,38 @@ export function CarrierDashboardLayout() {
 
   const sidebarSections = [
     {
-      title: 'Marketplace',
+      title: t('carrierNav.marketplaceSection'),
       items: [
-        { label: 'Overview', to: '/dashboard/carrier', icon: LayoutDashboard, end: true },
-        { label: 'Find Loads', to: '/dashboard/carrier/find-loads', icon: Search },
+        { label: t('carrierNav.overview'), to: '/dashboard/carrier', icon: LayoutDashboard, end: true },
+        { label: t('carrierNav.findLoads'), to: '/dashboard/carrier/find-loads', icon: Search },
         {
-          label: 'My Bids',
+          label: t('carrierNav.myBids'),
           to: '/dashboard/carrier/my-bids',
           icon: Gavel,
           badgeCount: activeBidsCount,
         },
-        { label: 'Active Bookings', to: '/dashboard/carrier/bookings', icon: Truck },
+        { label: t('carrierNav.activeBookings'), to: '/dashboard/carrier/bookings', icon: Truck },
         {
-          label: 'Completed Deliveries',
+          label: t('carrierNav.completedDeliveries'),
           to: '/dashboard/carrier/completed',
           icon: CheckCircle2,
         },
       ],
     },
     {
-      title: 'Fleet & Company',
+      title: t('carrierNav.fleetSection'),
       items: [
-        { label: 'My Vehicles', to: '/dashboard/carrier/vehicles', icon: ClipboardCheck },
-        { label: 'Drivers', to: '/dashboard/carrier/drivers', icon: Users },
+        { label: t('carrierNav.myVehicles'), to: '/dashboard/carrier/vehicles', icon: ClipboardCheck },
+        { label: t('carrierNav.drivers'), to: '/dashboard/carrier/drivers', icon: Users },
         {
-          label: 'Complaints & Support',
+          label: t('carrierNav.complaintsSupport'),
           to: '/dashboard/carrier/complaints',
           icon: MessageSquareWarning,
           badgeCount: openComplaintsCount,
         },
-        { label: 'Company Profile', to: '/dashboard/carrier/profile', icon: Building2 },
+        { label: t('carrierNav.companyProfile'), to: '/dashboard/carrier/profile', icon: Building2 },
         ...(user?.isAdmin
-          ? [{ label: 'Admin Verification', to: '/admin', icon: ShieldCheck }]
+          ? [{ label: t('carrierNav.adminVerification'), to: '/admin', icon: ShieldCheck }]
           : []),
       ],
     },
@@ -310,14 +313,20 @@ export function CarrierDashboardLayout() {
   const notifications = [
     ...activeBookings.slice(0, 2).map((b) => ({
       id: `notif-bk-${b.id}`,
-      title: `Active booking ${b.id}: ${b.route}`,
-      detail: `${b.shipperName} · In Transit (${b.vehiclePlate})`,
-      time: b.eta || 'Active',
+      title: pick(
+        `Active booking ${b.id}: ${b.route}`,
+        `فعال بکنگ ${b.id}: ${tRoute(b.route, 'ur')}`
+      ),
+      detail: `${b.shipperName} · ${tStatus('In Transit', language)} (${b.vehiclePlate})`,
+      time: b.eta || tStatus('Active', language),
       to: `/dashboard/carrier/shipments/${b.loadId}`,
     })),
     ...myBids.slice(0, 3).map((bid) => ({
       id: `notif-bid-${bid.id}`,
-      title: `Bid ${bid.status}: ${bid.loadId} (${bid.route})`,
+      title: pick(
+        `Bid ${bid.status}: ${bid.loadId} (${bid.route})`,
+        `بولی (${tStatus(bid.status, 'ur')}): ${bid.loadId} (${tRoute(bid.route, 'ur')})`
+      ),
       detail: `PKR ${bid.offeredPricePkr.toLocaleString()} · ${bid.estimatedDeliveryTime}`,
       time: bid.submittedAt,
       to: '/dashboard/carrier/my-bids',
@@ -326,17 +335,17 @@ export function CarrierDashboardLayout() {
 
   return (
     <DashboardShell
-      portalLabel="Carrier Portal"
+      portalLabel={t('dashboardShell.carrierPortal')}
       pageTitle={currentPageTitle}
       sidebarSections={sidebarSections}
-      userName={profile.contactPerson || user?.name || 'Carrier Partner'}
-      accountTypeLabel="Carrier Account"
+      userName={profile.contactPerson || user?.name || pick('Carrier Partner', 'کیریئر پارٹنر')}
+      accountTypeLabel={t('dashboardShell.carrierAccount')}
       organizationName={profile.companyName}
       profilePath="/dashboard/carrier/profile"
       settingsPath="/dashboard/carrier/profile?section=settings"
       isAdmin={Boolean(user?.isAdmin)}
       notifications={notifications}
-      searchPlaceholder="Search available loads, cities..."
+      searchPlaceholder={t('dashboardShell.carrierSearchPlaceholder')}
       onSearchSubmit={handleSearch}
       onLogout={handleLogout}
       outletContext={{
@@ -364,3 +373,4 @@ export function CarrierDashboardLayout() {
     />
   );
 }
+

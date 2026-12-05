@@ -3,16 +3,22 @@ import {useNavigate} from 'react-router-dom';
 import {AlertCircle, ArrowRight, RotateCcw, Search} from 'lucide-react';
 import {Button, Card, CardGridSkeleton, Select} from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
+import {useLanguage} from '../context/LanguageContext.jsx';
 import {
-  CARGO_CATEGORIES,
-  SHIPPER_CITIES,
-  TRUCK_REQUIREMENTS,
-} from '../data/shipperData.js';
+  getCargoCategoryOptions,
+  getShipperCityOptions,
+  getTruckRequirementOptions,
+  tCargoCategory,
+  tRoute,
+  tStatus,
+  tTruckType,
+} from '../i18n/domainLabels.js';
 import {apiFetch} from '../lib/api.ts';
 
 export function PublicFindLoadsPage() {
   const navigate = useNavigate();
   const {user} = useAuth();
+  const {language, pick} = useLanguage();
   const isShipper = user?.accountType === 'shipper';
   const [loads, setLoads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +30,10 @@ export function PublicFindLoadsPage() {
   const [isSearching, setIsSearching] = useState(false);
   const timerRef = useRef(null);
 
+  const cityOptions = getShipperCityOptions(language);
+  const truckOptions = getTruckRequirementOptions(language);
+  const categoryOptions = getCargoCategoryOptions(language);
+
   async function loadMarketplace() {
     setLoading(true);
     setFetchError('');
@@ -31,7 +41,13 @@ export function PublicFindLoadsPage() {
       const data = await apiFetch('/api/loads');
       setLoads(Array.isArray(data?.loads) ? data.loads : []);
     } catch (err) {
-      setFetchError(err.message || 'Unable to load open freight postings right now.');
+      setFetchError(
+        err.message ||
+          pick(
+            'Unable to load open freight postings right now.',
+            'اس وقت دستیاب فریٹ لوڈز لوڈ نہیں ہو سکے۔'
+          )
+      );
     } finally {
       setLoading(false);
     }
@@ -90,14 +106,19 @@ export function PublicFindLoadsPage() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
             <p className="font-display text-xs font-semibold text-[#B47B14]">
-              Freight Load Board
+              {pick('Freight Load Board', 'فریٹ لوڈ بورڈ')}
             </p>
             <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B192C]">
-              Available Freight Loads Across Pakistan
+              {pick(
+                'Available Freight Loads Across Pakistan',
+                'پاکستان بھر میں دستیاب فریٹ لوڈز'
+              )}
             </h1>
             <p className="mt-1.5 text-sm text-[#475569] max-w-2xl">
-              Review active commercial truckload postings across Karachi, Lahore, Islamabad,
-              Faisalabad, Multan, and Hyderabad.
+              {pick(
+                'Review active commercial truckload postings across Karachi, Lahore, Islamabad, Faisalabad, Multan, and Hyderabad.',
+                'کراچی، لاہور، اسلام آباد، فیصل آباد، ملتان اور حیدرآباد کے درمیان فعال تجارتی ٹرک لوڈز کا جائزہ لیں۔'
+              )}
             </p>
           </div>
 
@@ -109,7 +130,7 @@ export function PublicFindLoadsPage() {
                   size="sm"
                   onClick={() => navigate('/dashboard/shipper')}
                 >
-                  Shipper Dashboard
+                  {pick('Shipper Dashboard', 'شپر ڈیش بورڈ')}
                 </Button>
                 <Button
                   variant="accent"
@@ -117,7 +138,7 @@ export function PublicFindLoadsPage() {
                   rightIcon={ArrowRight}
                   onClick={() => navigate('/dashboard/shipper/post-load')}
                 >
-                  Post a Load
+                  {pick('Post a Load', 'لوڈ پوسٹ کریں')}
                 </Button>
               </>
             ) : (
@@ -127,7 +148,7 @@ export function PublicFindLoadsPage() {
                 rightIcon={ArrowRight}
                 onClick={() => navigate('/dashboard/carrier/find-loads')}
               >
-                Open Carrier Board
+                {pick('Open Carrier Board', 'کیریئر لوڈ بورڈ کھولیں')}
               </Button>
             )}
           </div>
@@ -142,9 +163,9 @@ export function PublicFindLoadsPage() {
             <div className="md:col-span-3">
               <Select
                 id="public-filter-city"
-                label="City"
-                options={SHIPPER_CITIES}
-                placeholder="All Cities"
+                label={pick('City', 'شہر')}
+                options={cityOptions}
+                placeholder={pick('All Cities', 'تمام شہر')}
                 value={cityInput}
                 onChange={(e) => setCityInput(e.target.value)}
               />
@@ -152,9 +173,9 @@ export function PublicFindLoadsPage() {
             <div className="md:col-span-4">
               <Select
                 id="public-filter-truck"
-                label="Truck Type"
-                options={TRUCK_REQUIREMENTS}
-                placeholder="All Truck Types"
+                label={pick('Truck Type', 'ٹرک کی قسم')}
+                options={truckOptions}
+                placeholder={pick('All Truck Types', 'تمام ٹرک اقسام')}
                 value={truckInput}
                 onChange={(e) => setTruckInput(e.target.value)}
               />
@@ -162,22 +183,22 @@ export function PublicFindLoadsPage() {
             <div className="md:col-span-3">
               <Select
                 id="public-filter-category"
-                label="Cargo Category"
-                options={CARGO_CATEGORIES}
-                placeholder="All Categories"
+                label={pick('Cargo Category', 'کارگو کی قسم')}
+                options={categoryOptions}
+                placeholder={pick('All Categories', 'تمام اقسام')}
                 value={categoryInput}
                 onChange={(e) => setCategoryInput(e.target.value)}
               />
             </div>
             <div className="md:col-span-2 flex items-center gap-2">
               <Button type="submit" variant="primary" fullWidth leftIcon={Search}>
-                Search
+                {pick('Search', 'تلاش کریں')}
               </Button>
               {hasFilters || cityInput || truckInput || categoryInput ? (
                 <button
                   type="button"
                   onClick={handleReset}
-                  aria-label="Reset load filters"
+                  aria-label={pick('Reset load filters', 'فلٹرز صاف کریں')}
                   className="min-h-[40px] min-w-[40px] rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F4F6F8] inline-flex items-center justify-center text-[#475569] hover:text-[#0B192C] cursor-pointer shrink-0 transition-all duration-150 active:scale-[0.98]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -193,12 +214,12 @@ export function PublicFindLoadsPage() {
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-base font-bold text-[#0B192C]">
-              Unable to Load Freight Postings
+              {pick('Unable to Load Freight Postings', 'لوڈز حاصل کرنے میں دشواری')}
             </h2>
             <p className="mt-1 text-sm text-[#475569]">{fetchError}</p>
             <div className="mt-4">
               <Button variant="primary" size="sm" onClick={loadMarketplace}>
-                Retry
+                {pick('Retry', 'دوبارہ کوشش کریں')}
               </Button>
             </div>
           </Card>
@@ -210,14 +231,17 @@ export function PublicFindLoadsPage() {
         ) : !fetchError && filteredLoads.length === 0 ? (
           <Card padding="lg" surface="white" className="text-center">
             <h2 className="font-display text-base font-bold text-[#0B192C]">
-              No loads match your current filters
+              {pick('No loads match your current filters', 'آپ کے منتخب کردہ فلٹرز کے مطابق کوئی لوڈ نہیں ملا')}
             </h2>
             <p className="mt-1 text-sm text-[#475569]">
-              Reset your city, truck type, or category filter to view all open corridors.
+              {pick(
+                'Reset your city, truck type, or category filter to view all open corridors.',
+                'تمام دستیاب لوڈز دیکھنے کے لیے شہر، ٹرک یا کارگو کا فلٹر صاف کریں۔'
+              )}
             </p>
             <div className="mt-4">
               <Button variant="primary" size="sm" onClick={handleReset}>
-                Show All Loads
+                {pick('Show All Loads', 'تمام لوڈز دکھائیں')}
               </Button>
             </div>
           </Card>
@@ -228,36 +252,40 @@ export function PublicFindLoadsPage() {
                 <div>
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] text-xs">
                     <span className="font-mono font-semibold text-[#475569] tabular-nums">
-                      {load.id} · {load.shipper.businessName}
+                      <span className="ltr-isolate">{load.id}</span> · {load.shipper.businessName}
                     </span>
-                    <span className="font-semibold text-[#B45309]">Open for Bids</span>
+                    <span className="font-semibold text-[#B45309]">
+                      {tStatus('Open for Bids', language)}
+                    </span>
                   </div>
 
                   <h2 className="mt-3.5 font-display text-lg font-bold text-[#0B192C]">
-                    {load.pickupCity} → {load.deliveryCity}
+                    {tRoute(`${load.pickupCity} -> ${load.deliveryCity}`, language)}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#64748B]">{load.highway}</p>
 
                   <dl className="mt-4 grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
                     <div>
-                      <dt className="text-[#64748B]">Cargo Category</dt>
-                      <dd className="font-semibold text-[#0F1E33] mt-0.5">{load.cargoCategory}</dd>
+                      <dt className="text-[#64748B]">{pick('Cargo Category', 'کارگو کی نوعیت')}</dt>
+                      <dd className="font-semibold text-[#0F1E33] mt-0.5">
+                        {tCargoCategory(load.cargoCategory, language)}
+                      </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Cargo Weight</dt>
+                      <dt className="text-[#64748B]">{pick('Cargo Weight', 'وزن')}</dt>
                       <dd className="font-mono font-bold text-[#0F1E33] mt-0.5 tabular-nums">
-                        {load.cargoWeight} Tons
+                        {load.cargoWeight} {pick('Tons', 'ٹن')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Equipment</dt>
+                      <dt className="text-[#64748B]">{pick('Equipment', 'مطلوبہ گاڑی')}</dt>
                       <dd className="font-medium text-[#475569] mt-0.5 truncate">
-                        {load.truckType}
+                        {tTruckType(load.truckType, language)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Scheduled Pickup</dt>
-                      <dd className="font-mono text-[#475569] mt-0.5 tabular-nums">
+                      <dt className="text-[#64748B]">{pick('Scheduled Pickup', 'طے شدہ پک اپ')}</dt>
+                      <dd className="font-mono text-[#475569] mt-0.5 tabular-nums ltr-isolate">
                         {load.pickupDate}
                       </dd>
                     </div>
@@ -266,8 +294,8 @@ export function PublicFindLoadsPage() {
 
                 <div className="mt-5 pt-3.5 border-t border-[#E2E8F0] flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs text-[#64748B]">Target Budget</p>
-                    <p className="font-mono text-base font-bold text-[#0B192C] tabular-nums">
+                    <p className="text-xs text-[#64748B]">{pick('Target Budget', 'ہدف شدہ بجٹ')}</p>
+                    <p className="font-mono text-base font-bold text-[#0B192C] tabular-nums ltr-isolate">
                       PKR {load.budgetPkr.toLocaleString()}
                     </p>
                   </div>
@@ -283,7 +311,9 @@ export function PublicFindLoadsPage() {
                       )
                     }
                   >
-                    {isShipper ? 'View Details' : 'View & Bid'}
+                    {isShipper
+                      ? pick('View Details', 'تفصیلات دیکھیں')
+                      : pick('View & Bid', 'دیکھیں اور بولی لگائیں')}
                   </Button>
                 </div>
               </Card>

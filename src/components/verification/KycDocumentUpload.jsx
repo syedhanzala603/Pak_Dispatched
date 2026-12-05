@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { FileText, Upload, X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Button } from '../ui/index.js';
 
 const MAX_DOC_BYTES = Math.floor(1.5 * 1024 * 1024);
@@ -22,6 +23,7 @@ export function KycDocumentUpload({
   onChange,
   onError,
 }) {
+  const { pick } = useLanguage();
   const inputRef = useRef(null);
 
   function handleFileChange(event) {
@@ -30,13 +32,23 @@ export function KycDocumentUpload({
 
     const mime = (file.type || '').toLowerCase();
     if (!ALLOWED_MIME_TYPES.has(mime)) {
-      onError?.('Upload a PNG, JPG, WebP, or PDF file only.');
+      onError?.(
+        pick(
+          'Upload a PNG, JPG, WebP, or PDF file only.',
+          'صرف PNG، JPG، WebP یا PDF فائل اپ لوڈ کریں۔'
+        )
+      );
       event.target.value = '';
       return;
     }
 
     if (file.size > MAX_DOC_BYTES) {
-      onError?.('File size must be 1.5 MB or smaller.');
+      onError?.(
+        pick(
+          'File size must be 1.5 MB or smaller.',
+          'فائل کا سائز 1.5 MB یا اس سے کم ہونا چاہیے۔'
+        )
+      );
       event.target.value = '';
       return;
     }
@@ -53,7 +65,9 @@ export function KycDocumentUpload({
       onError?.('');
     };
     reader.onerror = () => {
-      onError?.('Unable to read the selected file.');
+      onError?.(
+        pick('Unable to read the selected file.', 'منتخب کردہ فائل پڑھی نہیں جا سکی۔')
+      );
     };
     reader.readAsDataURL(file);
   }
@@ -79,9 +93,11 @@ export function KycDocumentUpload({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="block text-xs font-semibold text-[#0F1E33]">
           {label}
-          {required ? <span className="text-[#B91C1C] ml-0.5">*</span> : null}
+          {required ? <span className="text-[#B91C1C] ms-0.5">*</span> : null}
         </label>
-        <span className="text-[11px] text-[#64748B]">PNG, JPG, WebP, PDF · Max 1.5 MB</span>
+        <span className="text-[11px] text-[#64748B]">
+          {pick('PNG, JPG, WebP, PDF · Max 1.5 MB', 'PNG، JPG، WebP، PDF · حد 1.5 MB')}
+        </span>
       </div>
 
       <div
@@ -100,14 +116,14 @@ export function KycDocumentUpload({
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#0B192C] truncate">
-              {displayName || hint || 'Select compliance document'}
+              {displayName || hint || pick('Select compliance document', 'تعمیلی دستاویز منتخب کریں')}
             </p>
             <p className="text-[11px] text-[#64748B] font-mono tabular-nums truncate">
               {value
                 ? `${value.sizeKb} KB · ${value.mimeType}`
                 : existingFileName
-                ? 'Previously uploaded file on record'
-                : 'Required for fleet compliance'}
+                ? pick('Previously uploaded file on record', 'پہلے سے اپ لوڈ شدہ فائل ریکارڈ میں موجود ہے')
+                : pick('Required for fleet compliance', 'فلیٹ کی تصدیق کے لیے لازمی')}
             </p>
           </div>
         </div>
@@ -127,13 +143,13 @@ export function KycDocumentUpload({
             size="sm"
             onClick={() => inputRef.current?.click()}
           >
-            {displayName ? 'Replace' : 'Upload'}
+            {displayName ? pick('Replace', 'تبدیل کریں') : pick('Upload', 'اپ لوڈ')}
           </Button>
           {value ? (
             <button
               type="button"
               onClick={handleClear}
-              aria-label={`Remove ${label}`}
+              aria-label={pick(`Remove ${label}`, `${label} ہٹائیں`)}
               className="h-8 w-8 rounded-lg inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] transition-colors cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -154,3 +170,4 @@ export function KycDocumentUpload({
     </div>
   );
 }
+

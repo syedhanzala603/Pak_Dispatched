@@ -2,9 +2,12 @@ import {useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
 import {CheckCircle2, MapPin} from 'lucide-react';
 import {Button, Card, ShipmentStatus} from '../../components/ui/index.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tCargoCategory, tCity, tTruckType} from '../../i18n/domainLabels.js';
 
 export function ActiveShipmentsPage() {
   const navigate = useNavigate();
+  const {language, pick} = useLanguage();
   const {loads, markShipmentDelivered} = useOutletContext();
   const [confirmedId, setConfirmedId] = useState('');
   const [busyId, setBusyId] = useState('');
@@ -25,10 +28,13 @@ export function ActiveShipmentsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-          Active Shipments
+          {pick('Active Shipments', 'فعال شپمنٹس')}
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Monitor corridor transit progress and confirm warehouse arrivals across Pakistan.
+          {pick(
+            'Monitor corridor transit progress and confirm warehouse arrivals across Pakistan.',
+            'پاکستان بھر میں ہائی وے شپمنٹس کی پیش رفت دیکھیں اور گودام پر پہنچنے کی تصدیق کریں۔'
+          )}
         </p>
       </div>
 
@@ -39,14 +45,20 @@ export function ActiveShipmentsPage() {
         >
           <span className="inline-flex items-center gap-2 font-semibold text-[#0B192C]">
             <CheckCircle2 className="h-4 w-4 text-[#0F766E] shrink-0" aria-hidden="true" />
-            <span>{confirmedId} marked delivered and moved to Shipment History.</span>
+            <span>
+              <span className="ltr-isolate">{confirmedId}</span>{' '}
+              {pick(
+                'marked delivered and moved to Shipment History.',
+                'ڈیلیور شدہ قرار دے دی گئی ہے اور شپمنٹ ہسٹری میں منتقل ہو گئی ہے۔'
+              )}
+            </span>
           </span>
           <Button
             variant="secondary"
             size="sm"
             onClick={() => navigate('/dashboard/shipper/history')}
           >
-            View History
+            {pick('View History', 'ہسٹری دیکھیں')}
           </Button>
         </div>
       ) : null}
@@ -54,10 +66,13 @@ export function ActiveShipmentsPage() {
       {activeShipments.length === 0 ? (
         <Card padding="lg" className="text-center">
           <p className="font-display text-base font-semibold text-[#0B192C]">
-            No active shipments in transit
+            {pick('No active shipments in transit', 'اس وقت کوئی فعال شپمنٹ راستے میں نہیں')}
           </p>
           <p className="mt-1 text-sm text-[#64748B]">
-            Accept a carrier bid or post a new freight load to start tracking.
+            {pick(
+              'Accept a carrier bid or post a new freight load to start tracking.',
+              'ٹریکنگ شروع کرنے کے لیے کیریئر کی بولی منظور کریں یا نیا لوڈ پوسٹ کریں۔'
+            )}
           </p>
           <div className="mt-5 flex justify-center gap-3">
             <Button
@@ -65,14 +80,14 @@ export function ActiveShipmentsPage() {
               size="sm"
               onClick={() => navigate('/dashboard/shipper/bids')}
             >
-              Review Bids
+              {pick('Review Bids', 'بولیوں کا جائزہ')}
             </Button>
             <Button
               variant="accent"
               size="sm"
               onClick={() => navigate('/dashboard/shipper/post-load')}
             >
-              Post a Load
+              {pick('Post a Load', 'لوڈ پوسٹ کریں')}
             </Button>
           </div>
         </Card>
@@ -85,17 +100,19 @@ export function ActiveShipmentsPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-semibold text-[#B47B14] tabular-nums">
+                      <span className="font-mono text-xs font-semibold text-[#B47B14] tabular-nums ltr-isolate">
                         {shipment.id}
                       </span>
                       <ShipmentStatus status={shipment.status} />
                     </div>
                     <h2 className="mt-1.5 font-display text-lg font-bold text-[#0B192C]">
-                      {shipment.pickupCity} → {shipment.deliveryCity}
+                      {tCity(shipment.pickupCity, language)} {language === 'ur' ? '←' : '→'}{' '}
+                      {tCity(shipment.deliveryCity, language)}
                     </h2>
                     <p className="mt-0.5 text-xs text-[#475569]">
-                      {shipment.cargoCategory} · {shipment.cargoWeight} Tons ·{' '}
-                      {shipment.truckType}
+                      {tCargoCategory(shipment.cargoCategory, language)} ·{' '}
+                      <span className="ltr-isolate">{shipment.cargoWeight}</span> {pick('Tons', 'ٹن')} ·{' '}
+                      {tTruckType(shipment.truckType, language)}
                     </p>
                   </div>
 
@@ -107,7 +124,7 @@ export function ActiveShipmentsPage() {
                         navigate(`/dashboard/shipper/shipments/${shipment.id}`)
                       }
                     >
-                      View Tracking
+                      {pick('View Tracking', 'لائیو ٹریکنگ')}
                     </Button>
                     <Button
                       variant="accent"
@@ -116,7 +133,9 @@ export function ActiveShipmentsPage() {
                       disabled={busyId === shipment.id}
                       onClick={() => handleConfirmDelivery(shipment.id)}
                     >
-                      {busyId === shipment.id ? 'Confirming...' : 'Confirm Delivery'}
+                      {busyId === shipment.id
+                        ? pick('Confirming...', 'تصدیق ہو رہی ہے...')
+                        : pick('Confirm Delivery', 'ڈیلیوری کی تصدیق کریں')}
                     </Button>
                   </div>
                 </div>
@@ -127,13 +146,14 @@ export function ActiveShipmentsPage() {
                     <span className="inline-flex items-center gap-1.5 text-[#0F1E33]">
                       <MapPin className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                       <span>
-                        Last Checkpoint:{' '}
+                        {pick('Last Checkpoint:', 'آخری چیک پوائنٹ:')}{' '}
                         <strong className="font-semibold text-[#0B192C]">
-                          {shipment.currentCheckpoint || `${shipment.pickupCity} Toll Gate`}
+                          {shipment.currentCheckpoint ||
+                            `${tCity(shipment.pickupCity, language)} ${pick('Toll Gate', 'ٹول گیٹ')}`}
                         </strong>
                       </span>
                     </span>
-                    <span className="font-mono font-semibold tabular-nums text-[#0B192C]">
+                    <span className="font-mono font-semibold tabular-nums text-[#0B192C] ltr-isolate">
                       {progress}%
                     </span>
                   </div>
@@ -148,20 +168,20 @@ export function ActiveShipmentsPage() {
                 {/* Carrier & Driver Details */}
                 <dl className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div>
-                    <dt className="text-[#64748B]">Carrier</dt>
+                    <dt className="text-[#64748B]">{pick('Carrier', 'کیریئر')}</dt>
                     <dd className="mt-0.5 font-semibold text-[#0B192C]">
-                      {shipment.carrierName || 'Assigned Carrier'}
+                      {shipment.carrierName || pick('Assigned Carrier', 'تفویض شدہ کیریئر')}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">Driver</dt>
+                    <dt className="text-[#64748B]">{pick('Driver', 'ڈرائیور')}</dt>
                     <dd className="mt-0.5 font-semibold text-[#0F1E33]">
-                      {shipment.driverName || 'Assigned Driver'}
+                      {shipment.driverName || pick('Assigned Driver', 'تفویض شدہ ڈرائیور')}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748B]">Contact</dt>
-                    <dd className="mt-0.5 font-mono text-[#0F1E33] tabular-nums">
+                    <dt className="text-[#64748B]">{pick('Contact', 'رابطہ نمبر')}</dt>
+                    <dd className="mt-0.5 font-mono text-[#0F1E33] tabular-nums ltr-isolate inline-block">
                       {shipment.driverPhone || '0300-5541290'}
                     </dd>
                   </div>

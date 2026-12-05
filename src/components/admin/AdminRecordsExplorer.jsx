@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import {
+  tCargoCategory,
+  tCity,
+  tComplaintCategory,
+  tRole,
+  tRoute,
+  tStatus,
+  tTruckType,
+} from '../../i18n/domainLabels.js';
 import {
   Card,
   ComplaintPriorityBadge,
@@ -18,6 +28,7 @@ function EmptyRecordsState({ title, detail }) {
 }
 
 export function AdminRecordsExplorer({ activeSection, overview, loading }) {
+  const { language, pick } = useLanguage();
   const [query, setQuery] = useState('');
   const [fleetView, setFleetView] = useState('vehicles');
 
@@ -130,41 +141,62 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
 
   const SECTION_META = {
     users: {
-      title: 'Registered Accounts (users)',
-      subtitle: 'All shipper, carrier, and administrator accounts stored in Cloud SQL',
+      title: pick('Registered Accounts', 'رجسٹرڈ اکاؤنٹس'),
+      subtitle: pick(
+        'All shipper, carrier, and administrator accounts registered on the platform',
+        'پلیٹ فارم پر موجود تمام شپر، کیریئر اور ایڈمن اکاؤنٹس'
+      ),
       count: filteredUsers.length,
     },
     loads: {
-      title: 'Freight Loads (loads)',
-      subtitle: 'Posted shipments, budgets, assigned carriers, and delivery status',
+      title: pick('Freight Loads', 'فریٹ لوڈز'),
+      subtitle: pick(
+        'Posted shipments, budgets, assigned carriers, and delivery status',
+        'پوسٹ کردہ لوڈز، بجٹ، تفویض شدہ کیریئرز اور ڈیلیوری اسٹیٹس'
+      ),
       count: filteredLoads.length,
     },
     bids: {
-      title: 'Carrier Bids (bids)',
-      subtitle: 'Submitted PKR freight quotes across open and booked loads',
+      title: pick('Carrier Bids', 'کیریئر بولیاں'),
+      subtitle: pick(
+        'Submitted PKR freight quotes across open and booked loads',
+        'کھلے اور بک شدہ لوڈز پر دی گئی PKR فریٹ بولیاں'
+      ),
       count: filteredBids.length,
     },
     shipments: {
-      title: 'Active & Completed Shipments (shipments)',
-      subtitle: 'Live corridor checkpoints, assigned drivers, plates, and booking amounts',
+      title: pick('Active & Completed Shipments', 'فعال اور مکمل شپمنٹس'),
+      subtitle: pick(
+        'Live corridor checkpoints, assigned drivers, plates, and booking amounts',
+        'لائیو چیک پوائنٹس، تفویض شدہ ڈرائیورز، گاڑی نمبرز اور بکنگ رقوم'
+      ),
       count: filteredShipments.length,
     },
     fleet: {
       title:
         fleetView === 'vehicles'
-          ? 'Registered Fleet Vehicles (vehicles)'
-          : 'Registered Drivers (drivers)',
-      subtitle: 'Carrier trucks and HTV-licensed drivers registered on the platform',
+          ? pick('Registered Fleet Vehicles', 'رجسٹرڈ فلیٹ گاڑیاں')
+          : pick('Registered Drivers', 'رجسٹرڈ ڈرائیورز'),
+      subtitle: pick(
+        'Carrier trucks and HTV-licensed drivers registered on the platform',
+        'پلیٹ فارم پر رجسٹرڈ کیریئر ٹرک اور HTV لائسنس یافتہ ڈرائیورز'
+      ),
       count: fleetView === 'vehicles' ? filteredVehicles.length : filteredDrivers.length,
     },
     complaints: {
-      title: 'Support & Dispute Tickets (complaints)',
-      subtitle: 'Shipper and carrier complaints, priority levels, and resolution state',
+      title: pick('Support & Dispute Tickets', 'سپورٹ اور تنازعہ ٹکٹس'),
+      subtitle: pick(
+        'Shipper and carrier complaints, priority levels, and resolution state',
+        'شپر اور کیریئر شکایات، ترجیح اور حل کی صورتحال'
+      ),
       count: filteredComplaints.length,
     },
     inquiries: {
-      title: 'Public Contact Inquiries (contact_inquiries)',
-      subtitle: 'Enterprise and support messages submitted from the Contact page',
+      title: pick('Public Contact Inquiries', 'عوامی رابطہ پیغامات'),
+      subtitle: pick(
+        'Enterprise and support messages submitted from the Contact page',
+        'رابطہ صفحہ سے بھیجے گئے کاروباری اور سپورٹ پیغامات'
+      ),
       count: filteredInquiries.length,
     },
   };
@@ -181,7 +213,7 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
               {meta.title}
             </h2>
             <span className="font-mono text-xs font-bold text-[#B47B14] tabular-nums">
-              {meta.count} records
+              <span className="ltr-isolate">{meta.count}</span> {pick('records', 'ریکارڈز')}
             </span>
           </div>
           <p className="text-xs text-[#64748B] mt-0.5">{meta.subtitle}</p>
@@ -200,7 +232,8 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
-                Vehicles ({overview?.vehicles?.length || 0})
+                {pick('Vehicles', 'گاڑیاں')}{' '}
+                <span className="ltr-isolate">({overview?.vehicles?.length || 0})</span>
               </button>
               <button
                 type="button"
@@ -212,23 +245,24 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
                     : 'text-[#64748B] hover:text-[#0B192C]',
                 ].join(' ')}
               >
-                Drivers ({overview?.drivers?.length || 0})
+                {pick('Drivers', 'ڈرائیورز')}{' '}
+                <span className="ltr-isolate">({overview?.drivers?.length || 0})</span>
               </button>
             </div>
           ) : null}
 
           <div className="relative">
             <Search
-              className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-3.5 w-3.5 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter records..."
-              aria-label="Filter database records"
-              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
+              placeholder={pick('Filter records...', 'ریکارڈز فلٹر کریں...')}
+              aria-label={pick('Filter database records', 'ڈیٹا بیس ریکارڈز فلٹر کریں')}
+              className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white ps-8 pe-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
             />
           </div>
         </div>
@@ -236,57 +270,64 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
 
       {loading && !overview ? (
         <div className="p-10 text-center text-xs text-[#64748B]">
-          Loading Cloud SQL table records...
+          {pick('Loading table records...', 'ریکارڈز لوڈ ہو رہے ہیں...')}
         </div>
       ) : activeSection === 'users' ? (
         filteredUsers.length === 0 ? (
           <EmptyRecordsState
-            title="No user accounts found"
-            detail="New Shippers and Carriers appear here immediately after signing up."
+            title={pick('No user accounts found', 'کوئی صارف اکاؤنٹ نہیں ملا')}
+            detail={pick(
+              'New Shippers and Carriers appear here immediately after signing up.',
+              'نئے شپرز اور کیریئرز سائن اپ کرنے کے فوراً بعد یہاں ظاہر ہوتے ہیں۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">ID</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Email</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Role</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Company</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">City</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Auth</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Verification</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Created</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('ID', 'آئی ڈی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Email', 'ای میل')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Role', 'کردار')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Company', 'کمپنی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('City', 'شہر')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Auth', 'لاگ ان ذریعہ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Verification', 'تصدیق')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Created', 'تاریخِ شمولیت')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredUsers.map((u) => (
                   <tr key={u.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {u.code}
+                      <span className="ltr-isolate">{u.code}</span>
                     </td>
                     <td className="py-2.5 px-4 font-medium text-[#0B192C] whitespace-nowrap">
-                      {u.email}
+                      <span className="ltr-isolate">{u.email}</span>
                     </td>
                     <td className="py-2.5 px-4 capitalize font-semibold text-[#0F1E33] whitespace-nowrap">
-                      {u.role}
+                      {tRole(u.role, language)}
                     </td>
                     <td className="py-2.5 px-4 text-[#0F1E33] max-w-[200px] truncate">
                       {u.companyName}
                     </td>
-                    <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">{u.city}</td>
+                    <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">
+                      {tCity(u.city, language)}
+                    </td>
                     <td className="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap">
                       {u.authProvider}
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
                       {u.isAdmin ? (
-                        <span className="font-semibold text-[#0B192C]">Platform Admin</span>
+                        <span className="font-semibold text-[#0B192C]">
+                          {pick('Platform Admin', 'پلیٹ فارم ایڈمن')}
+                        </span>
                       ) : (
                         <VerificationBadge status={u.verificationStatus} compact variant="inline" />
                       )}
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap tabular-nums">
-                      {u.createdAt || '—'}
+                      <span className="ltr-isolate">{u.createdAt || '—'}</span>
                     </td>
                   </tr>
                 ))}
@@ -297,44 +338,47 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
       ) : activeSection === 'loads' ? (
         filteredLoads.length === 0 ? (
           <EmptyRecordsState
-            title="No freight loads found"
-            detail="Loads posted by shippers will appear in this table."
+            title={pick('No freight loads found', 'کوئی فریٹ لوڈ نہیں ملا')}
+            detail={pick(
+              'Loads posted by shippers will appear in this table.',
+              'شپرز کی جانب سے پوسٹ کیے گئے لوڈز اس جدول میں ظاہر ہوں گے۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Load ID</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Shipper</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Corridor</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Cargo</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Weight</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Budget (PKR)</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Carrier</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Load ID', 'لوڈ آئی ڈی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Shipper', 'شپر')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Corridor', 'کوریڈور')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Cargo', 'کارگو')}</th>
+                  <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Weight', 'وزن')}</th>
+                  <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Budget (PKR)', 'بجٹ (PKR)')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Carrier', 'کیریئر')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Status', 'حیثیت')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredLoads.map((l) => (
                   <tr key={l.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {l.code}
+                      <span className="ltr-isolate">{l.code}</span>
                     </td>
                     <td className="py-2.5 px-4 font-medium text-[#0B192C] max-w-[190px] truncate">
                       {l.shipperName}
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-[#0B192C] whitespace-nowrap">
-                      {l.corridor}
+                      {tRoute(l.corridor, language)}
                     </td>
                     <td className="py-2.5 px-4 text-[#475569] max-w-[160px] truncate">
-                      {l.cargoCategory}
+                      {tCargoCategory(l.cargoCategory, language)}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono text-[#0F1E33] whitespace-nowrap tabular-nums">
-                      {l.cargoWeight} T
+                    <td className="py-2.5 px-4 text-end font-mono text-[#0F1E33] whitespace-nowrap tabular-nums">
+                      <span className="ltr-isolate">{l.cargoWeight} T</span>
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {Number(l.budgetPkr).toLocaleString()}
+                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
+                      <span className="ltr-isolate">{Number(l.budgetPkr).toLocaleString()}</span>
                     </td>
                     <td className="py-2.5 px-4 text-[#475569] max-w-[170px] truncate">
                       {l.assignedCarrier}
@@ -351,41 +395,44 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
       ) : activeSection === 'bids' ? (
         filteredBids.length === 0 ? (
           <EmptyRecordsState
-            title="No carrier bids found"
-            detail="Bids submitted by carriers on open loads will appear here."
+            title={pick('No carrier bids found', 'کیریئر کی کوئی بولی نہیں ملی')}
+            detail={pick(
+              'Bids submitted by carriers on open loads will appear here.',
+              'کھلے لوڈز پر کیریئرز کی جانب سے جمع کرائی گئی بولیاں یہاں ظاہر ہوں گی۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Bid ID</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Load</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Route</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Carrier</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Offered (PKR)</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Transit</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Submitted</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Bid ID', 'بولی آئی ڈی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Load', 'لوڈ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Route', 'روٹ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Carrier', 'کیریئر')}</th>
+                  <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Offered (PKR)', 'پیشکش (PKR)')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Transit', 'سفر کا وقت')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Status', 'حیثیت')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Submitted', 'جمع تاریخ')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredBids.map((b) => (
                   <tr key={b.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {b.code}
+                      <span className="ltr-isolate">{b.code}</span>
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {b.loadCode}
+                      <span className="ltr-isolate">{b.loadCode}</span>
                     </td>
                     <td className="py-2.5 px-4 font-medium text-[#0B192C] whitespace-nowrap">
-                      {b.route}
+                      {tRoute(b.route, language)}
                     </td>
                     <td className="py-2.5 px-4 text-[#0F1E33] max-w-[180px] truncate">
                       {b.carrierName}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {Number(b.bidAmountPkr).toLocaleString()}
+                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
+                      <span className="ltr-isolate">{Number(b.bidAmountPkr).toLocaleString()}</span>
                     </td>
                     <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">
                       {b.transitEstimate}
@@ -400,11 +447,11 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
                             : 'text-[#B45309]'
                         }
                       >
-                        {b.status}
+                        {tStatus(b.status, language)}
                       </span>
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap tabular-nums">
-                      {b.createdAt || '—'}
+                      <span className="ltr-isolate">{b.createdAt || '—'}</span>
                     </td>
                   </tr>
                 ))}
@@ -415,47 +462,50 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
       ) : activeSection === 'shipments' ? (
         filteredShipments.length === 0 ? (
           <EmptyRecordsState
-            title="No shipments found"
-            detail="Confirmed dispatches and delivered consignments appear here."
+            title={pick('No shipments found', 'کوئی شپمنٹ نہیں ملی')}
+            detail={pick(
+              'Confirmed dispatches and delivered consignments appear here.',
+              'تصدیق شدہ ڈسپیچ اور مکمل شدہ شپمنٹس یہاں ظاہر ہوتی ہیں۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Shipment ID</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Load</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Corridor</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Carrier &amp; Plate</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Checkpoint</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Progress</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Booking (PKR)</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Shipment ID', 'شپمنٹ آئی ڈی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Load', 'لوڈ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Corridor', 'کوریڈور')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Carrier & Plate', 'کیریئر اور گاڑی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Checkpoint', 'چیک پوائنٹ')}</th>
+                  <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Progress', 'پیش رفت')}</th>
+                  <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Booking (PKR)', 'بکنگ (PKR)')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Status', 'حیثیت')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredShipments.map((s) => (
                   <tr key={s.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {s.code}
+                      <span className="ltr-isolate">{s.code}</span>
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {s.loadCode}
+                      <span className="ltr-isolate">{s.loadCode}</span>
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-[#0B192C] whitespace-nowrap">
-                      {s.route}
+                      {tRoute(s.route, language)}
                     </td>
                     <td className="py-2.5 px-4 text-[#0F1E33] max-w-[200px] truncate">
-                      {s.carrierCompanyName} · {s.vehiclePlate}
+                      {s.carrierCompanyName} · <span className="ltr-isolate font-mono">{s.vehiclePlate}</span>
                     </td>
                     <td className="py-2.5 px-4 text-[#475569] max-w-[200px] truncate">
                       {s.currentCheckpoint}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {s.progressPercent}%
+                    <td className="py-2.5 px-4 text-end font-mono text-[#0B192C] whitespace-nowrap tabular-nums">
+                      <span className="ltr-isolate">{s.progressPercent}%</span>
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
-                      {Number(s.bookingAmountPkr).toLocaleString()}
+                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0B192C] whitespace-nowrap tabular-nums">
+                      <span className="ltr-isolate">{Number(s.bookingAmountPkr).toLocaleString()}</span>
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
                       <ShipmentStatus status={s.status} />
@@ -470,50 +520,53 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
         fleetView === 'vehicles' ? (
           filteredVehicles.length === 0 ? (
             <EmptyRecordsState
-              title="No vehicles registered"
-              detail="Carrier fleet vehicles appear here once added in the Carrier Portal."
+              title={pick('No vehicles registered', 'کوئی گاڑی رجسٹرڈ نہیں')}
+              detail={pick(
+                'Carrier fleet vehicles appear here once added in the Carrier Portal.',
+                'کیریئر پورٹل میں گاڑیاں شامل کرنے کے بعد یہاں ظاہر ہوں گی۔'
+              )}
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-start border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                    <th className="py-2.5 px-4 whitespace-nowrap">Code</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Registration</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Carrier Company</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Route Permit &amp; Expiry</th>
-                    <th className="py-2.5 px-4 text-right whitespace-nowrap">Capacity</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">Docs</th>
-                    <th className="py-2.5 px-4 whitespace-nowrap">KYC Status</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Code', 'کوڈ')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Registration', 'رجسٹریشن')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Carrier Company', 'کیریئر کمپنی')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Route Permit & Expiry', 'روٹ پرمٹ اور میعاد')}</th>
+                    <th className="py-2.5 px-4 text-end whitespace-nowrap">{pick('Capacity', 'گنجائش')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('Docs', 'دستاویزات')}</th>
+                    <th className="py-2.5 px-4 whitespace-nowrap">{pick('KYC Status', 'KYC حیثیت')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] text-xs">
                   {filteredVehicles.map((v) => (
                     <tr key={v.id} className="hover:bg-[#F8FAFC] transition-colors">
                       <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                        {v.code}
+                        <span className="ltr-isolate">{v.code}</span>
                       </td>
                       <td className="py-2.5 px-4 font-mono font-bold text-[#0B192C] whitespace-nowrap">
-                        {v.registration}
+                        <span className="ltr-isolate">{v.registration}</span>
                         <span className="block font-sans font-normal text-[11px] text-[#64748B]">
-                          {v.truckType}
+                          {tTruckType(v.truckType, language)}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-[#0F1E33] max-w-[190px] truncate">
                         {v.carrierCompany}
                       </td>
                       <td className="py-2.5 px-4 font-mono text-[#475569] whitespace-nowrap tabular-nums">
-                        {v.routePermitNumber || '—'}
+                        <span className="ltr-isolate">{v.routePermitNumber || '—'}</span>
                         <span className="block text-[11px] text-[#64748B]">
-                          Exp: {v.fitnessExpiry || '—'}
+                          {pick('Exp:', 'میعاد:')} <span className="ltr-isolate">{v.fitnessExpiry || '—'}</span>
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-[#0F1E33] whitespace-nowrap tabular-nums">
-                        {v.capacityTons} T
+                      <td className="py-2.5 px-4 text-end font-mono text-[#0F1E33] whitespace-nowrap tabular-nums">
+                        <span className="ltr-isolate">{v.capacityTons} T</span>
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         <span className={v.hasDocs ? 'text-[#0F766E] font-semibold' : 'text-[#64748B]'}>
-                          {v.hasDocs ? 'Uploaded' : 'Missing'}
+                          {v.hasDocs ? pick('Uploaded', 'اپلوڈ شدہ') : pick('Missing', 'موجود نہیں')}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
@@ -527,51 +580,54 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
           )
         ) : filteredDrivers.length === 0 ? (
           <EmptyRecordsState
-            title="No drivers registered"
-            detail="Carrier drivers appear here once added in the Carrier Portal."
+            title={pick('No drivers registered', 'کوئی ڈرائیور رجسٹرڈ نہیں')}
+            detail={pick(
+              'Carrier drivers appear here once added in the Carrier Portal.',
+              'کیریئر پورٹل میں ڈرائیورز شامل کرنے کے بعد یہاں ظاہر ہوں گے۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Code</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Driver Name</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Carrier Company</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">CNIC &amp; Phone</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">HTV License</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Docs</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">KYC Status</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Code', 'کوڈ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Driver Name', 'ڈرائیور کا نام')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Carrier Company', 'کیریئر کمپنی')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('CNIC & Phone', 'شناختی کارڈ اور فون')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('HTV License', 'HTV لائسنس')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Docs', 'دستاویزات')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('KYC Status', 'KYC حیثیت')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredDrivers.map((d) => (
                   <tr key={d.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {d.code}
+                      <span className="ltr-isolate">{d.code}</span>
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-[#0B192C] whitespace-nowrap">
                       {d.name}
                       <span className="block text-[11px] font-normal text-[#64748B]">
-                        {d.city} · {d.assignedVehicle}
+                        {tCity(d.city, language)} · <span className="ltr-isolate">{d.assignedVehicle}</span>
                       </span>
                     </td>
                     <td className="py-2.5 px-4 text-[#0F1E33] max-w-[180px] truncate">
                       {d.carrierCompany}
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#475569] whitespace-nowrap tabular-nums">
-                      {d.cnicNumber || '—'}
-                      <span className="block text-[11px] text-[#64748B]">{d.phone}</span>
+                      <span className="ltr-isolate">{d.cnicNumber || '—'}</span>
+                      <span className="block text-[11px] text-[#64748B] ltr-isolate">{d.phone}</span>
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#475569] whitespace-nowrap tabular-nums">
-                      {d.licenseNumber || '—'}
+                      <span className="ltr-isolate">{d.licenseNumber || '—'}</span>
                       <span className="block text-[11px] text-[#64748B]">
-                        Exp: {d.licenseExpiry || '—'}
+                        {pick('Exp:', 'میعاد:')} <span className="ltr-isolate">{d.licenseExpiry || '—'}</span>
                       </span>
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
                       <span className={d.hasDocs ? 'text-[#0F766E] font-semibold' : 'text-[#64748B]'}>
-                        {d.hasDocs ? 'Uploaded' : 'Missing'}
+                        {d.hasDocs ? pick('Uploaded', 'اپلوڈ شدہ') : pick('Missing', 'موجود نہیں')}
                       </span>
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
@@ -586,37 +642,40 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
       ) : activeSection === 'complaints' ? (
         filteredComplaints.length === 0 ? (
           <EmptyRecordsState
-            title="No complaints logged"
-            detail="Support tickets and shipment disputes submitted by users will appear here."
+            title={pick('No complaints logged', 'کوئی شکایت درج نہیں')}
+            detail={pick(
+              'Support tickets and shipment disputes submitted by users will appear here.',
+              'صارفین کی جانب سے درج کردہ سپورٹ ٹکٹس اور شپمنٹ تنازعات یہاں ظاہر ہوں گے۔'
+            )}
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Ticket</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Organization</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Category</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Subject</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Priority</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Submitted</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Ticket', 'ٹکٹ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Organization', 'ادارہ')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Category', 'قسم')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Subject', 'عنوان')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Priority', 'ترجیح')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Status', 'حیثیت')}</th>
+                  <th className="py-2.5 px-4 whitespace-nowrap">{pick('Submitted', 'جمع تاریخ')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-xs">
                 {filteredComplaints.map((c) => (
                   <tr key={c.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                      {c.code}
+                      <span className="ltr-isolate">{c.code}</span>
                     </td>
                     <td className="py-2.5 px-4 text-[#0B192C] max-w-[190px] truncate">
                       <span className="font-semibold">{c.organizationName}</span>
-                      <span className="block text-[11px] text-[#64748B] capitalize">
-                        {c.accountType} · {c.submittedBy}
+                      <span className="block text-[11px] text-[#64748B]">
+                        {tRole(c.accountType, language)} · {c.submittedBy}
                       </span>
                     </td>
                     <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">
-                      {c.category}
+                      {tComplaintCategory(c.category, language)}
                     </td>
                     <td className="py-2.5 px-4 text-[#0F1E33] max-w-[260px] truncate">
                       {c.subject}
@@ -628,7 +687,7 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
                       <ComplaintStatusBadge status={c.status} />
                     </td>
                     <td className="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap tabular-nums">
-                      {c.submittedAt}
+                      <span className="ltr-isolate">{c.submittedAt}</span>
                     </td>
                   </tr>
                 ))}
@@ -638,43 +697,48 @@ export function AdminRecordsExplorer({ activeSection, overview, loading }) {
         )
       ) : filteredInquiries.length === 0 ? (
         <EmptyRecordsState
-          title="No contact inquiries yet"
-          detail="Messages sent via the public Contact page will appear here."
+          title={pick('No contact inquiries yet', 'ابھی تک کوئی رابطہ پیغام نہیں')}
+          detail={pick(
+            'Messages sent via the public Contact page will appear here.',
+            'رابطہ صفحہ سے بھیجے گئے پیغامات یہاں ظاہر ہوں گے۔'
+          )}
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-[#F4F6F8] text-xs font-semibold text-[#475569]">
-                <th className="py-2.5 px-4 whitespace-nowrap">ID</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Sender</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Email &amp; Phone</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">City</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Message</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Received</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('ID', 'آئی ڈی')}</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('Sender', 'بھیجنے والا')}</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('Email & Phone', 'ای میل اور فون')}</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('City', 'شہر')}</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('Message', 'پیغام')}</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">{pick('Received', 'موصول تاریخ')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-xs">
               {filteredInquiries.map((inq) => (
                 <tr key={inq.id} className="hover:bg-[#F8FAFC] transition-colors">
                   <td className="py-2.5 px-4 font-mono font-semibold text-[#B47B14] whitespace-nowrap tabular-nums">
-                    INQ-{String(inq.id).padStart(4, '0')}
+                    <span className="ltr-isolate">INQ-{String(inq.id).padStart(4, '0')}</span>
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-[#0B192C] whitespace-nowrap">
                     {inq.name}
                   </td>
                   <td className="py-2.5 px-4 text-[#0F1E33] whitespace-nowrap">
-                    <span>{inq.email}</span>
-                    <span className="block font-mono text-[11px] text-[#64748B] tabular-nums">
+                    <span className="ltr-isolate inline-block">{inq.email}</span>
+                    <span className="block font-mono text-[11px] text-[#64748B] tabular-nums ltr-isolate">
                       {inq.phone}
                     </span>
                   </td>
-                  <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">{inq.city}</td>
+                  <td className="py-2.5 px-4 text-[#475569] whitespace-nowrap">
+                    {tCity(inq.city, language)}
+                  </td>
                   <td className="py-2.5 px-4 text-[#475569] max-w-[340px]">
                     <p className="line-clamp-2">{inq.message}</p>
                   </td>
                   <td className="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap tabular-nums">
-                    {inq.createdAt || '—'}
+                    <span className="ltr-isolate">{inq.createdAt || '—'}</span>
                   </td>
                 </tr>
               ))}

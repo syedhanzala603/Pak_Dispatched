@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Button, Card, Input, VerificationBadge } from '../ui/index.js';
 
 const MAX_DOC_BYTES = Math.floor(1.5 * 1024 * 1024);
@@ -47,6 +48,7 @@ function isSafePdfDoc(doc) {
 
 export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitted }) {
   const { user, submitCompanyVerification } = useAuth();
+  const { pick, t } = useLanguage();
   const fileInputRef = useRef(null);
 
   const [ntnNumber, setNtnNumber] = useState(user?.ntnNumber || '');
@@ -67,6 +69,12 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
   }, [user]);
 
   const status = user?.verificationStatus || 'Unverified';
+  const localizedRole =
+    roleLabel.toLowerCase() === 'carrier'
+      ? pick('carrier', 'کیریئر')
+      : roleLabel.toLowerCase() === 'shipper'
+      ? pick('shipper', 'شپر')
+      : pick('organization', 'ادارہ');
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];
@@ -78,7 +86,10 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
     if (!ALLOWED_MIME_TYPES.has(mime)) {
       setErrors((prev) => ({
         ...prev,
-        doc: 'Upload a PNG, JPG, WebP, or PDF certificate only.',
+        doc: pick(
+          'Upload a PNG, JPG, WebP, or PDF certificate only.',
+          'صرف PNG، JPG، WebP یا PDF سرٹیفکیٹ اپ لوڈ کریں۔'
+        ),
       }));
       event.target.value = '';
       return;
@@ -87,7 +98,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
     if (file.size > MAX_DOC_BYTES) {
       setErrors((prev) => ({
         ...prev,
-        doc: 'Document size must be 1.5 MB or smaller.',
+        doc: pick('Document size must be 1.5 MB or smaller.', 'فائل کا سائز 1.5 MB یا اس سے کم ہونا چاہیے۔'),
       }));
       event.target.value = '';
       return;
@@ -107,7 +118,10 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
       setErrors((prev) => ({ ...prev, doc: '' }));
     };
     reader.onerror = () => {
-      setErrors((prev) => ({ ...prev, doc: 'Unable to read selected file.' }));
+      setErrors((prev) => ({
+        ...prev,
+        doc: pick('Unable to read selected file.', 'منتخب کردہ فائل پڑھی نہیں جا سکی۔'),
+      }));
     };
     reader.readAsDataURL(file);
   }
@@ -130,14 +144,23 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
     const nextErrors = {};
 
     if (cleanNtn.length < 5 || cleanNtn.length > 30 || !/^[A-Za-z0-9-]+$/.test(cleanNtn)) {
-      nextErrors.ntnNumber = 'Enter a valid FBR NTN (e.g., 1948271-6).';
+      nextErrors.ntnNumber = pick(
+        'Enter a valid FBR NTN (e.g., 1948271-6).',
+        'درست FBR NTN نمبر درج کریں (مثلاً 1948271-6)۔'
+      );
     }
     if (cleanReg.length < 3 || cleanReg.length > 50 || !/^[A-Za-z0-9-/.\s]+$/.test(cleanReg)) {
-      nextErrors.registrationNumber = 'Enter a valid SECP, Chamber, or Transport Permit number.';
+      nextErrors.registrationNumber = pick(
+        'Enter a valid SECP, Chamber, or Transport Permit number.',
+        'درست SECP، چیمبر یا ٹرانسپورٹ پرمٹ نمبر درج کریں۔'
+      );
     }
 
     if (!pendingUploadDoc && !previewDoc) {
-      nextErrors.doc = 'Attach your FBR NTN or company registration certificate (PNG, JPG, WebP, or PDF).';
+      nextErrors.doc = pick(
+        'Attach your FBR NTN or company registration certificate (PNG, JPG, WebP, or PDF).',
+        'اپنا FBR NTN یا کمپنی رجسٹریشن سرٹیفکیٹ (PNG، JPG، WebP یا PDF) منسلک کریں۔'
+      );
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -157,12 +180,17 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
       const updatedUser = await submitCompanyVerification(payload);
       setPendingUploadDoc(undefined);
       setSuccessMsg(
-        'Company verification details submitted. Status is now Pending Administrator Review.'
+        pick(
+          'Company verification details submitted. Status is now Pending Administrator Review.',
+          'کمپنی کی تصدیقی تفصیلات جمع ہو گئی ہیں۔ اب یہ ایڈمنسٹریٹر کے جائزے کے لیے زیر التواء ہیں۔'
+        )
       );
       onSubmitted?.(updatedUser);
     } catch (error) {
       setBannerError(
-        error instanceof Error ? error.message : 'Unable to submit company verification.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to submit company verification.', 'کمپنی کی تصدیق جمع نہیں ہو سکی۔')
       );
     } finally {
       setSubmitting(false);
@@ -174,10 +202,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
       <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-base font-semibold text-[#0B192C]">
-            Company Verification &amp; NTN Compliance
+            {pick('Company Verification & NTN Compliance', 'کمپنی کی تصدیق اور NTN تعمیل')}
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
-            Submit your FBR NTN and business registration details for {roleLabel.toLowerCase()} verification by Pak Dispatched Admin.
+            {pick(
+              `Submit your FBR NTN and business registration details for ${localizedRole} verification by Pak Dispatched Admin.`,
+              `پاک ڈسپیچڈ ایڈمن سے ${localizedRole} تصدیق کے لیے اپنا FBR NTN اور کاروباری رجسٹریشن نمبر جمع کروائیں۔`
+            )}
           </p>
         </div>
 
@@ -191,12 +222,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
-                Organization Verified for Marketplace Operations
+                {pick('Organization Verified for Marketplace Operations', 'ادارہ مارکیٹ پلیس کاروبار کے لیے تصدیق شدہ ہے')}
               </p>
               <p>
-                Approved {user?.verificationReviewedAt ? `on ${user.verificationReviewedAt}` : ''}
-                {user?.verificationReviewedBy ? ` by ${user.verificationReviewedBy}` : ''}.
-                {user?.verificationNotes ? ` Note: ${user.verificationNotes}` : ''}
+                {pick(
+                  `Approved ${user?.verificationReviewedAt ? `on ${user.verificationReviewedAt}` : ''}${user?.verificationReviewedBy ? ` by ${user.verificationReviewedBy}` : ''}.${user?.verificationNotes ? ` Note: ${user.verificationNotes}` : ''}`,
+                  `منظور شدہ${user?.verificationReviewedAt ? ` بتاریخ ${user.verificationReviewedAt}` : ''}${user?.verificationReviewedBy ? ` از ${user.verificationReviewedBy}` : ''}۔${user?.verificationNotes ? ` نوٹ: ${user.verificationNotes}` : ''}`
+                )}
               </p>
             </div>
           </div>
@@ -205,10 +237,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             <Clock className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
-                Verification Under Administrator Review
+                {pick('Verification Under Administrator Review', 'تصدیق ایڈمنسٹریٹر کے جائزے میں ہے')}
               </p>
               <p>
-                Submitted {user?.verificationSubmittedAt || 'recently'}. An administrator is reviewing your NTN and registration certificate. You may update details below if needed.
+                {pick(
+                  `Submitted ${user?.verificationSubmittedAt || 'recently'}. An administrator is reviewing your NTN and registration certificate. You may update details below if needed.`,
+                  `جمع کرایا گیا: ${user?.verificationSubmittedAt || 'حال ہی میں'}۔ ایڈمنسٹریٹر آپ کے NTN اور رجسٹریشن سرٹیفکیٹ کا جائزہ لے رہا ہے۔ ضرورت ہو تو نیچے تفصیلات اپ ڈیٹ کر سکتے ہیں۔`
+                )}
               </p>
             </div>
           </div>
@@ -217,11 +252,14 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
-                Verification Returned — Action Required
+                {pick('Verification Returned — Action Required', 'تصدیق واپس کر دی گئی — تصحیح درکار ہے')}
               </p>
               <p>
                 {user?.verificationNotes ||
-                  'Your previous submission requires corrected NTN or registration documentation.'}
+                  pick(
+                    'Your previous submission requires corrected NTN or registration documentation.',
+                    'آپ کی پچھلی درخواست میں درست NTN یا رجسٹریشن دستاویز درکار ہے۔'
+                  )}
               </p>
             </div>
           </div>
@@ -230,10 +268,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             <FileText className="h-4 w-4 shrink-0 mt-0.5 text-[#0B192C]" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-bold text-[#0B192C]">
-                Verification Not Yet Submitted
+                {pick('Verification Not Yet Submitted', 'تصدیق ابھی جمع نہیں کرائی گئی')}
               </p>
               <p>
-                Provide your FBR NTN and SECP / Chamber / Transport registration number below to request a Verified Company badge.
+                {pick(
+                  'Provide your FBR NTN and SECP / Chamber / Transport registration number below to request a Verified Company badge.',
+                  'تصدیق شدہ کمپنی کا بیج حاصل کرنے کے لیے نیچے اپنا FBR NTN اور SECP / چیمبر / ٹرانسپورٹ رجسٹریشن نمبر درج کریں۔'
+                )}
               </p>
             </div>
           </div>
@@ -264,7 +305,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Input
             id="verification-ntn"
-            label="FBR NTN Number"
+            label={pick('FBR NTN Number', 'FBR NTN نمبر')}
             placeholder="e.g., 1948271-6"
             required
             value={ntnNumber}
@@ -274,12 +315,12 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
               setSuccessMsg('');
             }}
             error={errors.ntnNumber}
-            hint="National Tax Number registered with FBR."
+            hint={pick('National Tax Number registered with FBR.', 'ایف بی آر کے ساتھ رجسٹرڈ نیشنل ٹیکس نمبر۔')}
           />
 
           <Input
             id="verification-reg-number"
-            label="SECP / Chamber / Fleet Permit No."
+            label={pick('SECP / Chamber / Fleet Permit No.', 'SECP / چیمبر / فلیٹ پرمٹ نمبر')}
             placeholder="e.g., SECP-0084912 or LHR-TPT-4821"
             required
             value={registrationNumber}
@@ -291,7 +332,10 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
               setSuccessMsg('');
             }}
             error={errors.registrationNumber}
-            hint="Company incorporation, chamber membership, or carrier route permit."
+            hint={pick(
+              'Company incorporation, chamber membership, or carrier route permit.',
+              'کمپنی رجسٹریشن، چیمبر ممبرشپ یا کیریئر روٹ پرمٹ۔'
+            )}
           />
         </div>
 
@@ -302,10 +346,11 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
               htmlFor="verification-doc-input"
               className="block text-xs font-semibold text-[#0F1E33]"
             >
-              NTN / Registration Certificate <span className="text-[#B91C1C]">*</span>
+              {pick('NTN / Registration Certificate', 'NTN / رجسٹریشن سرٹیفکیٹ')}{' '}
+              <span className="text-[#B91C1C]">*</span>
             </label>
             <span className="text-[11px] text-[#64748B]">
-              PNG, JPG, WebP, or PDF · Max 1.5 MB
+              {pick('PNG, JPG, WebP, or PDF · Max 1.5 MB', 'PNG، JPG، WebP یا PDF · زیادہ سے زیادہ 1.5 MB')}
             </span>
           </div>
 
@@ -316,12 +361,14 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#0B192C] truncate">
-                  {previewDoc ? previewDoc.name : 'Upload scanned NTN or registration document'}
+                  {previewDoc
+                    ? previewDoc.name
+                    : pick('Upload scanned NTN or registration document', 'اسکین شدہ NTN یا رجسٹریشن دستاویز اپ لوڈ کریں')}
                 </p>
                 <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
                   {previewDoc
                     ? `${previewDoc.sizeKb} KB · ${previewDoc.mimeType}`
-                    : 'Helps administrators verify your company faster'}
+                    : pick('Helps administrators verify your company faster', 'ایڈمنسٹریٹرز کو آپ کی کمپنی جلد تصدیق کرنے میں مدد ملتی ہے')}
                 </p>
               </div>
             </div>
@@ -341,13 +388,15 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
               >
-                {previewDoc ? 'Replace File' : 'Choose File'}
+                {previewDoc
+                  ? pick('Replace File', 'فائل تبدیل کریں')
+                  : pick('Choose File', 'فائل منتخب کریں')}
               </Button>
               {previewDoc ? (
                 <button
                   type="button"
                   onClick={handleClearNewFile}
-                  aria-label="Remove verification document"
+                  aria-label={pick('Remove verification document', 'تصدیقی دستاویز ہٹائیں')}
                   className="h-8 w-8 rounded-lg inline-flex items-center justify-center border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#B91C1C] hover:border-[#FECACA] transition-colors cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -364,7 +413,7 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
             <div className="rounded-xl border border-[#D8E0E8] bg-white p-3 space-y-2.5 animate-pd-enter">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#0B192C] truncate">
-                  Attached Preview: {previewDoc.name}
+                  {pick('Attached Preview:', 'منسلک فائل:')} {previewDoc.name}
                 </span>
                 <a
                   href={previewDoc.dataUrl}
@@ -372,13 +421,13 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
                   className="inline-flex items-center gap-1 font-semibold text-[#B47B14] hover:text-[#0B192C] shrink-0"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Download</span>
+                  <span>{t('common.download')}</span>
                 </a>
               </div>
               {isSafeImageDoc(previewDoc) ? (
                 <img
                   src={previewDoc.dataUrl}
-                  alt="Uploaded company verification certificate"
+                  alt={pick('Uploaded company verification certificate', 'اپ لوڈ کردہ کمپنی تصدیقی سرٹیفکیٹ')}
                   className="max-h-56 w-auto rounded-lg border border-[#E2E8F0] object-contain"
                 />
               ) : (
@@ -395,17 +444,21 @@ export function CompanyVerificationPanel({ roleLabel = 'Organization', onSubmitt
 
         <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-[#64748B]">
-            Submitting or updating compliance details marks your status as Pending Review.
+            {pick(
+              'Submitting or updating compliance details marks your status as Pending Review.',
+              'تفصیلات جمع کرانے یا اپ ڈیٹ کرنے سے آپ کا اسٹیٹس جائزے کے لیے زیر التواء ہو جاتا ہے۔'
+            )}
           </p>
           <Button type="submit" variant="accent" disabled={submitting} leftIcon={ShieldCheck}>
             {submitting
-              ? 'Submitting Verification...'
+              ? pick('Submitting Verification...', 'تصدیق جمع ہو رہی ہے...')
               : status === 'Unverified'
-              ? 'Submit for Admin Verification'
-              : 'Update & Resubmit Verification'}
+              ? pick('Submit for Admin Verification', 'ایڈمن تصدیق کے لیے جمع کروائیں')
+              : pick('Update & Resubmit Verification', 'تفصیلات اپ ڈیٹ کر کے دوبارہ جمع کروائیں')}
           </Button>
         </div>
       </form>
     </Card>
   );
 }
+

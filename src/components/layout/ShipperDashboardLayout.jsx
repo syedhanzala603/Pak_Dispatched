@@ -12,18 +12,19 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { apiFetch } from '../../lib/api.ts';
 import { DashboardShell } from './DashboardShell.jsx';
 
-const ROUTE_TITLES = {
-  '/dashboard/shipper': 'Overview',
-  '/dashboard/shipper/post-load': 'Post a Load',
-  '/dashboard/shipper/my-loads': 'My Loads',
-  '/dashboard/shipper/bids': 'Received Bids',
-  '/dashboard/shipper/active': 'Active Shipments',
-  '/dashboard/shipper/history': 'Shipment History',
-  '/dashboard/shipper/complaints': 'Complaints & Support',
-  '/dashboard/shipper/profile': 'Profile',
+const ROUTE_TITLE_KEYS = {
+  '/dashboard/shipper': 'shipperNav.overview',
+  '/dashboard/shipper/post-load': 'shipperNav.postLoad',
+  '/dashboard/shipper/my-loads': 'shipperNav.myLoads',
+  '/dashboard/shipper/bids': 'shipperNav.receivedBids',
+  '/dashboard/shipper/active': 'shipperNav.activeShipments',
+  '/dashboard/shipper/history': 'shipperNav.shipmentHistory',
+  '/dashboard/shipper/complaints': 'shipperNav.complaintsSupport',
+  '/dashboard/shipper/profile': 'shipperNav.profile',
 };
 
 const OPEN_COMPLAINT_STATUSES = new Set([
@@ -37,6 +38,7 @@ export function ShipperDashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, updateSessionProfile } = useAuth();
+  const { t, pick } = useLanguage();
 
   const [profile, setProfile] = useState(() => ({
     businessName: user?.companyName || '',
@@ -202,13 +204,13 @@ export function ShipperDashboardLayout() {
   }
 
   const currentPageTitle = location.pathname.includes('/shipments/')
-    ? 'Shipment Tracking'
+    ? t('shipperNav.shipmentTracking')
     : location.pathname.includes('/complaints/')
-    ? 'Complaint Details'
+    ? t('shipperNav.complaintDetails')
     : location.pathname === '/dashboard/shipper/profile' &&
       location.search.includes('section=settings')
-    ? 'Settings'
-    : ROUTE_TITLES[location.pathname] || 'Overview';
+    ? t('shipperNav.settings')
+    : t(ROUTE_TITLE_KEYS[location.pathname] || 'shipperNav.overview');
 
   const pendingBidsCount = bids.filter((b) => b.status === 'Pending').length;
   const openComplaintsCount = complaints.filter((c) =>
@@ -217,13 +219,13 @@ export function ShipperDashboardLayout() {
 
   const sidebarSections = [
     {
-      title: 'Workspace',
+      title: t('shipperNav.workspaceSection'),
       items: [
-        { label: 'Overview', to: '/dashboard/shipper', icon: LayoutDashboard, end: true },
-        { label: 'Post a Load', to: '/dashboard/shipper/post-load', icon: PackagePlus },
-        { label: 'My Loads', to: '/dashboard/shipper/my-loads', icon: ClipboardList },
+        { label: t('shipperNav.overview'), to: '/dashboard/shipper', icon: LayoutDashboard, end: true },
+        { label: t('shipperNav.postLoad'), to: '/dashboard/shipper/post-load', icon: PackagePlus },
+        { label: t('shipperNav.myLoads'), to: '/dashboard/shipper/my-loads', icon: ClipboardList },
         {
-          label: 'Received Bids',
+          label: t('shipperNav.receivedBids'),
           to: '/dashboard/shipper/bids',
           icon: Gavel,
           badgeCount: pendingBidsCount,
@@ -231,19 +233,19 @@ export function ShipperDashboardLayout() {
       ],
     },
     {
-      title: 'Shipments & Account',
+      title: t('shipperNav.shipmentsSection'),
       items: [
-        { label: 'Active Shipments', to: '/dashboard/shipper/active', icon: Truck },
-        { label: 'Shipment History', to: '/dashboard/shipper/history', icon: History },
+        { label: t('shipperNav.activeShipments'), to: '/dashboard/shipper/active', icon: Truck },
+        { label: t('shipperNav.shipmentHistory'), to: '/dashboard/shipper/history', icon: History },
         {
-          label: 'Complaints & Support',
+          label: t('shipperNav.complaintsSupport'),
           to: '/dashboard/shipper/complaints',
           icon: MessageSquareWarning,
           badgeCount: openComplaintsCount,
         },
-        { label: 'Profile', to: '/dashboard/shipper/profile', icon: User },
+        { label: t('shipperNav.profile'), to: '/dashboard/shipper/profile', icon: User },
         ...(user?.isAdmin
-          ? [{ label: 'Admin Verification', to: '/admin', icon: ShieldCheck }]
+          ? [{ label: t('shipperNav.adminVerification'), to: '/admin', icon: ShieldCheck }]
           : []),
       ],
     },
@@ -264,17 +266,17 @@ export function ShipperDashboardLayout() {
 
   return (
     <DashboardShell
-      portalLabel="Shipper Portal"
+      portalLabel={t('dashboardShell.shipperPortal')}
       pageTitle={currentPageTitle}
       sidebarSections={sidebarSections}
-      userName={profile.contactPerson || user?.name || 'Shipper User'}
-      accountTypeLabel="Shipper Account"
+      userName={profile.contactPerson || user?.name || pick('Shipper User', 'شپر صارف')}
+      accountTypeLabel={t('dashboardShell.shipperAccount')}
       organizationName={profile.businessName}
       profilePath="/dashboard/shipper/profile"
       settingsPath="/dashboard/shipper/profile?section=settings"
       isAdmin={Boolean(user?.isAdmin)}
       notifications={notifications}
-      searchPlaceholder="Search my loads, cities, IDs..."
+      searchPlaceholder={t('dashboardShell.shipperSearchPlaceholder')}
       onSearchSubmit={handleSearch}
       onLogout={handleLogout}
       outletContext={{
@@ -297,3 +299,4 @@ export function ShipperDashboardLayout() {
     />
   );
 }
+

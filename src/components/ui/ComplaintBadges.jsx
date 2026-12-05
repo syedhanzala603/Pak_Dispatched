@@ -7,6 +7,8 @@ import {
   MessageSquareMore,
   Wrench,
 } from 'lucide-react';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tPriority, tStatus} from '../../i18n/domainLabels.js';
 
 const COMPLAINT_STATUS_STYLES = {
   Submitted: {
@@ -42,6 +44,7 @@ const PRIORITY_STYLES = {
 };
 
 export function ComplaintStatusBadge({status = 'Submitted', className = ''}) {
+  const {language} = useLanguage();
   const config = COMPLAINT_STATUS_STYLES[status] || COMPLAINT_STATUS_STYLES.Submitted;
   const Icon = config.icon;
 
@@ -56,12 +59,13 @@ export function ComplaintStatusBadge({status = 'Submitted', className = ''}) {
         .join(' ')}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{status}</span>
+      <span>{tStatus(status, language)}</span>
     </span>
   );
 }
 
 export function ComplaintPriorityBadge({priority = 'Medium', className = ''}) {
+  const {language} = useLanguage();
   const colorClass = PRIORITY_STYLES[priority] || PRIORITY_STYLES.Medium;
 
   return (
@@ -77,7 +81,8 @@ export function ComplaintPriorityBadge({priority = 'Medium', className = ''}) {
       {priority === 'High' ? (
         <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       ) : null}
-      <span>{priority}</span>
+      <span>{tPriority(priority, language)}</span>
     </span>
   );
 }
+

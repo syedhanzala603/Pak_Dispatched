@@ -19,3 +19,5 @@ export {
   parseTransportTypes,
   serializeTransportTypes,
 } from './TransportTypeMultiSelect.jsx';
+export {LanguageToggle} from './LanguageToggle.jsx';
+

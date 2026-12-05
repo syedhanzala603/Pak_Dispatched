@@ -2,9 +2,12 @@ import {useState} from 'react';
 import {useNavigate, useOutletContext} from 'react-router-dom';
 import {Check, CheckCircle2, Star, Truck, X} from 'lucide-react';
 import {Button, Card} from '../../components/ui/index.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {tCity, tRoute, tStatus} from '../../i18n/domainLabels.js';
 
 export function ReceivedBidsPage() {
   const navigate = useNavigate();
+  const {language, pick} = useLanguage();
   const {bids, acceptBid, declineBid} = useOutletContext();
   const [filter, setFilter] = useState('Pending');
   const [notice, setNotice] = useState('');
@@ -21,11 +24,19 @@ export function ReceivedBidsPage() {
     setErrorBanner('');
     try {
       await acceptBid(bid.id);
+      const localizedRoute = tRoute(bid.route, language);
       setNotice(
-        `Assigned ${bid.carrierName} to ${bid.loadId} (${bid.route}) at PKR ${bid.bidAmountPkr.toLocaleString()}.`
+        pick(
+          `Assigned ${bid.carrierName} to ${bid.loadId} (${localizedRoute}) at PKR ${bid.bidAmountPkr.toLocaleString()}.`,
+          `${bid.carrierName} کو ${bid.loadId} (${localizedRoute}) کے لیے PKR ${bid.bidAmountPkr.toLocaleString()} پر تفویض کر دیا گیا ہے۔`
+        )
       );
     } catch (error) {
-      setErrorBanner(error instanceof Error ? error.message : 'Failed to accept bid.');
+      setErrorBanner(
+        error instanceof Error
+          ? error.message
+          : pick('Failed to accept bid.', 'بولی منظور نہیں ہو سکی۔')
+      );
     } finally {
       setBusyBidId('');
     }
@@ -37,7 +48,11 @@ export function ReceivedBidsPage() {
     try {
       await declineBid(bidId);
     } catch (error) {
-      setErrorBanner(error instanceof Error ? error.message : 'Failed to decline bid.');
+      setErrorBanner(
+        error instanceof Error
+          ? error.message
+          : pick('Failed to decline bid.', 'بولی مسترد نہیں ہو سکی۔')
+      );
     } finally {
       setBusyBidId('');
     }
@@ -48,16 +63,19 @@ export function ReceivedBidsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0B192C]">
-            Received Bids
+            {pick('Received Bids', 'موصولہ بولیاں')}
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Compare PKR freight quotes from carrier operators on your open loads.
+            {pick(
+              'Compare PKR freight quotes from carrier operators on your open loads.',
+              'اپنے کھلے لوڈز پر کیریئر آپریٹرز کی PKR بولیوں کا موازنہ کریں۔'
+            )}
           </p>
         </div>
 
         <div
           role="group"
-          aria-label="Filter bids"
+          aria-label={pick('Filter bids', 'بولیاں فلٹر کریں')}
           className="inline-flex items-center gap-1 p-1 bg-[#F4F6F8] border border-[#D8E0E8] rounded-lg self-start"
         >
           {['Pending', 'Accepted', 'Declined', 'All'].map((tab) => (
@@ -72,7 +90,7 @@ export function ReceivedBidsPage() {
                   : 'text-[#475569] hover:text-[#0B192C]',
               ].join(' ')}
             >
-              {tab}
+              {tab === 'All' ? pick('All', 'تمام') : tStatus(tab, language)}
             </button>
           ))}
         </div>
@@ -101,7 +119,7 @@ export function ReceivedBidsPage() {
             size="sm"
             onClick={() => navigate('/dashboard/shipper/active')}
           >
-            View Active Shipments
+            {pick('View Active Shipments', 'فعال شپمنٹس دیکھیں')}
           </Button>
         </div>
       ) : null}
@@ -109,21 +127,29 @@ export function ReceivedBidsPage() {
       {filteredBids.length === 0 ? (
         <Card padding="lg" className="text-center">
           <p className="font-display text-base font-semibold text-[#0B192C]">
-            No {filter === 'All' ? '' : filter.toLowerCase()} bids available
+            {filter === 'All'
+              ? pick('No bids available', 'کوئی بولی دستیاب نہیں')
+              : pick(
+                  `No ${filter.toLowerCase()} bids available`,
+                  `کوئی ${tStatus(filter, language)} بولی دستیاب نہیں`
+                )}
           </p>
           <p className="mt-1 text-sm text-[#64748B]">
-            Post a new load or switch filters to review previous quotes.
+            {pick(
+              'Post a new load or switch filters to review previous quotes.',
+              'پچھلی بولیاں دیکھنے کے لیے فلٹر تبدیل کریں یا نیا لوڈ پوسٹ کریں۔'
+            )}
           </p>
           <div className="mt-5 flex justify-center gap-3">
             <Button variant="secondary" size="sm" onClick={() => setFilter('All')}>
-              Show All Bids
+              {pick('Show All Bids', 'تمام بولیاں دکھائیں')}
             </Button>
             <Button
               variant="accent"
               size="sm"
               onClick={() => navigate('/dashboard/shipper/post-load')}
             >
-              Post a Load
+              {pick('Post a Load', 'لوڈ پوسٹ کریں')}
             </Button>
           </div>
         </Card>
@@ -135,14 +161,14 @@ export function ReceivedBidsPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-mono text-xs font-semibold text-[#B47B14] tabular-nums">
-                      {bid.loadId} · {bid.route}
+                      <span className="ltr-isolate">{bid.loadId}</span> · {tRoute(bid.route, language)}
                     </p>
                     <h2 className="mt-1 font-display text-base font-bold text-[#0B192C]">
                       {bid.carrierName}
                     </h2>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#0B192C] tabular-nums">
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#0B192C] tabular-nums ltr-isolate">
                     <Star className="h-3.5 w-3.5 text-[#E0A82E] fill-[#E0A82E]" aria-hidden="true" />
                     <span>{bid.rating}</span>
                   </span>
@@ -151,20 +177,20 @@ export function ReceivedBidsPage() {
                 <p className="mt-2 text-xs text-[#475569] flex items-center gap-1.5">
                   <Truck className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                   <span>
-                    {bid.vehicleLabel} · Based in {bid.carrierCity}
+                    {bid.vehicleLabel} · {pick('Based in', 'مقام:')} {tCity(bid.carrierCity, language)}
                   </span>
                 </p>
 
                 <dl className="mt-4 pt-3.5 border-t border-[#E2E8F0] grid grid-cols-2 gap-4">
                   <div>
-                    <dt className="text-xs text-[#64748B]">Quoted Rate</dt>
-                    <dd className="mt-0.5 font-mono text-base font-bold text-[#0B192C] tabular-nums">
+                    <dt className="text-xs text-[#64748B]">{pick('Quoted Rate', 'پیش کردہ کرایہ')}</dt>
+                    <dd className="mt-0.5 font-mono text-base font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
                       PKR {bid.bidAmountPkr.toLocaleString()}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#64748B]">Est. Transit</dt>
-                    <dd className="mt-0.5 font-mono text-sm font-semibold text-[#0F1E33] tabular-nums">
+                    <dt className="text-xs text-[#64748B]">{pick('Est. Transit', 'متوقع وقت')}</dt>
+                    <dd className="mt-0.5 font-mono text-sm font-semibold text-[#0F1E33] tabular-nums ltr-isolate inline-block">
                       {bid.transitEstimate}
                     </dd>
                   </div>
@@ -182,7 +208,7 @@ export function ReceivedBidsPage() {
                       : 'text-[#B45309]',
                   ].join(' ')}
                 >
-                  Status: {bid.status}
+                  {pick('Status:', 'اسٹیٹس:')} {tStatus(bid.status, language)}
                 </span>
 
                 {bid.status === 'Pending' ? (
@@ -194,7 +220,7 @@ export function ReceivedBidsPage() {
                       disabled={busyBidId === bid.id}
                       onClick={() => handleDecline(bid.id)}
                     >
-                      Decline
+                      {pick('Decline', 'مسترد کریں')}
                     </Button>
                     <Button
                       variant="accent"
@@ -203,7 +229,9 @@ export function ReceivedBidsPage() {
                       disabled={busyBidId === bid.id}
                       onClick={() => handleAccept(bid)}
                     >
-                      {busyBidId === bid.id ? 'Assigning...' : 'Accept Bid'}
+                      {busyBidId === bid.id
+                        ? pick('Assigning...', 'تفویض ہو رہا ہے...')
+                        : pick('Accept Bid', 'بولی منظور کریں')}
                     </Button>
                   </div>
                 ) : null}

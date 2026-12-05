@@ -36,6 +36,16 @@ import {
   Textarea,
 } from '../components/ui/index.js';
 import {useAuth} from '../context/AuthContext.jsx';
+import {useLanguage} from '../context/LanguageContext.jsx';
+import {
+  tCargoCategory,
+  tCity,
+  tDisruptionCategory,
+  tPriority,
+  tRoute,
+  tStatus,
+  tTruckType,
+} from '../i18n/domainLabels.js';
 import {apiFetch} from '../lib/api.ts';
 
 const DISRUPTION_CATEGORIES = [
@@ -87,8 +97,10 @@ export function ShipmentDetailsPage({
 }) {
   const {shipmentId} = useParams();
   const {user} = useAuth();
+  const {language, isUrdu, pick} = useLanguage();
   const outlet = useOutletContext() || {};
   const refreshWorkspace = outlet?.refreshWorkspace;
+  const displayBackLabel = backLabel === 'Back' ? pick('Back', 'واپس') : backLabel;
 
   const [shipments, setShipments] = useState([]);
   const [selectedId, setSelectedId] = useState('');
@@ -176,7 +188,10 @@ export function ShipmentDetailsPage({
         setSelectedId(matched?.id || list[0]?.id || '');
       } catch (err) {
         if (!active) return;
-        setFetchError(err.message || 'Unable to load shipment details.');
+        setFetchError(
+          err.message ||
+            pick('Unable to load shipment details.', 'شپمنٹ کی تفصیلات لوڈ نہیں ہو سکیں۔')
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -330,13 +345,20 @@ export function ShipmentDetailsPage({
       if (res?.shipment) {
         updateShipmentInList(res.shipment);
         setActionNotice(
-          `GPS location updated (${coordsPayload.lat.toFixed(4)}, ${coordsPayload.lng.toFixed(
-            4
-          )}) · ETA recalculated.`
+          pick(
+            `GPS location updated (${coordsPayload.lat.toFixed(4)}, ${coordsPayload.lng.toFixed(
+              4
+            )}) · ETA recalculated.`,
+            `GPS لوکیشن اپ ڈیٹ ہو گئی (${coordsPayload.lat.toFixed(4)}, ${coordsPayload.lng.toFixed(
+              4
+            )}) · متوقع وقت (ETA) دوبارہ شمار ہو گیا۔`
+          )
         );
       }
     } catch (err) {
-      setGpsError(err.message || 'Unable to transmit GPS ping.');
+      setGpsError(
+        err.message || pick('Unable to transmit GPS ping.', 'GPS سگنل بھیجنا ممکن نہیں ہوا۔')
+      );
     } finally {
       setGpsSending(false);
     }
@@ -345,12 +367,19 @@ export function ShipmentDetailsPage({
   function handleToggleDeviceGps() {
     if (gpsSharingActive) {
       stopDeviceGpsWatch();
-      setActionNotice('Live device GPS sharing stopped.');
+      setActionNotice(
+        pick('Live device GPS sharing stopped.', 'لائیو ڈیوائس GPS شیئرنگ روک دی گئی ہے۔')
+      );
       return;
     }
 
     if (!navigator.geolocation) {
-      setGpsError('Browser geolocation is not supported on this device.');
+      setGpsError(
+        pick(
+          'Browser geolocation is not supported on this device.',
+          'اس ڈیوائس پر براؤزر لوکیشن کی سہولت دستیاب نہیں ہے۔'
+        )
+      );
       return;
     }
 
@@ -386,8 +415,14 @@ export function ShipmentDetailsPage({
       (geoErr) => {
         setGpsError(
           geoErr.code === 1
-            ? 'Location permission denied. Enable browser location access or use Corridor GPS Ping.'
-            : 'Unable to acquire device GPS signal right now.'
+            ? pick(
+                'Location permission denied. Enable browser location access or use Corridor GPS Ping.',
+                'لوکیشن کی اجازت مسترد ہوئی۔ براؤزر لوکیشن فعال کریں یا کوریڈور GPS پنگ استعمال کریں۔'
+              )
+            : pick(
+                'Unable to acquire device GPS signal right now.',
+                'اس وقت ڈیوائس سے GPS سگنل حاصل نہیں ہو سکا۔'
+              )
         );
         stopDeviceGpsWatch();
       },
@@ -401,7 +436,12 @@ export function ShipmentDetailsPage({
     if (!shipment) return;
     const pts = resolvedRoute?.pathPoints || [];
     if (pts.length < 2) {
-      setGpsError('Waiting for Google Maps highway route geometry to finish loading.');
+      setGpsError(
+        pick(
+          'Waiting for Google Maps highway route geometry to finish loading.',
+          'گوگل میپس ہائی وے روٹ مکمل لوڈ ہونے کا انتظار ہے۔'
+        )
+      );
       return;
     }
 
@@ -446,7 +486,10 @@ export function ShipmentDetailsPage({
         refreshWorkspace().catch(() => {});
       }
     } catch (err) {
-      setActionError(err.message || 'Unable to update shipment milestone right now.');
+      setActionError(
+        err.message ||
+          pick('Unable to update shipment milestone right now.', 'ابھی شپمنٹ کا مرحلہ اپ ڈیٹ نہیں ہو سکا۔')
+      );
     } finally {
       setAdvancing(false);
     }
@@ -502,7 +545,10 @@ export function ShipmentDetailsPage({
     setDisruptionFormError('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraError(
-        'Live in-browser camera is unavailable here. Use the Rear Camera Snapshot button below.'
+        pick(
+          'Live in-browser camera is unavailable here. Use the Rear Camera Snapshot button below.',
+          'براؤزر میں لائیو کیمرہ دستیاب نہیں ہے۔ نیچے بیک کیمرہ فوٹو بٹن استعمال کریں۔'
+        )
       );
       return;
     }
@@ -517,8 +563,14 @@ export function ShipmentDetailsPage({
     } catch (err) {
       setCameraError(
         err?.name === 'NotAllowedError'
-          ? 'Camera permission denied. Allow camera access or use Rear Camera Snapshot below.'
-          : 'Unable to open live camera. Use Rear Camera Snapshot below.'
+          ? pick(
+              'Camera permission denied. Allow camera access or use Rear Camera Snapshot below.',
+              'کیمرے کی اجازت مسترد ہوئی۔ کیمرے کی اجازت دیں یا نیچے بیک کیمرہ فوٹو استعمال کریں۔'
+            )
+          : pick(
+              'Unable to open live camera. Use Rear Camera Snapshot below.',
+              'لائیو کیمرہ کھولا نہیں جا سکا۔ نیچے بیک کیمرہ فوٹو استعمال کریں۔'
+            )
       );
     }
   }
@@ -526,7 +578,12 @@ export function ShipmentDetailsPage({
   function handleSnapLivePhoto() {
     const videoEl = videoRef.current;
     if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
-      setCameraError('Camera stream is still warming up. Try again in a moment.');
+      setCameraError(
+        pick(
+          'Camera stream is still warming up. Try again in a moment.',
+          'کیمرہ ابھی شروع ہو رہا ہے۔ چند سیکنڈ بعد دوبارہ کوشش کریں۔'
+        )
+      );
       return;
     }
     const maxWidth = 960;
@@ -562,7 +619,9 @@ export function ShipmentDetailsPage({
     setCameraError('');
     setDisruptionFormError('');
     if (!file.type.startsWith('image/')) {
-      setDisruptionFormError('Select a valid image (JPG, PNG, or WebP).');
+      setDisruptionFormError(
+        pick('Select a valid image (JPG, PNG, or WebP).', 'درست تصویر منتخب کریں (JPG، PNG یا WebP)۔')
+      );
       return;
     }
     const reader = new FileReader();
@@ -611,7 +670,10 @@ export function ShipmentDetailsPage({
 
     if (user?.accountType === 'carrier' && !disruptionProof) {
       setDisruptionFormError(
-        'Capture a live camera proof photo of the truck/road issue before submitting.'
+        pick(
+          'Capture a live camera proof photo of the truck/road issue before submitting.',
+          'جمع کرانے سے پہلے ٹرک یا سڑک کے مسئلے کی لائیو کیمرہ ثبوت تصویر لیں۔'
+        )
       );
       return;
     }
@@ -673,9 +735,16 @@ export function ShipmentDetailsPage({
         description: '',
         attachLiveCoords: true,
       });
-      setActionNotice('Disruption alert, proof photo & telemetry logged.');
+      setActionNotice(
+        pick(
+          'Disruption alert, proof photo & telemetry logged.',
+          'روٹ الرٹ، ثبوت تصویر اور ٹیلی میٹری ریکارڈ ہو گئی ہے۔'
+        )
+      );
     } catch (err) {
-      setDisruptionFormError(err.message || 'Failed to log route disruption.');
+      setDisruptionFormError(
+        err.message || pick('Failed to log route disruption.', 'روٹ الرٹ درج نہیں ہو سکا۔')
+      );
     } finally {
       setDisruptionSubmitting(false);
     }
@@ -696,9 +765,16 @@ export function ShipmentDetailsPage({
       if (res?.shipment) {
         updateShipmentInList(res.shipment);
       }
-      setActionNotice(`AI proof inspection completed for alert ${alertCode}.`);
+      setActionNotice(
+        pick(
+          `AI proof inspection completed for alert ${alertCode}.`,
+          `الرٹ ${alertCode} کے لیے AI ثبوت معائنہ مکمل ہو گیا۔`
+        )
+      );
     } catch (err) {
-      setActionError(err.message || 'Unable to run AI proof audit.');
+      setActionError(
+        err.message || pick('Unable to run AI proof audit.', 'AI ثبوت آڈٹ نہیں ہو سکا۔')
+      );
     } finally {
       setAuditingAlertId('');
     }
@@ -718,9 +794,16 @@ export function ShipmentDetailsPage({
       if (res?.shipment) {
         updateShipmentInList(res.shipment);
       }
-      setActionNotice('Disruption cleared and route ETA recalculated.');
+      setActionNotice(
+        pick(
+          'Disruption cleared and route ETA recalculated.',
+          'روٹ کی رکاوٹ ختم کر دی گئی اور متوقع وقت (ETA) دوبارہ شمار ہو گیا۔'
+        )
+      );
     } catch (err) {
-      setActionError(err.message || 'Unable to resolve disruption alert.');
+      setActionError(
+        err.message || pick('Unable to resolve disruption alert.', 'رکاوٹ الرٹ حل نہیں ہو سکا۔')
+      );
     } finally {
       setResolvingAlertId('');
     }
@@ -756,8 +839,8 @@ export function ShipmentDetailsPage({
             to={backTo}
             className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{backLabel}</span>
+            <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+            <span>{displayBackLabel}</span>
           </Link>
           <CardGridSkeleton count={2} />
         </div>
@@ -773,8 +856,8 @@ export function ShipmentDetailsPage({
             to={backTo}
             className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{backLabel}</span>
+            <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+            <span>{displayBackLabel}</span>
           </Link>
 
           <Card padding="lg" surface="white" className="text-center py-12">
@@ -782,15 +865,19 @@ export function ShipmentDetailsPage({
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h1 className="font-display text-lg font-bold text-[#0B192C]">
-              Shipment Record Unavailable
+              {pick('Shipment Record Unavailable', 'شپمنٹ ریکارڈ دستیاب نہیں ہے')}
             </h1>
             <p className="mt-1.5 text-sm text-[#475569] max-w-md mx-auto">
-              {fetchError || 'No matching shipment was found for your account.'}
+              {fetchError ||
+                pick(
+                  'No matching shipment was found for your account.',
+                  'آپ کے اکاؤنٹ کے لیے کوئی مماثل شپمنٹ نہیں ملی۔'
+                )}
             </p>
             <div className="mt-5">
               <Link to={backTo}>
                 <Button variant="accent" size="sm">
-                  {backLabel}
+                  {displayBackLabel}
                 </Button>
               </Link>
             </div>
@@ -824,8 +911,8 @@ export function ShipmentDetailsPage({
               to={backTo}
               className="inline-flex items-center gap-2 text-sm font-bold text-[#0B192C] hover:text-[#B47B14] transition-colors"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{backLabel}</span>
+              <ArrowLeft className="h-4 w-4 pd-rtl-flip" aria-hidden="true" />
+              <span>{displayBackLabel}</span>
             </Link>
 
             {shipments.length > 1 ? (
@@ -836,7 +923,7 @@ export function ShipmentDetailsPage({
 
                 <div
                   role="group"
-                  aria-label="Switch shipment"
+                  aria-label={pick('Switch shipment', 'شپمنٹ تبدیل کریں')}
                   className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-white border border-[#D8E0E8]"
                 >
                   {shipments.map((item) => (
@@ -845,7 +932,7 @@ export function ShipmentDetailsPage({
                       type="button"
                       onClick={() => handleSelectShipment(item.id)}
                       className={[
-                        'min-h-[32px] px-2.5 rounded-md font-mono text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 tabular-nums',
+                        'min-h-[32px] px-2.5 rounded-md font-mono text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 tabular-nums ltr-isolate',
                         selectedId === item.id
                           ? 'bg-[#0B192C] text-[#E0A82E] shadow-[0_1px_2px_rgba(11,25,44,0.12)]'
                           : 'text-[#475569] hover:text-[#0B192C] hover:bg-[#F4F6F8]',
@@ -867,7 +954,9 @@ export function ShipmentDetailsPage({
               disabled={refreshing}
               onClick={() => refreshCurrentShipment(false)}
             >
-              {refreshing ? 'Syncing...' : 'Refresh Telemetry'}
+              {refreshing
+                ? pick('Syncing...', 'ہم آہنگ ہو رہا ہے...')
+                : pick('Refresh Telemetry', 'ٹیلی میٹری تازہ کریں')}
             </Button>
 
             {!isDelivered && shipment.canAdvance ? (
@@ -878,7 +967,9 @@ export function ShipmentDetailsPage({
                 disabled={advancing}
                 onClick={handleAdvanceStatus}
               >
-                {advancing ? 'Updating...' : 'Advance Milestone'}
+                {advancing
+                  ? pick('Updating...', 'اپ ڈیٹ ہو رہا ہے...')
+                  : pick('Advance Milestone', 'اگلے مرحلے پر بڑھیں')}
               </Button>
             ) : null}
 
@@ -891,7 +982,7 @@ export function ShipmentDetailsPage({
                 setContactOpen(true);
               }}
             >
-              Contact Carrier
+              {pick('Contact Carrier', 'کیریئر سے رابطہ کریں')}
             </Button>
           </div>
         </div>
@@ -915,7 +1006,7 @@ export function ShipmentDetailsPage({
               type="button"
               onClick={() => setActionNotice('')}
               className="text-[#0F766E] hover:text-[#0B192C] cursor-pointer"
-              aria-label="Dismiss notification"
+              aria-label={pick('Dismiss notification', 'اطلاع بند کریں')}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -927,46 +1018,53 @@ export function ShipmentDetailsPage({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-[#E2E8F0]">
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate">
                   {shipment.id}
                 </span>
                 <span className="text-xs text-[#64748B] font-mono">
-                  Load Ref: {shipment.loadRef}
+                  {pick('Load Ref:', 'لوڈ حوالہ:')}{' '}
+                  <span className="ltr-isolate">{shipment.loadRef}</span>
                 </span>
                 <ShipmentStatus status={shipment.status} />
                 {activeDisruptions.length > 0 ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#B91C1C]">
                     <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                     <span>
-                      {activeDisruptions.length} Active Disruption
-                      {activeDisruptions.length > 1 ? 's' : ''}
+                      {isUrdu
+                        ? `${activeDisruptions.length} فعال روٹ رکاوٹ`
+                        : `${activeDisruptions.length} Active Disruption${
+                            activeDisruptions.length > 1 ? 's' : ''
+                          }`}
                     </span>
                   </span>
                 ) : null}
               </div>
 
               <h1 className="mt-2 font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#0B192C]">
-                {shipment.pickupLocation.city} → {shipment.destination.city}
+                {tCity(shipment.pickupLocation.city, language)} {isUrdu ? '←' : '→'}{' '}
+                {tCity(shipment.destination.city, language)}
               </h1>
-              <p className="mt-1 text-sm text-[#475569]">{shipment.corridor}</p>
+              <p className="mt-1 text-sm text-[#475569]">
+                {tRoute(shipment.corridor, language)}
+              </p>
             </div>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:text-right shrink-0">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6 lg:text-end shrink-0">
               <div>
-                <dt className="text-xs text-[#64748B]">Booking Amount</dt>
-                <dd className="mt-1 font-mono text-lg font-bold text-[#0B192C] tabular-nums">
+                <dt className="text-xs text-[#64748B]">{pick('Booking Amount', 'بکنگ رقم')}</dt>
+                <dd className="mt-1 font-mono text-lg font-bold text-[#0B192C] tabular-nums ltr-isolate">
                   PKR {shipment.bookingAmountPkr.toLocaleString()}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#64748B]">Pickup Date</dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums">
+                <dt className="text-xs text-[#64748B]">{pick('Pickup Date', 'پک اپ کی تاریخ')}</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums ltr-isolate">
                   {shipment.pickupDate}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#64748B]">Expected Delivery</dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums">
+                <dt className="text-xs text-[#64748B]">{pick('Expected Delivery', 'متوقع ڈیلیوری')}</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0F1E33] tabular-nums ltr-isolate">
                   {shipment.expectedDeliveryDate}
                 </dd>
               </div>
@@ -978,36 +1076,46 @@ export function ShipmentDetailsPage({
             <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-                <span>Dynamic Route ETA</span>
+                <span>{pick('Dynamic Route ETA', 'روٹ کا متوقع وقت (ETA)')}</span>
               </dt>
               <dd className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                {shipment.eta || 'Calculating...'}
+                {shipment.eta || pick('Calculating...', 'حساب لگایا جا رہا ہے...')}
               </dd>
             </div>
 
             <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Navigation className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                <span>Route Distance</span>
+                <span>{pick('Route Distance', 'روٹ کا فاصلہ')}</span>
               </dt>
               <dd className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                {typeof remDist === 'number' && typeof routeDist === 'number'
-                  ? `${remDist} km left / ${routeDist} km`
-                  : typeof routeDist === 'number'
-                  ? `${routeDist} km corridor`
-                  : 'Computing via Google Routes'}
+                {typeof remDist === 'number' && typeof routeDist === 'number' ? (
+                  <span className="ltr-isolate">{`${remDist} km / ${routeDist} km`}</span>
+                ) : typeof routeDist === 'number' ? (
+                  <>
+                    <span className="ltr-isolate">{routeDist} km</span>{' '}
+                    {pick('corridor', 'کوریڈور')}
+                  </>
+                ) : (
+                  pick('Computing via Google Routes', 'گوگل روٹس سے حساب جاری')
+                )}
               </dd>
             </div>
 
             <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1]">
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-[#0B192C]" aria-hidden="true" />
-                <span>GPS Speed &amp; Signal</span>
+                <span>{pick('GPS Speed & Signal', 'GPS رفتار اور سگنل')}</span>
               </dt>
               <dd className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                {shipment.gps?.currentLat
-                  ? `${shipment.gps.speedKmh || 0} km/h · ${shipment.gps.source}`
-                  : shipment.gps?.source || 'Awaiting GPS Ping'}
+                {shipment.gps?.currentLat ? (
+                  <>
+                    <span className="ltr-isolate">{shipment.gps.speedKmh || 0} km/h</span> ·{' '}
+                    {shipment.gps.source}
+                  </>
+                ) : (
+                  shipment.gps?.source || pick('Awaiting GPS Ping', 'GPS سگنل کا انتظار')
+                )}
               </dd>
             </div>
 
@@ -1019,7 +1127,7 @@ export function ShipmentDetailsPage({
                   }`}
                   aria-hidden="true"
                 />
-                <span>Disruption Impact</span>
+                <span>{pick('Disruption Impact', 'روٹ رکاوٹ کا اثر')}</span>
               </dt>
               <dd
                 className={`mt-1 font-mono text-sm font-bold tabular-nums ${
@@ -1027,8 +1135,11 @@ export function ShipmentDetailsPage({
                 }`}
               >
                 {activeDisruptions.length > 0
-                  ? `${activeDisruptions.length} Active (+${totalDelayMin} min)`
-                  : 'Corridor Clear'}
+                  ? pick(
+                      `${activeDisruptions.length} Active (+${totalDelayMin} min)`,
+                      `${activeDisruptions.length} فعال (+${totalDelayMin} منٹ)`
+                    )
+                  : pick('Corridor Clear', 'شاہراہ صاف ہے')}
               </dd>
             </div>
           </dl>
@@ -1038,10 +1149,10 @@ export function ShipmentDetailsPage({
             <div>
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-                <span>Pickup Location</span>
+                <span>{pick('Pickup Location', 'پک اپ کا مقام')}</span>
               </dt>
               <dd className="font-bold text-[#0B192C] mt-1">
-                {shipment.pickupLocation.city}
+                {tCity(shipment.pickupLocation.city, language)}
               </dd>
               <dd className="text-xs text-[#475569] mt-0.5">
                 {shipment.pickupLocation.address}
@@ -1051,10 +1162,10 @@ export function ShipmentDetailsPage({
             <div>
               <dt className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                <span>Destination</span>
+                <span>{pick('Destination', 'منزل')}</span>
               </dt>
               <dd className="font-bold text-[#0B192C] mt-1">
-                {shipment.destination.city}
+                {tCity(shipment.destination.city, language)}
               </dd>
               <dd className="text-xs text-[#475569] mt-0.5">
                 {shipment.destination.address}
@@ -1062,11 +1173,13 @@ export function ShipmentDetailsPage({
             </div>
 
             <div>
-              <dt className="text-xs font-semibold text-[#64748B]">Cargo Information</dt>
+              <dt className="text-xs font-semibold text-[#64748B]">
+                {pick('Cargo Information', 'کارگو کی تفصیلات')}
+              </dt>
               <dd className="font-bold text-[#0B192C] mt-1">
-                {shipment.cargo.category} ·{' '}
-                <span className="font-mono tabular-nums">
-                  {shipment.cargo.weightTons} Tons
+                {tCargoCategory(shipment.cargo.category, language)} ·{' '}
+                <span className="font-mono tabular-nums ltr-isolate">
+                  {shipment.cargo.weightTons} {pick('Tons', 'ٹن')}
                 </span>
               </dd>
               <dd className="text-xs text-[#475569] mt-0.5">{shipment.cargo.packaging}</dd>
@@ -1079,14 +1192,20 @@ export function ShipmentDetailsPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[#E2E8F0]">
             <div>
               <h2 className="font-display text-base font-bold text-[#0B192C]">
-                Shipment Progress Timeline
+                {pick('Shipment Progress Timeline', 'شپمنٹ کی پیش رفت کی ٹائم لائن')}
               </h2>
               <p className="text-xs text-[#64748B]">
-                Milestones from booking confirmation to warehouse delivery
+                {pick(
+                  'Milestones from booking confirmation to warehouse delivery',
+                  'بکنگ کی تصدیق سے گودام تک ڈیلیوری کے تمام مراحل'
+                )}
               </p>
             </div>
             <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-              Stage {shipment.currentStep} of 5 · {shipment.progressPercent || 0}% Complete
+              {pick(
+                `Stage ${shipment.currentStep} of 5 · ${shipment.progressPercent || 0}% Complete`,
+                `مرحلہ ${shipment.currentStep} از 5 · ${shipment.progressPercent || 0}% مکمل`
+              )}
             </span>
           </div>
 
@@ -1109,7 +1228,7 @@ export function ShipmentDetailsPage({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
+                      <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums ltr-isolate">
                         0{item.step}
                       </span>
                       {isCompleted ? (
@@ -1138,7 +1257,7 @@ export function ShipmentDetailsPage({
                     </p>
                   </div>
 
-                  <p className="mt-3 pt-2.5 border-t border-[#E2E8F0] font-mono text-[11px] text-[#64748B] tabular-nums">
+                  <p className="mt-3 pt-2.5 border-t border-[#E2E8F0] font-mono text-[11px] text-[#64748B] tabular-nums ltr-isolate">
                     {item.timestamp}
                   </p>
                 </li>
@@ -1159,17 +1278,24 @@ export function ShipmentDetailsPage({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-sm font-bold text-[#0B192C]">
-                      Live GPS Telemetry &amp; Route Controls
+                      {pick('Live GPS Telemetry & Route Controls', 'لائیو GPS ٹیلی میٹری اور روٹ کنٹرولز')}
                     </h2>
                     <p className="text-xs text-[#64748B]">
                       {gpsSharingActive
-                        ? 'Live device GPS broadcasting active. You can stop sharing anytime.'
-                        : 'Transmit live truck GPS coordinates or log a corridor disruption alert.'}
+                        ? pick(
+                            'Live device GPS broadcasting active. You can stop sharing anytime.',
+                            'لائیو ڈیوائس GPS شیئرنگ فعال ہے۔ آپ کسی بھی وقت روک سکتے ہیں۔'
+                          )
+                        : pick(
+                            'Transmit live truck GPS coordinates or log a corridor disruption alert.',
+                            'ٹرک کی لائیو GPS لوکیشن بھیجیں یا شاہراہ پر رکاوٹ کا الرٹ درج کریں۔'
+                          )}
                     </p>
                   </div>
                   {shipment.gps?.updatedAt ? (
                     <span className="font-mono text-[11px] text-[#64748B] tabular-nums shrink-0">
-                      Last ping: {shipment.gps.updatedAt}
+                      {pick('Last ping:', 'آخری سگنل:')}{' '}
+                      <span className="ltr-isolate">{shipment.gps.updatedAt}</span>
                     </span>
                   ) : null}
                 </div>
@@ -1189,7 +1315,9 @@ export function ShipmentDetailsPage({
                         leftIcon={Radio}
                         onClick={handleToggleDeviceGps}
                       >
-                        {gpsSharingActive ? 'Stop Device GPS Sharing' : 'Share Live Device GPS'}
+                        {gpsSharingActive
+                          ? pick('Stop Device GPS Sharing', 'ڈیوائس GPS شیئرنگ روکیں')
+                          : pick('Share Live Device GPS', 'لائیو ڈیوائس GPS شیئر کریں')}
                       </Button>
 
                       <Button
@@ -1199,7 +1327,9 @@ export function ShipmentDetailsPage({
                         disabled={gpsSending}
                         onClick={handleCorridorGpsPing}
                       >
-                        {gpsSending ? 'Sending Ping...' : 'Send Corridor GPS Ping'}
+                        {gpsSending
+                          ? pick('Sending Ping...', 'سگنل بھیجا جا رہا ہے...')
+                          : pick('Send Corridor GPS Ping', 'کوریڈور GPS پنگ بھیجیں')}
                       </Button>
                     </>
                   ) : null}
@@ -1218,7 +1348,7 @@ export function ShipmentDetailsPage({
                       setDisruptionOpen(true);
                     }}
                   >
-                    Report Disruption Alert
+                    {pick('Report Disruption Alert', 'روٹ رکاوٹ کی اطلاع دیں')}
                   </Button>
                 </div>
               </Card>
@@ -1229,20 +1359,26 @@ export function ShipmentDetailsPage({
               <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F4F6F8] flex items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-base font-bold text-[#0B192C]">
-                    Highway &amp; Corridor Disruption Alerts
+                    {pick('Highway & Corridor Disruption Alerts', 'شاہراہ اور کوریڈور رکاوٹ کے الرٹس')}
                   </h2>
                   <p className="text-xs text-[#64748B]">
-                    Live delays, fog/weather advisories, and checkpoint closures affecting ETA
+                    {pick(
+                      'Live delays, fog/weather advisories, and checkpoint closures affecting ETA',
+                      'متوقع وقت (ETA) پر اثر انداز ہونے والی تاخیر، دھند یا چیک پوسٹ بندش'
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {shipment.escrow?.unverifiedDelayPenaltyPkr > 0 ? (
                     <span className="px-2 py-0.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] font-mono text-[11px] font-bold text-[#B91C1C] tabular-nums">
-                      SLA Hold: PKR {Number(shipment.escrow.unverifiedDelayPenaltyPkr).toLocaleString()}
+                      {pick('SLA Hold:', 'SLA کٹوتی:')}{' '}
+                      <span className="ltr-isolate">
+                        PKR {Number(shipment.escrow.unverifiedDelayPenaltyPkr).toLocaleString()}
+                      </span>
                     </span>
                   ) : null}
                   <span className="font-mono text-xs font-bold text-[#0B192C] tabular-nums">
-                    {activeDisruptions.length} Active
+                    {activeDisruptions.length} {pick('Active', 'فعال')}
                   </span>
                 </div>
               </div>
@@ -1254,10 +1390,13 @@ export function ShipmentDetailsPage({
                     aria-hidden="true"
                   />
                   <p className="text-sm font-bold text-[#0B192C]">
-                    No Route Disruptions Reported
+                    {pick('No Route Disruptions Reported', 'کوئی روٹ رکاوٹ درج نہیں ہوئی')}
                   </p>
                   <p className="mt-1 text-xs text-[#64748B]">
-                    Corridor {shipment.corridor} is operating on schedule with zero active delays.
+                    {pick(
+                      `Corridor ${shipment.corridor} is operating on schedule with zero active delays.`,
+                      `${tRoute(shipment.corridor, language)} کوریڈور بغیر کسی تاخیر کے شیڈول کے مطابق چل رہا ہے۔`
+                    )}
                   </p>
                 </div>
               ) : (
@@ -1281,7 +1420,7 @@ export function ShipmentDetailsPage({
                                 getSeverityTone(alert.severity),
                               ].join(' ')}
                             >
-                              {alert.severity}
+                              {tPriority(alert.severity, language)}
                             </span>
                             <span
                               className={[
@@ -1293,13 +1432,13 @@ export function ShipmentDetailsPage({
                                   : 'bg-[#FEF9EC] text-[#B47B14] border-[#E0A82E]',
                               ].join(' ')}
                             >
-                              Proof: {aiStatus}
+                              {pick('Proof:', 'ثبوت:')} {tStatus(aiStatus, language)}
                             </span>
                             <span className="font-mono text-[11px] font-semibold text-[#475569]">
-                              {alert.category}
+                              {tDisruptionCategory(alert.category, language)}
                             </span>
                             <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
-                              +{alert.delayMinutes} min ETA impact
+                              +{alert.delayMinutes} {pick('min ETA impact', 'منٹ ETA اثر')}
                             </span>
                           </div>
 
@@ -1311,7 +1450,9 @@ export function ShipmentDetailsPage({
                               disabled={auditingAlertId === alert.id}
                               onClick={() => handleRunAiDisruptionAudit(alert.id)}
                             >
-                              {auditingAlertId === alert.id ? 'Auditing...' : 'Verify Proof with AI'}
+                              {auditingAlertId === alert.id
+                                ? pick('Auditing...', 'جانچ جاری...')
+                                : pick('Verify Proof with AI', 'AI سے ثبوت کی جانچ')}
                             </Button>
 
                             <span
@@ -1322,7 +1463,7 @@ export function ShipmentDetailsPage({
                                   : 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
                               ].join(' ')}
                             >
-                              {alert.status}
+                              {tStatus(alert.status, language)}
                             </span>
 
                             {isActive && !isDelivered ? (
@@ -1332,7 +1473,9 @@ export function ShipmentDetailsPage({
                                 disabled={resolvingAlertId === alert.id}
                                 onClick={() => handleResolveDisruption(alert.id)}
                               >
-                                {resolvingAlertId === alert.id ? 'Clearing...' : 'Mark Resolved'}
+                                {resolvingAlertId === alert.id
+                                  ? pick('Clearing...', 'کلیئر ہو رہا ہے...')
+                                  : pick('Mark Resolved', 'حل شدہ قرار دیں')}
                               </Button>
                             ) : null}
                           </div>
@@ -1346,14 +1489,14 @@ export function ShipmentDetailsPage({
                             <div className="shrink-0 space-y-1">
                               <img
                                 src={alert.proofPhoto.dataUrl}
-                                alt={`Disruption proof for ${alert.title}`}
+                                alt={pick(`Disruption proof for ${alert.title}`, `${alert.title} کا ثبوت`)}
                                 className="h-24 w-32 rounded-lg object-cover border border-[#CBD5E1] bg-[#F8FAFC]"
                               />
                               <p className="font-mono text-[10px] text-[#64748B]">
                                 {alert.proofPhoto.captureMode === 'live_camera'
-                                  ? 'Live Camera'
-                                  : 'Camera Upload'}{' '}
-                                · {alert.proofPhoto.capturedAt || 'Locked'}
+                                  ? pick('Live Camera', 'لائیو کیمرہ')
+                                  : pick('Camera Upload', 'کیمرہ تصویر')}{' '}
+                                · <span className="ltr-isolate">{alert.proofPhoto.capturedAt || pick('Locked', 'محفوظ')}</span>
                               </p>
                             </div>
                           ) : null}
@@ -1365,17 +1508,26 @@ export function ShipmentDetailsPage({
                             </p>
 
                             <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#475569] tabular-nums">
-                              <span>Speed at Report: {alert.telemetrySpeedKmh ?? 0} km/h</span>
+                              <span>
+                                {pick('Speed at Report:', 'اطلاع کے وقت رفتار:')}{' '}
+                                <span className="ltr-isolate">{alert.telemetrySpeedKmh ?? 0} km/h</span>
+                              </span>
                               {typeof alert.gpsDistanceDriftKm === 'number' ? (
-                                <span>GPS Drift: {alert.gpsDistanceDriftKm} km</span>
+                                <span>
+                                  {pick('GPS Drift:', 'GPS فاصلہ فرق:')}{' '}
+                                  <span className="ltr-isolate">{alert.gpsDistanceDriftKm} km</span>
+                                </span>
                               ) : null}
                               {alert.recommendedPenaltyPkr > 0 ? (
                                 <span className="font-bold text-[#B91C1C]">
-                                  SLA Hold: PKR {Number(alert.recommendedPenaltyPkr).toLocaleString()}
+                                  {pick('SLA Hold:', 'SLA کٹوتی:')}{' '}
+                                  <span className="ltr-isolate">
+                                    PKR {Number(alert.recommendedPenaltyPkr).toLocaleString()}
+                                  </span>
                                 </span>
                               ) : isAiVerified ? (
                                 <span className="font-bold text-[#0F766E]">
-                                  SLA Penalty: PKR 0 (Verified Proof)
+                                  {pick('SLA Penalty: PKR 0 (Verified Proof)', 'SLA جرمانہ: PKR 0 (تصدیق شدہ ثبوت)')}
                                 </span>
                               ) : null}
                             </div>
@@ -1395,12 +1547,17 @@ export function ShipmentDetailsPage({
                           >
                             {alert.aiReasoning ? (
                               <p>
-                                <strong>AI Proof Audit ({alert.aiRiskLevel} Risk):</strong>{' '}
+                                <strong>
+                                  {pick(
+                                    `AI Proof Audit (${alert.aiRiskLevel} Risk):`,
+                                    `AI ثبوت آڈٹ (${tPriority(alert.aiRiskLevel, language)} خطرہ):`
+                                  )}
+                                </strong>{' '}
                                 {alert.aiReasoning}
                               </p>
                             ) : null}
                             {alert.aiRedFlags && alert.aiRedFlags.length > 0 ? (
-                              <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                              <ul className="list-disc ps-4 space-y-0.5 text-[11px]">
                                 {alert.aiRedFlags.map((flag, idx) => (
                                   <li key={idx}>{flag}</li>
                                 ))}
@@ -1411,13 +1568,19 @@ export function ShipmentDetailsPage({
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] pt-1">
                           <span>
-                            Checkpoint: <strong className="text-[#0B192C]">{alert.locationLabel}</strong>{' '}
-                            · Reported by {alert.reportedByName}
+                            {pick('Checkpoint:', 'چیک پوائنٹ:')}{' '}
+                            <strong className="text-[#0B192C]">{alert.locationLabel}</strong> ·{' '}
+                            {pick('Reported by', 'اطلاع دہندہ')} {alert.reportedByName}
                           </span>
                           <span className="font-mono tabular-nums">
-                            {isActive
-                              ? alert.createdAt
-                              : `Cleared ${alert.resolvedAt || alert.createdAt}`}
+                            {isActive ? (
+                              <span className="ltr-isolate">{alert.createdAt}</span>
+                            ) : (
+                              <>
+                                {pick('Cleared', 'کلیئر')}{' '}
+                                <span className="ltr-isolate">{alert.resolvedAt || alert.createdAt}</span>
+                              </>
+                            )}
                           </span>
                         </div>
                       </div>
@@ -1432,10 +1595,13 @@ export function ShipmentDetailsPage({
               <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F4F6F8] flex items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-base font-bold text-[#0B192C]">
-                    Shipment Activity History
+                    {pick('Shipment Activity History', 'شپمنٹ سرگرمی کا ریکارڈ')}
                   </h2>
                   <p className="text-xs text-[#64748B]">
-                    Chronological dispatch logs, GPS pings &amp; toll plaza updates
+                    {pick(
+                      'Chronological dispatch logs, GPS pings & toll plaza updates',
+                      'ڈسپیچ لاگز، GPS سگنلز اور ٹول پلازہ کی تازہ معلومات'
+                    )}
                   </p>
                 </div>
                 <Calendar className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
@@ -1453,7 +1619,7 @@ export function ShipmentDetailsPage({
                         {event.description}
                       </p>
                     </div>
-                    <span className="font-mono text-xs text-[#64748B] whitespace-nowrap shrink-0 tabular-nums">
+                    <span className="font-mono text-xs text-[#64748B] whitespace-nowrap shrink-0 tabular-nums ltr-isolate">
                       {event.time}
                     </span>
                   </div>
@@ -1467,42 +1633,50 @@ export function ShipmentDetailsPage({
             <Card padding="lg" surface="white" className="space-y-4">
               <div className="pb-4 border-b border-[#E2E8F0]">
                 <h2 className="font-display text-base font-bold text-[#0B192C]">
-                  Carrier &amp; Fleet Assignment
+                  {pick('Carrier & Fleet Assignment', 'کیریئر اور گاڑی کی تفصیل')}
                 </h2>
-                <p className="text-xs text-[#64748B]">Assigned dispatch record</p>
+                <p className="text-xs text-[#64748B]">
+                  {pick('Assigned dispatch record', 'تفویض شدہ ڈسپیچ ریکارڈ')}
+                </p>
               </div>
 
               <dl className="space-y-3.5 text-sm">
                 <div>
-                  <dt className="text-xs text-[#64748B]">Assigned Carrier</dt>
+                  <dt className="text-xs text-[#64748B]">{pick('Assigned Carrier', 'تفویض شدہ کیریئر')}</dt>
                   <dd className="font-bold text-[#0B192C] mt-0.5">
                     {shipment.carrier.companyName}
                   </dd>
                   <dd className="text-xs text-[#475569] mt-0.5">
-                    {shipment.carrier.city} Hub · {shipment.carrier.rating}★ Corridor Rating
+                    {tCity(shipment.carrier.city, language)} {pick('Hub', 'حب')} ·{' '}
+                    <span className="ltr-isolate">{shipment.carrier.rating}★</span>{' '}
+                    {pick('Corridor Rating', 'کوریڈور ریٹنگ')}
                   </dd>
                 </div>
 
                 <div className="pt-3.5 border-t border-[#E2E8F0]">
-                  <dt className="text-xs text-[#64748B]">Assigned Driver</dt>
+                  <dt className="text-xs text-[#64748B]">{pick('Assigned Driver', 'تفویض شدہ ڈرائیور')}</dt>
                   <dd className="font-bold text-[#0B192C] mt-0.5">
                     {shipment.driver.name}
                   </dd>
-                  <dd className="font-mono text-xs text-[#475569] mt-0.5 tabular-nums">
+                  <dd className="font-mono text-xs text-[#475569] mt-0.5 tabular-nums ltr-isolate inline-block">
                     {shipment.driver.phone} · {shipment.driver.license}
                   </dd>
                 </div>
 
                 <div className="pt-3.5 border-t border-[#E2E8F0]">
-                  <dt className="text-xs text-[#64748B]">Assigned Vehicle</dt>
-                  <dd className="font-mono font-bold text-[#0B192C] mt-0.5">
+                  <dt className="text-xs text-[#64748B]">{pick('Assigned Vehicle', 'تفویض شدہ گاڑی')}</dt>
+                  <dd className="font-mono font-bold text-[#0B192C] mt-0.5 ltr-isolate inline-block">
                     {shipment.vehicle.plate}
                   </dd>
-                  <dd className="text-xs text-[#475569] mt-0.5">{shipment.vehicle.type}</dd>
+                  <dd className="text-xs text-[#475569] mt-0.5">
+                    {tTruckType(shipment.vehicle.type, language)}
+                  </dd>
                 </div>
 
                 <div className="pt-3.5 border-t border-[#E2E8F0]">
-                  <dt className="text-xs text-[#64748B]">Cargo Dispatch Notes</dt>
+                  <dt className="text-xs text-[#64748B]">
+                    {pick('Cargo Dispatch Notes', 'کارگو ڈسپیچ نوٹس')}
+                  </dt>
                   <dd className="text-xs text-[#475569] mt-0.5 leading-relaxed">
                     {shipment.cargo.notes}
                   </dd>
@@ -1519,7 +1693,7 @@ export function ShipmentDetailsPage({
                     setContactOpen(true);
                   }}
                 >
-                  Contact Carrier
+                  {pick('Contact Carrier', 'کیریئر سے رابطہ کریں')}
                 </Button>
               </div>
             </Card>
@@ -1530,10 +1704,13 @@ export function ShipmentDetailsPage({
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
                   <div>
                     <h2 className="font-display text-base font-bold text-[#0B192C]">
-                      Recent GPS Breadcrumbs
+                      {pick('Recent GPS Breadcrumbs', 'حالیہ GPS نشانات')}
                     </h2>
                     <p className="text-xs text-[#64748B]">
-                      Last {Math.min(5, shipment.gps.trail.length)} telemetry fixes
+                      {pick(
+                        `Last ${Math.min(5, shipment.gps.trail.length)} telemetry fixes`,
+                        `آخری ${Math.min(5, shipment.gps.trail.length)} ٹیلی میٹری سگنلز`
+                      )}
                     </p>
                   </div>
                   <LocateFixed className="h-4 w-4 text-[#B47B14]" aria-hidden="true" />
@@ -1547,11 +1724,11 @@ export function ShipmentDetailsPage({
                       <li key={`${pt.timestamp}-${idx}`} className="py-2.5 flex items-start justify-between gap-3">
                         <div>
                           <p className="font-bold text-[#0B192C]">{pt.checkpoint}</p>
-                          <p className="font-mono text-[11px] text-[#475569] tabular-nums">
+                          <p className="font-mono text-[11px] text-[#475569] tabular-nums ltr-isolate">
                             {pt.lat.toFixed(4)}, {pt.lng.toFixed(4)} · {pt.speedKmh} km/h
                           </p>
                         </div>
-                        <span className="font-mono text-[11px] text-[#64748B] shrink-0 tabular-nums">
+                        <span className="font-mono text-[11px] text-[#64748B] shrink-0 tabular-nums ltr-isolate">
                           {pt.timestamp}
                         </span>
                       </li>
@@ -1565,10 +1742,10 @@ export function ShipmentDetailsPage({
               <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
                 <div>
                   <h2 className="font-display text-base font-bold text-[#0B192C]">
-                    Delivery Proof (POD)
+                    {pick('Delivery Proof (POD)', 'ڈیلیوری کا ثبوت (POD)')}
                   </h2>
                   <p className="text-xs text-[#64748B]">
-                    Digital bilty &amp; warehouse gate receipt
+                    {pick('Digital bilty & warehouse gate receipt', 'ڈیجیٹل بلٹی اور گودام گیٹ رسید')}
                   </p>
                 </div>
                 <FileCheck2
@@ -1583,30 +1760,30 @@ export function ShipmentDetailsPage({
                 <div className="mt-4 space-y-3 text-xs">
                   <div className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] px-3.5 py-2.5 text-[#0F766E] flex items-center gap-2 font-bold">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Signed Proof of Delivery Logged</span>
+                    <span>{pick('Signed Proof of Delivery Logged', 'دستخط شدہ ڈیلیوری ثبوت محفوظ')}</span>
                   </div>
 
                   <dl className="grid grid-cols-2 gap-3 pt-2">
                     <div>
-                      <dt className="text-[#64748B]">Bilty Reference</dt>
-                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5">
+                      <dt className="text-[#64748B]">{pick('Bilty Reference', 'بلٹی حوالہ')}</dt>
+                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5 ltr-isolate inline-block">
                         {shipment.deliveryProof.biltyRef}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Signed At</dt>
-                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5 tabular-nums">
+                      <dt className="text-[#64748B]">{pick('Signed At', 'دستخط کا وقت')}</dt>
+                      <dd className="font-mono font-bold text-[#0B192C] mt-0.5 tabular-nums ltr-isolate inline-block">
                         {shipment.deliveryProof.signedAt}
                       </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-[#64748B]">Received By</dt>
+                      <dt className="text-[#64748B]">{pick('Received By', 'وصول کنندہ')}</dt>
                       <dd className="font-bold text-[#0B192C] mt-0.5">
                         {shipment.deliveryProof.receivedBy}
                       </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-[#64748B]">Inspection Note</dt>
+                      <dt className="text-[#64748B]">{pick('Inspection Note', 'معائنہ نوٹ')}</dt>
                       <dd className="text-[#475569] mt-0.5">{shipment.deliveryProof.condition}</dd>
                     </div>
                   </dl>
@@ -1618,11 +1795,13 @@ export function ShipmentDetailsPage({
                     aria-hidden="true"
                   />
                   <p className="text-sm font-bold text-[#0B192C]">
-                    Awaiting Destination Sign-Off
+                    {pick('Awaiting Destination Sign-Off', 'منزل پر وصولی کی تصدیق کا انتظار')}
                   </p>
                   <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
-                    Signed digital bilty and receiver stamp will appear here once the truck reaches{' '}
-                    {shipment.destination.city}.
+                    {pick(
+                      `Signed digital bilty and receiver stamp will appear here once the truck reaches ${shipment.destination.city}.`,
+                      `ٹرک ${tCity(shipment.destination.city, language)} پہنچنے پر دستخط شدہ ڈیجیٹل بلٹی اور وصولی مہر یہاں ظاہر ہوگی۔`
+                    )}
                   </p>
                 </div>
               )}
@@ -1645,16 +1824,18 @@ export function ShipmentDetailsPage({
                     id="report-disruption-title"
                     className="font-display text-lg font-bold text-[#0B192C]"
                   >
-                    Report Route Disruption Alert
+                    {pick('Report Route Disruption Alert', 'روٹ رکاوٹ کا الرٹ درج کریں')}
                   </h2>
                   <p className="text-xs text-[#64748B] mt-0.5">
-                    {shipment.id} · {shipment.pickupLocation.city} → {shipment.destination.city}
+                    <span className="font-mono ltr-isolate">{shipment.id}</span> ·{' '}
+                    {tCity(shipment.pickupLocation.city, language)} {isUrdu ? '←' : '→'}{' '}
+                    {tCity(shipment.destination.city, language)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={closeDisruptionModal}
-                  aria-label="Close disruption report modal"
+                  aria-label={pick('Close disruption report modal', 'رکاوٹ رپورٹ ونڈو بند کریں')}
                   className="min-h-[34px] min-w-[34px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -1675,7 +1856,7 @@ export function ShipmentDetailsPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Select
                     id="disruption-category"
-                    label="Disruption Type"
+                    label={pick('Disruption Type', 'رکاوٹ کی قسم')}
                     value={disruptionForm.category}
                     onChange={(e) =>
                       setDisruptionForm((prev) => ({...prev, category: e.target.value}))
@@ -1683,14 +1864,14 @@ export function ShipmentDetailsPage({
                   >
                     {DISRUPTION_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
-                        {cat}
+                        {tDisruptionCategory(cat, language)}
                       </option>
                     ))}
                   </Select>
 
                   <Select
                     id="disruption-severity"
-                    label="Severity Level"
+                    label={pick('Severity Level', 'شدت کی سطح')}
                     value={disruptionForm.severity}
                     onChange={(e) =>
                       setDisruptionForm((prev) => ({...prev, severity: e.target.value}))
@@ -1698,7 +1879,7 @@ export function ShipmentDetailsPage({
                   >
                     {DISRUPTION_SEVERITIES.map((sev) => (
                       <option key={sev} value={sev}>
-                        {sev}
+                        {tPriority(sev, language)}
                       </option>
                     ))}
                   </Select>
@@ -1706,11 +1887,14 @@ export function ShipmentDetailsPage({
 
                 <Input
                   id="disruption-title"
-                  label="Alert Headline"
+                  label={pick('Alert Headline', 'الرٹ کا عنوان')}
                   required
                   minLength={4}
                   maxLength={120}
-                  placeholder="e.g., Rear axle tyre burst near Kallar Kahar M-2"
+                  placeholder={pick(
+                    'e.g., Rear axle tyre burst near Kallar Kahar M-2',
+                    'مثلاً کلر کہار M-2 کے قریب پچھلے ایکسل کا ٹائر پھٹ گیا'
+                  )}
                   value={disruptionForm.title}
                   onChange={(e) =>
                     setDisruptionForm((prev) => ({...prev, title: e.target.value}))
@@ -1720,11 +1904,11 @@ export function ShipmentDetailsPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input
                     id="disruption-location"
-                    label="Checkpoint / Highway Km"
+                    label={pick('Checkpoint / Highway Km', 'چیک پوائنٹ / شاہراہ کلومیٹر')}
                     required
                     minLength={3}
                     maxLength={140}
-                    placeholder="e.g., M-2 Toll Plaza Km 215"
+                    placeholder={pick('e.g., M-2 Toll Plaza Km 215', 'مثلاً M-2 ٹول پلازہ کلومیٹر 215')}
                     value={disruptionForm.locationLabel}
                     onChange={(e) =>
                       setDisruptionForm((prev) => ({
@@ -1736,8 +1920,9 @@ export function ShipmentDetailsPage({
 
                   <Input
                     id="disruption-delay"
-                    label="Estimated Delay (Minutes)"
+                    label={pick('Estimated Delay (Minutes)', 'متوقع تاخیر (منٹ)')}
                     type="number"
+                    dir="ltr"
                     min={0}
                     max={1440}
                     required
@@ -1753,12 +1938,15 @@ export function ShipmentDetailsPage({
 
                 <Textarea
                   id="disruption-description"
-                  label="Operational Details"
+                  label={pick('Operational Details', 'تفصیلات')}
                   rows={2}
                   required
                   minLength={8}
                   maxLength={500}
-                  placeholder="Describe truck fault, road blockage, or motorway advisory..."
+                  placeholder={pick(
+                    'Describe truck fault, road blockage, or motorway advisory...',
+                    'ٹرک کی خرابی، سڑک کی بندش یا موٹروے صورتحال بیان کریں...'
+                  )}
                   value={disruptionForm.description}
                   onChange={(e) =>
                     setDisruptionForm((prev) => ({
@@ -1774,12 +1962,14 @@ export function ShipmentDetailsPage({
                     <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
                       <Camera className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
                       <span>
-                        Live Camera Proof{' '}
-                        {user?.accountType === 'carrier' ? '(Required)' : '(Optional)'}
+                        {pick('Live Camera Proof', 'لائیو کیمرہ ثبوت')}{' '}
+                        {user?.accountType === 'carrier'
+                          ? pick('(Required)', '(لازمی)')
+                          : pick('(Optional)', '(اختیاری)')}
                       </span>
                     </p>
                     <span className="font-mono text-[10px] text-[#475569]">
-                      Locks GPS, Speed &amp; Timestamp
+                      {pick('Locks GPS, Speed & Timestamp', 'GPS، رفتار اور وقت محفوظ کرتا ہے')}
                     </span>
                   </div>
 
@@ -1800,7 +1990,7 @@ export function ShipmentDetailsPage({
                           leftIcon={Camera}
                           onClick={handleSnapLivePhoto}
                         >
-                          Capture Live Photo
+                          {pick('Capture Live Photo', 'لائیو تصویر لیں')}
                         </Button>
                         <Button
                           type="button"
@@ -1808,7 +1998,7 @@ export function ShipmentDetailsPage({
                           size="sm"
                           onClick={stopLiveCamera}
                         >
-                          Cancel Camera
+                          {pick('Cancel Camera', 'کیمرہ بند کریں')}
                         </Button>
                       </div>
                     </div>
@@ -1821,16 +2011,16 @@ export function ShipmentDetailsPage({
                       <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={disruptionProof.dataUrl}
-                          alt="Captured disruption proof"
+                          alt={pick('Captured disruption proof', 'لی گئی ثبوت تصویر')}
                           className="h-14 w-20 rounded-lg object-cover border border-[#CBD5E1] shrink-0"
                         />
                         <div className="min-w-0 text-xs">
                           <p className="font-bold text-[#0F766E] truncate">
                             {disruptionProof.captureMode === 'live_camera'
-                              ? 'Live Camera Verified'
-                              : 'Camera Photo Attached'}
+                              ? pick('Live Camera Verified', 'لائیو کیمرہ تصدیق شدہ')
+                              : pick('Camera Photo Attached', 'کیمرہ تصویر منسلک')}
                           </p>
-                          <p className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                          <p className="font-mono text-[11px] text-[#64748B] tabular-nums ltr-isolate">
                             {disruptionProof.sizeKb} KB · {disruptionProof.capturedAt}
                             {capturedDeviceFix
                               ? ` · GPS ${capturedDeviceFix.lat.toFixed(3)}, ${capturedDeviceFix.lng.toFixed(3)}`
@@ -1845,7 +2035,7 @@ export function ShipmentDetailsPage({
                         leftIcon={Trash2}
                         onClick={() => setDisruptionProof(null)}
                       >
-                        Retake
+                        {pick('Retake', 'دوبارہ لیں')}
                       </Button>
                     </div>
                   ) : (
@@ -1857,11 +2047,11 @@ export function ShipmentDetailsPage({
                         leftIcon={Camera}
                         onClick={handleOpenLiveCamera}
                       >
-                        Open Live Camera
+                        {pick('Open Live Camera', 'لائیو کیمرہ کھولیں')}
                       </Button>
                       <label className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B192C] transition-colors cursor-pointer">
                         <Camera className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                        <span>Rear Camera Snapshot</span>
+                        <span>{pick('Rear Camera Snapshot', 'بیک کیمرہ فوٹو')}</span>
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
@@ -1878,9 +2068,11 @@ export function ShipmentDetailsPage({
                   ) : null}
 
                   <p className="text-[11px] text-[#475569] leading-relaxed">
-                    <strong>SLA Delay Policy:</strong> Verified genuine breakdowns incur{' '}
-                    <strong>PKR 0</strong> penalty. Unverified delays beyond 2h grace incur{' '}
-                    <strong>0.5% of fare/hr</strong> (capped at 10% max) from escrow balance.
+                    <strong>{pick('SLA Delay Policy:', 'تاخیر کی SLA پالیسی:')}</strong>{' '}
+                    {pick(
+                      'Verified genuine breakdowns incur PKR 0 penalty. Unverified delays beyond 2h grace incur 0.5% of fare/hr (capped at 10% max) from escrow balance.',
+                      'تصدیق شدہ حقیقی خرابی پر PKR 0 جرمانہ ہوگا۔ 2 گھنٹے کی رعایت کے بعد غیر تصدیق شدہ تاخیر پر ایسکرو بیلنس سے فی گھنٹہ کرایے کا 0.5% (زیادہ سے زیادہ 10%) کٹے گا۔'
+                    )}
                   </p>
                 </div>
 
@@ -1896,7 +2088,12 @@ export function ShipmentDetailsPage({
                     }
                     className="rounded border-[#CBD5E1] text-[#0B192C]"
                   />
-                  <span>Lock live GPS coordinates &amp; speed telemetry with this alert</span>
+                  <span>
+                    {pick(
+                      'Lock live GPS coordinates & speed telemetry with this alert',
+                      'اس الرٹ کے ساتھ لائیو GPS کوآرڈینیٹس اور رفتار منسلک کریں'
+                    )}
+                  </span>
                 </label>
 
                 <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2E8F0]">
@@ -1905,7 +2102,7 @@ export function ShipmentDetailsPage({
                     variant="ghost"
                     onClick={closeDisruptionModal}
                   >
-                    Cancel
+                    {pick('Cancel', 'منسوخ')}
                   </Button>
                   <Button
                     type="submit"
@@ -1913,7 +2110,9 @@ export function ShipmentDetailsPage({
                     leftIcon={AlertTriangle}
                     disabled={disruptionSubmitting}
                   >
-                    {disruptionSubmitting ? 'Verifying & Logging...' : 'Publish Disruption Alert'}
+                    {disruptionSubmitting
+                      ? pick('Verifying & Logging...', 'تصدیق اور اندراج جاری...')
+                      : pick('Publish Disruption Alert', 'رکاوٹ الرٹ شائع کریں')}
                   </Button>
                 </div>
               </form>
@@ -1936,17 +2135,19 @@ export function ShipmentDetailsPage({
                     id="contact-carrier-title"
                     className="font-display text-lg font-bold text-[#0B192C]"
                   >
-                    Contact {shipment.carrier.companyName}
+                    {pick(`Contact ${shipment.carrier.companyName}`, `${shipment.carrier.companyName} سے رابطہ`)}
                   </h2>
                   <p className="text-xs text-[#64748B] mt-0.5">
-                    Consignment {shipment.id} · {shipment.pickupLocation.city} →{' '}
-                    {shipment.destination.city}
+                    {pick('Consignment', 'شپمنٹ')}{' '}
+                    <span className="font-mono ltr-isolate">{shipment.id}</span> ·{' '}
+                    {tCity(shipment.pickupLocation.city, language)} {isUrdu ? '←' : '→'}{' '}
+                    {tCity(shipment.destination.city, language)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setContactOpen(false)}
-                  aria-label="Close contact carrier dialog"
+                  aria-label={pick('Close contact carrier dialog', 'کیریئر رابطہ ونڈو بند کریں')}
                   className="min-h-[34px] min-w-[34px] rounded-lg inline-flex items-center justify-center text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#0B192C] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -1956,8 +2157,10 @@ export function ShipmentDetailsPage({
               <div className="mt-4 space-y-3">
                 <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[#64748B]">Carrier Dispatch Desk</p>
-                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                    <p className="text-xs text-[#64748B]">
+                      {pick('Carrier Dispatch Desk', 'کیریئر ڈسپیچ ڈیسک')}
+                    </p>
+                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate">
                       {shipment.carrier.dispatchPhone}
                     </p>
                   </div>
@@ -1967,16 +2170,18 @@ export function ShipmentDetailsPage({
                     leftIcon={copiedPhone === shipment.carrier.dispatchPhone ? Check : Copy}
                     onClick={() => handleCopyPhone(shipment.carrier.dispatchPhone)}
                   >
-                    {copiedPhone === shipment.carrier.dispatchPhone ? 'Copied' : 'Copy'}
+                    {copiedPhone === shipment.carrier.dispatchPhone
+                      ? pick('Copied', 'کاپی ہو گیا')
+                      : pick('Copy', 'کاپی')}
                   </Button>
                 </div>
 
                 <div className="rounded-xl bg-[#F4F6F8] border border-[#D8E0E8] p-3 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs text-[#64748B]">
-                      Driver ({shipment.driver.name})
+                      {pick('Driver', 'ڈرائیور')} ({shipment.driver.name})
                     </p>
-                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums">
+                    <p className="font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate">
                       {shipment.driver.phone}
                     </p>
                   </div>
@@ -1986,7 +2191,9 @@ export function ShipmentDetailsPage({
                     leftIcon={copiedPhone === shipment.driver.phone ? Check : Copy}
                     onClick={() => handleCopyPhone(shipment.driver.phone)}
                   >
-                    {copiedPhone === shipment.driver.phone ? 'Copied' : 'Copy'}
+                    {copiedPhone === shipment.driver.phone
+                      ? pick('Copied', 'کاپی ہو گیا')
+                      : pick('Copy', 'کاپی')}
                   </Button>
                 </div>
               </div>
@@ -1994,9 +2201,12 @@ export function ShipmentDetailsPage({
               <form onSubmit={handleSendCarrierMessage} className="mt-4 space-y-4">
                 <Textarea
                   id="carrier-dispatch-note"
-                  label="Quick Dispatch Note"
+                  label={pick('Quick Dispatch Note', 'فوری ڈسپیچ پیغام')}
                   rows={3}
-                  placeholder="Share gate entry code, warehouse supervisor phone, or unloading slot..."
+                  placeholder={pick(
+                    'Share gate entry code, warehouse supervisor phone, or unloading slot...',
+                    'گیٹ انٹری کوڈ، گودام سپروائزر کا فون یا ان لوڈنگ وقت بتائیں...'
+                  )}
                   value={carrierMessage}
                   onChange={(e) => {
                     setCarrierMessage(e.target.value);
@@ -2010,16 +2220,21 @@ export function ShipmentDetailsPage({
                     className="rounded-lg bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs font-medium text-[#0F766E] flex items-center gap-2 animate-pd-enter"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Dispatch note queued for {shipment.carrier.companyName}.</span>
+                    <span>
+                      {pick(
+                        `Dispatch note queued for ${shipment.carrier.companyName}.`,
+                        `${shipment.carrier.companyName} کے لیے ڈسپیچ پیغام قطار میں شامل کر دیا گیا ہے۔`
+                      )}
+                    </span>
                   </div>
                 ) : null}
 
                 <div className="flex items-center justify-end gap-3 pt-1">
                   <Button type="button" variant="ghost" onClick={() => setContactOpen(false)}>
-                    Close
+                    {pick('Close', 'بند کریں')}
                   </Button>
                   <Button type="submit" variant="accent" leftIcon={MessageSquare}>
-                    Send Note
+                    {pick('Send Note', 'پیغام بھیجیں')}
                   </Button>
                 </div>
               </form>

@@ -21,12 +21,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getDashboardPathForRole, useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { apiFetch } from '../../lib/api.ts';
 import { AdminFinancialDesk } from '../../components/admin/AdminFinancialDesk.jsx';
 import { AdminFleetKycPanel } from '../../components/admin/AdminFleetKycPanel.jsx';
 import { AdminRecordsExplorer } from '../../components/admin/AdminRecordsExplorer.jsx';
 import { AccountPasswordCard } from '../../components/auth/AccountPasswordCard.jsx';
 import { Button, Card, Textarea, VerificationBadge } from '../../components/ui/index.js';
+import { tCity, tPriority, tRole, tStatus, tTruckType } from '../../i18n/domainLabels.js';
 
 const STATUS_TABS = ['All', 'Pending', 'Verified', 'Rejected', 'Unverified'];
 
@@ -66,6 +68,7 @@ function recomputeSummary(list) {
 export function AdminVerificationPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { language, pick } = useLanguage();
   const [companies, setCompanies] = useState([]);
   const [summary, setSummary] = useState({
     total: 0,
@@ -115,12 +118,14 @@ export function AdminVerificationPage() {
       });
     } catch (error) {
       setLoadError(
-        error instanceof Error ? error.message : 'Unable to load admin portal data.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to load admin portal data.', 'ایڈمن پورٹل کا ڈیٹا لوڈ نہیں ہو سکا۔')
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [pick]);
 
   useEffect(() => {
     fetchCompanies();
@@ -182,7 +187,9 @@ export function AdminVerificationPage() {
       }));
     } catch (error) {
       setAiVerifyError(
-        error instanceof Error ? error.message : 'Unable to run AI document verification.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to run AI document verification.', 'AI دستاویز تصدیق نہیں ہو سکی۔')
       );
     } finally {
       setRunningAiVerify(false);
@@ -197,7 +204,10 @@ export function AdminVerificationPage() {
     const trimmedNotes = reviewNotes.trim();
     if (nextStatus === 'Rejected' && trimmedNotes.length < 5) {
       setActionError(
-        'Please enter a short rejection reason (at least 5 characters) before rejecting.'
+        pick(
+          'Please enter a short rejection reason (at least 5 characters) before rejecting.',
+          'مسترد کرنے سے پہلے براہ کرم کم از کم 5 حروف کی مختصر وجہ درج کریں۔'
+        )
       );
       return;
     }
@@ -222,14 +232,22 @@ export function AdminVerificationPage() {
         return nextList;
       });
       const emailNote = data.notification?.emailStatus
-        ? ` · Notification logged (${data.notification.emailStatus})`
+        ? pick(
+            ` · Notification logged (${data.notification.emailStatus})`,
+            ` · اطلاع درج ہو گئی (${data.notification.emailStatus})`
+          )
         : '';
       setActionSuccess(
-        `${updatedCompany.companyName} updated to ${updatedCompany.verificationStatus}${emailNote}.`
+        pick(
+          `${updatedCompany.companyName} updated to ${updatedCompany.verificationStatus}${emailNote}.`,
+          `${updatedCompany.companyName} کا اسٹیٹس "${tStatus(updatedCompany.verificationStatus, language)}" کر دیا گیا${emailNote}۔`
+        )
       );
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : 'Unable to update verification decision.'
+        error instanceof Error
+          ? error.message
+          : pick('Unable to update verification decision.', 'تصدیق کا فیصلہ اپ ڈیٹ نہیں ہو سکا۔')
       );
     } finally {
       setSubmittingDecision(false);
@@ -237,7 +255,9 @@ export function AdminVerificationPage() {
   }
 
   const returnPath = user?.onboarded ? getDashboardPathForRole(user.accountType) : '/';
-  const returnLabel = user?.onboarded ? 'Back to Portal' : 'Back to Home';
+  const returnLabel = user?.onboarded
+    ? pick('Back to Portal', 'پورٹل پر واپس')
+    : pick('Back to Home', 'ہوم پر واپس');
 
   return (
     <section className="py-8 lg:py-10 bg-[#F4F6F8] min-h-[calc(100vh-4rem)]">
@@ -247,14 +267,22 @@ export function AdminVerificationPage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-[#B47B14]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Pak Dispatched · Platform Compliance Console</span>
+              <span>
+                {pick(
+                  'Pak Dispatched · Platform Compliance Console',
+                  'پاک ڈسپیچڈ · پلیٹ فارم کمپلائنس کنسول'
+                )}
+              </span>
             </div>
             <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B192C]">
-              Company Verification &amp; Admin Portal
+              {pick('Company Verification & Admin Portal', 'کمپنی تصدیق اور ایڈمن پورٹل')}
             </h1>
             <p className="mt-1 text-sm text-[#475569]">
-              Inspect Shipper &amp; Carrier NTN numbers, business registrations, and documents. Signed in as{' '}
-              <span className="font-mono text-[#0B192C]">{user?.email}</span>.
+              {pick(
+                'Inspect Shipper & Carrier NTN numbers, business registrations, and documents. Signed in as',
+                'شپر اور کیریئر کے NTN نمبر، کاروباری رجسٹریشن اور دستاویزات کی جانچ کریں۔ لاگ ان شدہ اکاؤنٹ:'
+              )}{' '}
+              <span className="font-mono text-[#0B192C] ltr-isolate inline-block">{user?.email}</span>.
             </p>
           </div>
 
@@ -267,7 +295,7 @@ export function AdminVerificationPage() {
               onClick={fetchCompanies}
               disabled={loading}
             >
-              Refresh Queue
+              {pick('Refresh Queue', 'قطار تازہ کریں')}
             </Button>
             {user?.onboarded ? (
               <Link to={returnPath}>
@@ -286,7 +314,7 @@ export function AdminVerificationPage() {
                 navigate('/sign-in', { replace: true });
               }}
             >
-              Logout
+              {pick('Logout', 'لاگ آؤٹ')}
             </Button>
           </div>
         </div>
@@ -294,33 +322,50 @@ export function AdminVerificationPage() {
         {/* 4-Column Summary Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#D8E0E8] rounded-xl overflow-hidden bg-white shadow-[0_1px_2px_rgba(11,25,44,0.04)] divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
           <div className="px-5 py-4">
-            <p className="text-xs font-semibold text-[#64748B]">Total Organizations</p>
-            <p className="mt-1.5 font-display text-2xl font-bold text-[#0B192C] tabular-nums">
+            <p className="text-xs font-semibold text-[#64748B]">
+              {pick('Total Organizations', 'کل ادارے')}
+            </p>
+            <p className="mt-1.5 font-display text-2xl font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
               {summary.total}
             </p>
-            <p className="mt-0.5 text-xs text-[#475569]">Onboarded Shippers &amp; Carriers</p>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              {pick('Onboarded Shippers & Carriers', 'رجسٹرڈ شپرز اور کیریئرز')}
+            </p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-xs font-semibold text-[#B45309]">Pending Review</p>
-            <p className="mt-1.5 font-display text-2xl font-bold text-[#B45309] tabular-nums">
+            <p className="text-xs font-semibold text-[#B45309]">
+              {pick('Pending Review', 'زیر غور درخواستیں')}
+            </p>
+            <p className="mt-1.5 font-display text-2xl font-bold text-[#B45309] tabular-nums ltr-isolate inline-block">
               {summary.pending}
             </p>
-            <p className="mt-0.5 text-xs text-[#475569]">Awaiting NTN &amp; document approval</p>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              {pick('Awaiting NTN & document approval', 'NTN اور دستاویزات کی منظوری کے منتظر')}
+            </p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-xs font-semibold text-[#0F766E]">Verified Companies</p>
-            <p className="mt-1.5 font-display text-2xl font-bold text-[#0F766E] tabular-nums">
+            <p className="text-xs font-semibold text-[#0F766E]">
+              {pick('Verified Companies', 'تصدیق شدہ کمپنیاں')}
+            </p>
+            <p className="mt-1.5 font-display text-2xl font-bold text-[#0F766E] tabular-nums ltr-isolate inline-block">
               {summary.verified}
             </p>
-            <p className="mt-0.5 text-xs text-[#475569]">Approved marketplace partners</p>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              {pick('Approved marketplace partners', 'منظور شدہ مارکیٹ پلیس پارٹنرز')}
+            </p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-xs font-semibold text-[#475569]">Rejected / Unverified</p>
-            <p className="mt-1.5 font-display text-2xl font-bold text-[#0B192C] tabular-nums">
+            <p className="text-xs font-semibold text-[#475569]">
+              {pick('Rejected / Unverified', 'مسترد / غیر تصدیق شدہ')}
+            </p>
+            <p className="mt-1.5 font-display text-2xl font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
               {summary.rejected + summary.unverified}
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">
-              {summary.rejected} rejected · {summary.unverified} unverified
+              <span className="ltr-isolate">{summary.rejected}</span>{' '}
+              {pick('rejected', 'مسترد')} ·{' '}
+              <span className="ltr-isolate">{summary.unverified}</span>{' '}
+              {pick('unverified', 'غیر تصدیق شدہ')}
             </p>
           </div>
         </div>
@@ -328,36 +373,48 @@ export function AdminVerificationPage() {
         {/* Admin Section Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {[
-            { id: 'verification', label: 'Company Verification', count: summary.total },
+            {
+              id: 'verification',
+              label: pick('Company Verification', 'کمپنی تصدیق'),
+              count: summary.total,
+            },
             {
               id: 'fleet_kyc',
-              label: 'Driver & Vehicle KYC',
+              label: pick('Driver & Vehicle KYC', 'ڈرائیور اور گاڑی KYC'),
               count: fleetKyc?.summary?.total ?? 0,
             },
             {
               id: 'financials',
-              label: 'Revenue & Escrow (3%)',
+              label: pick('Revenue & Escrow (3%)', 'آمدنی اور ایسکرو (3%)'),
               count: overview?.counts?.escrowTransactions ?? 0,
             },
-            { id: 'users', label: 'Users', count: overview?.counts?.users ?? 0 },
-            { id: 'loads', label: 'Loads', count: overview?.counts?.loads ?? 0 },
-            { id: 'bids', label: 'Bids', count: overview?.counts?.bids ?? 0 },
-            { id: 'shipments', label: 'Shipments', count: overview?.counts?.shipments ?? 0 },
+            { id: 'users', label: pick('Users', 'صارفین'), count: overview?.counts?.users ?? 0 },
+            { id: 'loads', label: pick('Loads', 'لوڈز'), count: overview?.counts?.loads ?? 0 },
+            { id: 'bids', label: pick('Bids', 'بولیاں'), count: overview?.counts?.bids ?? 0 },
+            {
+              id: 'shipments',
+              label: pick('Shipments', 'شپمنٹس'),
+              count: overview?.counts?.shipments ?? 0,
+            },
             {
               id: 'fleet',
-              label: 'Fleet & Drivers',
+              label: pick('Fleet & Drivers', 'فلیٹ اور ڈرائیورز'),
               count: (overview?.counts?.vehicles ?? 0) + (overview?.counts?.drivers ?? 0),
             },
-            { id: 'complaints', label: 'Complaints', count: overview?.counts?.complaints ?? 0 },
+            {
+              id: 'complaints',
+              label: pick('Complaints', 'شکایات'),
+              count: overview?.counts?.complaints ?? 0,
+            },
             {
               id: 'inquiries',
-              label: 'Contact Inquiries',
+              label: pick('Contact Inquiries', 'رابطہ پیغامات'),
               count: overview?.counts?.contactInquiries ?? 0,
             },
             {
               id: 'security',
-              label: 'Account Security',
-              count: user?.hasPassword ? 'OK' : 'Setup',
+              label: pick('Account Security', 'اکاؤنٹ سکیورٹی'),
+              count: user?.hasPassword ? pick('OK', 'محفوظ') : pick('Setup', 'سیٹ اپ'),
             },
           ].map((tab) => {
             const active = activeSection === tab.id;
@@ -376,7 +433,7 @@ export function AdminVerificationPage() {
                 <span>{tab.label}</span>
                 <span
                   className={[
-                    'font-mono text-[11px] tabular-nums',
+                    'font-mono text-[11px] tabular-nums ltr-isolate',
                     active ? 'text-[#E0A82E]' : 'text-[#64748B]',
                   ].join(' ')}
                 >
@@ -464,7 +521,7 @@ export function AdminVerificationPage() {
                         : 'bg-[#F4F6F8] text-[#475569] border-[#D8E0E8] hover:text-[#0B192C] hover:bg-white',
                     ].join(' ')}
                   >
-                    {tab}
+                    {tab === 'All' ? pick('All', 'تمام') : tStatus(tab, language)}
                   </button>
                 );
               })}
@@ -473,9 +530,9 @@ export function AdminVerificationPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div className="flex items-center gap-1 bg-[#F4F6F8] p-1 rounded-lg border border-[#D8E0E8]">
                 {[
-                  { value: 'all', label: 'All Roles' },
-                  { value: 'shipper', label: 'Shippers' },
-                  { value: 'carrier', label: 'Carriers' },
+                  { value: 'all', label: pick('All Roles', 'تمام اکاؤنٹس') },
+                  { value: 'shipper', label: pick('Shippers', 'شپرز') },
+                  { value: 'carrier', label: pick('Carriers', 'کیریئرز') },
                 ].map((opt) => (
                   <button
                     key={opt.value}
@@ -495,16 +552,19 @@ export function AdminVerificationPage() {
 
               <div className="relative">
                 <Search
-                  className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="h-3.5 w-3.5 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search company, NTN, reg no..."
-                  aria-label="Search organizations"
-                  className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
+                  placeholder={pick(
+                    'Search company, NTN, reg no...',
+                    'کمپنی، NTN یا رجسٹریشن نمبر تلاش کریں...'
+                  )}
+                  aria-label={pick('Search organizations', 'ادارے تلاش کریں')}
+                  className="h-9 w-full sm:w-64 rounded-lg border border-[#CBD5E1] bg-white ps-8 pe-3 text-xs text-[#0F1E33] placeholder:text-[#94A3B8] focus:border-[#0B192C] focus:outline-none focus:ring-2 focus:ring-[#0B192C]/10 transition-all duration-150"
                 />
               </div>
             </div>
@@ -527,24 +587,28 @@ export function AdminVerificationPage() {
           <Card padding="none" className="lg:col-span-6 overflow-hidden">
             <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#F4F6F8] flex items-center justify-between">
               <span className="font-display text-xs font-bold text-[#0B192C]">
-                Verification Queue ({filteredCompanies.length})
+                {pick('Verification Queue', 'تصدیق کی قطار')}{' '}
+                <span className="ltr-isolate">({filteredCompanies.length})</span>
               </span>
               <span className="text-[11px] text-[#64748B]">
-                Select an organization to inspect
+                {pick('Select an organization to inspect', 'معائنہ کے لیے ادارہ منتخب کریں')}
               </span>
             </div>
 
             {loading ? (
               <div className="p-8 text-center text-xs text-[#64748B]">
-                Loading organization records from Cloud SQL...
+                {pick('Loading organization records...', 'اداروں کا ریکارڈ لوڈ ہو رہا ہے...')}
               </div>
             ) : filteredCompanies.length === 0 ? (
               <div className="p-10 text-center space-y-2">
                 <p className="text-sm font-semibold text-[#0B192C]">
-                  No organizations match your filter
+                  {pick('No organizations match your filter', 'آپ کے فلٹر سے کوئی ادارہ نہیں ملا')}
                 </p>
                 <p className="text-xs text-[#64748B]">
-                  Reset status tabs or clear your search term to view all companies.
+                  {pick(
+                    'Reset status tabs or clear your search term to view all companies.',
+                    'تمام کمپنیاں دیکھنے کے لیے اسٹیٹس ٹیب یا سرچ صاف کریں۔'
+                  )}
                 </p>
                 <div className="pt-2">
                   <Button
@@ -557,7 +621,7 @@ export function AdminVerificationPage() {
                       setSearchQuery('');
                     }}
                   >
-                    Reset Filters
+                    {pick('Reset Filters', 'فلٹرز صاف کریں')}
                   </Button>
                 </div>
               </div>
@@ -575,15 +639,15 @@ export function AdminVerificationPage() {
                         setActionError('');
                       }}
                       className={[
-                        'w-full text-left px-4 py-3.5 transition-colors cursor-pointer flex items-start justify-between gap-3',
+                        'w-full text-start px-4 py-3.5 transition-colors cursor-pointer flex items-start justify-between gap-3',
                         isSelected
-                          ? 'bg-[#FEF9EC]/60 border-l-0 ring-1 ring-inset ring-[#E0A82E]'
+                          ? 'bg-[#FEF9EC]/60 border-s-0 ring-1 ring-inset ring-[#E0A82E]'
                           : 'bg-white hover:bg-[#F8FAFC]',
                       ].join(' ')}
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 text-xs text-[#64748B]">
-                          <span className="font-mono font-semibold text-[#B47B14] tabular-nums">
+                          <span className="font-mono font-semibold text-[#B47B14] tabular-nums ltr-isolate">
                             {company.code}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -593,10 +657,10 @@ export function AdminVerificationPage() {
                             ) : (
                               <Building2 className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
                             )}
-                            {company.accountType}
+                            {tRole(company.accountType, language)}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{company.city || 'Pakistan'}</span>
+                          <span>{tCity(company.city || 'Pakistan', language)}</span>
                         </div>
 
                         <p className="font-display text-sm font-bold text-[#0B192C] truncate">
@@ -604,8 +668,14 @@ export function AdminVerificationPage() {
                         </p>
 
                         <p className="text-xs text-[#475569] font-mono tabular-nums truncate">
-                          NTN: {company.ntnNumber || 'Not provided'} · Reg:{' '}
-                          {company.registrationNumber || 'Not provided'}
+                          NTN:{' '}
+                          <span className="ltr-isolate">
+                            {company.ntnNumber || pick('Not provided', 'درج نہیں')}
+                          </span>{' '}
+                          · {pick('Reg:', 'رجسٹریشن:')}{' '}
+                          <span className="ltr-isolate">
+                            {company.registrationNumber || pick('Not provided', 'درج نہیں')}
+                          </span>
                         </p>
                       </div>
 
@@ -626,25 +696,29 @@ export function AdminVerificationPage() {
           <Card padding="lg" className="lg:col-span-6">
             {!selectedCompany ? (
               <div className="py-16 text-center text-sm text-[#64748B]">
-                Select an organization from the queue to inspect NTN, registration details, and uploaded documents.
+                {pick(
+                  'Select an organization from the queue to inspect NTN, registration details, and uploaded documents.',
+                  'NTN، رجسٹریشن تفصیلات اور دستاویزات کی جانچ کے لیے قطار میں سے کوئی ادارہ منتخب کریں۔'
+                )}
               </div>
             ) : (
               <div className="space-y-5">
                 <div className="pb-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-xs text-[#64748B]">
-                      <span className="font-mono font-bold text-[#B47B14] tabular-nums">
+                      <span className="font-mono font-bold text-[#B47B14] tabular-nums ltr-isolate">
                         {selectedCompany.code}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="capitalize font-semibold text-[#0B192C]">
-                        {selectedCompany.accountType} Account
+                        {tRole(selectedCompany.accountType, language)}
                       </span>
                       {selectedCompany.createdAt ? (
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">
-                            Joined {selectedCompany.createdAt}
+                            {pick('Joined', 'شمولیت')}{' '}
+                            <span className="ltr-isolate">{selectedCompany.createdAt}</span>
                           </span>
                         </>
                       ) : null}
@@ -653,7 +727,7 @@ export function AdminVerificationPage() {
                       {selectedCompany.companyName}
                     </h2>
                     <p className="text-xs text-[#475569] mt-0.5">
-                      Contact: {selectedCompany.contactPerson}
+                      {pick('Contact:', 'رابطہ فرد:')} {selectedCompany.contactPerson}
                     </p>
                   </div>
 
@@ -664,31 +738,37 @@ export function AdminVerificationPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F4F6F8] border border-[#D8E0E8] rounded-lg p-4">
                   <div className="flex items-center gap-2 text-[#0F1E33] min-w-0">
                     <Mail className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{selectedCompany.email}</span>
+                    <span className="truncate ltr-isolate">{selectedCompany.email}</span>
                   </div>
                   <div className="flex items-center gap-2 text-[#0F1E33]">
                     <Phone className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">
-                      {selectedCompany.phone || 'Not provided'}
+                    <span className="font-mono tabular-nums ltr-isolate">
+                      {selectedCompany.phone || pick('Not provided', 'درج نہیں')}
                     </span>
                   </div>
                   <div className="flex items-start gap-2 text-[#0F1E33] sm:col-span-2">
                     <MapPin className="h-3.5 w-3.5 text-[#64748B] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       {selectedCompany.businessAddress
-                        ? `${selectedCompany.businessAddress}, ${selectedCompany.city}`
-                        : selectedCompany.city || 'Address not provided'}
+                        ? `${selectedCompany.businessAddress}, ${tCity(selectedCompany.city, language)}`
+                        : tCity(selectedCompany.city, language) ||
+                          pick('Address not provided', 'پتہ درج نہیں')}
                     </span>
                   </div>
                   {selectedCompany.accountType === 'carrier' ? (
                     <div className="flex items-center gap-2 text-[#0F1E33] sm:col-span-2 pt-2 border-t border-[#D8E0E8]">
                       <Truck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                       <span>
-                        Fleet: {selectedCompany.transportType || 'Standard Freight'} ·{' '}
-                        <strong className="font-mono tabular-nums">
+                        {pick('Fleet:', 'فلیٹ:')}{' '}
+                        {tTruckType(
+                          selectedCompany.transportType || 'Standard Freight',
+                          language
+                        )}{' '}
+                        ·{' '}
+                        <strong className="font-mono tabular-nums ltr-isolate">
                           {selectedCompany.vehicleCount || 0}
                         </strong>{' '}
-                        vehicles declared
+                        {pick('vehicles declared', 'گاڑیاں درج')}
                       </span>
                     </div>
                   ) : null}
@@ -697,17 +777,19 @@ export function AdminVerificationPage() {
                 {/* NTN & Registration Numbers */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-lg border border-[#D8E0E8] p-3.5">
-                    <p className="text-[11px] font-semibold text-[#64748B]">FBR NTN Number</p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                      {selectedCompany.ntnNumber || 'Not submitted'}
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {pick('FBR NTN Number', 'FBR این ٹی این نمبر')}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {selectedCompany.ntnNumber || pick('Not submitted', 'جمع نہیں کرایا')}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#D8E0E8] p-3.5">
                     <p className="text-[11px] font-semibold text-[#64748B]">
-                      SECP / Chamber / Fleet Reg. No.
+                      {pick('SECP / Chamber / Fleet Reg. No.', 'SECP / چیمبر / فلیٹ رجسٹریشن نمبر')}
                     </p>
-                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums">
-                      {selectedCompany.registrationNumber || 'Not submitted'}
+                    <p className="mt-1 font-mono text-sm font-bold text-[#0B192C] tabular-nums ltr-isolate inline-block">
+                      {selectedCompany.registrationNumber || pick('Not submitted', 'جمع نہیں کرایا')}
                     </p>
                   </div>
                 </div>
@@ -718,20 +800,20 @@ export function AdminVerificationPage() {
                   <div className="text-xs text-[#475569] space-y-1 border-t border-b border-[#E2E8F0] py-3">
                     {selectedCompany.verificationSubmittedAt ? (
                       <p>
-                        Submitted:{' '}
-                        <span className="font-mono text-[#0B192C]">
+                        {pick('Submitted:', 'جمع کرایا گیا:')}{' '}
+                        <span className="font-mono text-[#0B192C] ltr-isolate inline-block">
                           {selectedCompany.verificationSubmittedAt}
                         </span>
                       </p>
                     ) : null}
                     {selectedCompany.verificationReviewedAt ? (
                       <p>
-                        Last Reviewed:{' '}
-                        <span className="font-mono text-[#0B192C]">
+                        {pick('Last Reviewed:', 'آخری جائزہ:')}{' '}
+                        <span className="font-mono text-[#0B192C] ltr-isolate inline-block">
                           {selectedCompany.verificationReviewedAt}
                         </span>
                         {selectedCompany.verificationReviewedBy
-                          ? ` by ${selectedCompany.verificationReviewedBy}`
+                          ? ` ${pick('by', 'از')} ${selectedCompany.verificationReviewedBy}`
                           : ''}
                       </p>
                     ) : null}
@@ -741,17 +823,17 @@ export function AdminVerificationPage() {
                 {/* Document Preview */}
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-[#0B192C]">
-                    Uploaded Compliance Document
+                    {pick('Uploaded Compliance Document', 'اپلوڈ کردہ کمپلائنس دستاویز')}
                   </p>
                   {selectedCompany.verificationDoc ? (
                     <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] p-3 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B192C] truncate">
                           <FileText className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
-                          <span className="truncate">
+                          <span className="truncate ltr-isolate">
                             {selectedCompany.verificationDoc.name}
                           </span>
-                          <span className="font-mono text-[#64748B] shrink-0 tabular-nums">
+                          <span className="font-mono text-[#64748B] shrink-0 tabular-nums ltr-isolate">
                             ({selectedCompany.verificationDoc.sizeKb} KB)
                           </span>
                         </span>
@@ -763,7 +845,7 @@ export function AdminVerificationPage() {
                             className="inline-flex items-center gap-1 font-semibold text-[#B47B14] hover:text-[#0B192C] shrink-0"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Download</span>
+                            <span>{pick('Download', 'ڈاؤن لوڈ')}</span>
                           </a>
                         ) : null}
                       </div>
@@ -783,13 +865,19 @@ export function AdminVerificationPage() {
                         />
                       ) : (
                         <p className="text-xs text-[#64748B]">
-                          Document metadata recorded ({selectedCompany.verificationDoc.mimeType}).
+                          {pick(
+                            `Document metadata recorded (${selectedCompany.verificationDoc.mimeType}).`,
+                            `دستاویز کا میٹا ڈیٹا محفوظ ہے (${selectedCompany.verificationDoc.mimeType})۔`
+                          )}
                         </p>
                       )}
                     </div>
                   ) : (
                     <div className="rounded-xl border border-[#D8E0E8] bg-[#F4F6F8] px-3.5 py-3 text-xs text-[#64748B]">
-                      No file attachment uploaded — verification relies on submitted NTN and registration numbers above.
+                      {pick(
+                        'No file attachment uploaded — verification relies on submitted NTN and registration numbers above.',
+                        'کوئی فائل منسلک نہیں کی گئی — تصدیق اوپر دیے گئے NTN اور رجسٹریشن نمبروں کی بنیاد پر ہوگی۔'
+                      )}
                     </div>
                   )}
                 </div>
@@ -800,10 +888,13 @@ export function AdminVerificationPage() {
                     <div>
                       <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B192C]">
                         <Sparkles className="h-3.5 w-3.5 text-[#B47B14]" aria-hidden="true" />
-                        AI Document &amp; Duplicate Audit
+                        {pick('AI Document & Duplicate Audit', 'AI دستاویز اور ڈپلیکیٹ آڈٹ')}
                       </p>
                       <p className="text-[11px] text-[#475569] mt-0.5">
-                        Reads uploaded NTN/SECP file, checks form mismatch &amp; tampering clues, and scans database duplicates.
+                        {pick(
+                          'Reads uploaded NTN/SECP file, checks form mismatch & tampering clues, and scans database duplicates.',
+                          'اپلوڈ کردہ NTN/SECP فائل پڑھتا ہے، فارم سے مطابقت و ردوبدل چیک کرتا ہے اور ڈپلیکیٹ ریکارڈ تلاش کرتا ہے۔'
+                        )}
                       </p>
                     </div>
                     <Button
@@ -814,19 +905,23 @@ export function AdminVerificationPage() {
                       disabled={runningAiVerify}
                       onClick={handleRunAiCompanyCheck}
                     >
-                      {runningAiVerify ? 'Inspecting Document...' : 'Run AI Document Check'}
+                      {runningAiVerify
+                        ? pick('Inspecting Document...', 'دستاویز کی جانچ جاری...')
+                        : pick('Run AI Document Check', 'AI دستاویز چیک چلائیں')}
                     </Button>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 text-[11px] pt-1 border-t border-[#E0A82E]/30">
-                    <span className="font-semibold text-[#475569]">Official Registry Cross-Check:</span>
+                    <span className="font-semibold text-[#475569]">
+                      {pick('Official Registry Cross-Check:', 'سرکاری ریکارڈ سے تصدیق:')}
+                    </span>
                     <a
                       href="https://e.fbr.gov.pk/SOPs/TaxPayerVerification.aspx"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                     >
-                      <span>FBR Taxpayer / ATL Lookup</span>
+                      <span>{pick('FBR Taxpayer / ATL Lookup', 'FBR ٹیکس پیئر / ATL تلاش')}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                     <a
@@ -835,7 +930,7 @@ export function AdminVerificationPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-semibold text-[#0B192C] hover:text-[#B47B14]"
                     >
-                      <span>SECP Company Search</span>
+                      <span>{pick('SECP Company Search', 'SECP کمپنی تلاش')}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </div>
@@ -864,13 +959,15 @@ export function AdminVerificationPage() {
                                 : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
                             ].join(' ')}
                           >
-                            Risk: {currentAiReport.analysis.riskLevel}
+                            {pick('Risk:', 'خطرہ:')}{' '}
+                            {tPriority(currentAiReport.analysis.riskLevel, language)}
                           </span>
                           <span className="px-2 py-0.5 rounded-md bg-[#F4F6F8] border border-[#D8E0E8] font-semibold text-[#0B192C]">
-                            Match: {currentAiReport.analysis.formMatchStatus}
+                            {pick('Match:', 'مطابقت:')} {currentAiReport.analysis.formMatchStatus}
                           </span>
                           <span className="px-2 py-0.5 rounded-md bg-[#0B192C] text-white font-semibold">
-                            Suggested: {currentAiReport.analysis.recommendedAdminAction}
+                            {pick('Suggested:', 'تجویز:')}{' '}
+                            {currentAiReport.analysis.recommendedAdminAction}
                           </span>
                         </div>
                         <button
@@ -882,32 +979,40 @@ export function AdminVerificationPage() {
                           }
                           className="text-[11px] font-semibold text-[#B47B14] hover:text-[#0B192C] cursor-pointer"
                         >
-                          Copy Summary to Notes
+                          {pick('Copy Summary to Notes', 'خلاصہ نوٹس میں کاپی کریں')}
                         </button>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
                         <div>
-                          <span className="text-[#64748B]">Detected Doc: </span>
+                          <span className="text-[#64748B]">
+                            {pick('Detected Doc:', 'شناخت شدہ دستاویز:')}{' '}
+                          </span>
                           <span className="font-semibold text-[#0B192C]">
                             {currentAiReport.analysis.documentTypeDetected}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#64748B]">Read Company: </span>
+                          <span className="text-[#64748B]">
+                            {pick('Read Company:', 'پڑھی گئی کمپنی:')}{' '}
+                          </span>
                           <span className="font-semibold text-[#0B192C]">
                             {currentAiReport.analysis.extractedCompanyName}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#64748B]">Read NTN: </span>
-                          <span className="font-mono font-bold text-[#0B192C]">
+                          <span className="text-[#64748B]">
+                            {pick('Read NTN:', 'پڑھا گیا NTN:')}{' '}
+                          </span>
+                          <span className="font-mono font-bold text-[#0B192C] ltr-isolate inline-block">
                             {currentAiReport.analysis.extractedNtnNumber}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#64748B]">Read Reg No: </span>
-                          <span className="font-mono font-bold text-[#0B192C]">
+                          <span className="text-[#64748B]">
+                            {pick('Read Reg No:', 'پڑھا گیا رجسٹریشن نمبر:')}{' '}
+                          </span>
+                          <span className="font-mono font-bold text-[#0B192C] ltr-isolate inline-block">
                             {currentAiReport.analysis.extractedRegistrationNumber}
                           </span>
                         </div>
@@ -915,11 +1020,18 @@ export function AdminVerificationPage() {
 
                       {currentAiReport.duplicateFlags?.length > 0 ? (
                         <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-2.5 space-y-1 text-[#B91C1C]">
-                          <p className="font-bold">Cross-Account Database Duplicates Found:</p>
-                          <ul className="list-disc pl-4 space-y-0.5">
+                          <p className="font-bold">
+                            {pick(
+                              'Cross-Account Database Duplicates Found:',
+                              'دیگر اکاؤنٹس میں مماثل ڈپلیکیٹ ریکارڈ ملے:'
+                            )}
+                          </p>
+                          <ul className="list-disc ps-4 space-y-0.5">
                             {currentAiReport.duplicateFlags.map((dup, idx) => (
                               <li key={`${dup.field}-${idx}`}>
-                                {dup.field} ({dup.matchedValue}) matches {dup.matchedRecordCode} —{' '}
+                                {dup.field} (<span className="ltr-isolate">{dup.matchedValue}</span>){' '}
+                                {pick('matches', 'مماثل ہے')}{' '}
+                                <span className="ltr-isolate">{dup.matchedRecordCode}</span> —{' '}
                                 {dup.matchedOwnerLabel}
                               </li>
                             ))}
@@ -929,8 +1041,10 @@ export function AdminVerificationPage() {
 
                       {currentAiReport.analysis.redFlags?.length > 0 ? (
                         <div className="space-y-1">
-                          <p className="font-semibold text-[#B91C1C]">Detected Red Flags:</p>
-                          <ul className="list-disc pl-4 space-y-0.5 text-[#475569]">
+                          <p className="font-semibold text-[#B91C1C]">
+                            {pick('Detected Red Flags:', 'نشان زدہ خدشات:')}
+                          </p>
+                          <ul className="list-disc ps-4 space-y-0.5 text-[#475569]">
                             {currentAiReport.analysis.redFlags.map((flag, idx) => (
                               <li key={idx}>{flag}</li>
                             ))}
@@ -969,9 +1083,12 @@ export function AdminVerificationPage() {
 
                   <Textarea
                     id="admin-review-notes"
-                    label="Administrator Review Notes"
+                    label={pick('Administrator Review Notes', 'ایڈمنسٹریٹر جائزہ نوٹس')}
                     rows={3}
-                    placeholder="Add verification confirmation notes or reason for rejection (required when rejecting)..."
+                    placeholder={pick(
+                      'Add verification confirmation notes or reason for rejection (required when rejecting)...',
+                      'تصدیقی نوٹس یا مسترد کرنے کی وجہ درج کریں (مسترد کرتے وقت لازمی)...'
+                    )}
                     value={reviewNotes}
                     onChange={(e) => {
                       setReviewNotes(e.target.value);
@@ -989,7 +1106,7 @@ export function AdminVerificationPage() {
                       onClick={() => handleReviewDecision('Verified')}
                       className="bg-[#0F766E] border-[#0F766E] hover:bg-[#0D625B]"
                     >
-                      Approve &amp; Verify
+                      {pick('Approve & Verify', 'منظور اور تصدیق کریں')}
                     </Button>
 
                     <Button
@@ -1000,7 +1117,7 @@ export function AdminVerificationPage() {
                       disabled={submittingDecision}
                       onClick={() => handleReviewDecision('Rejected')}
                     >
-                      Reject Verification
+                      {pick('Reject Verification', 'تصدیق مسترد کریں')}
                     </Button>
 
                     <Button
@@ -1011,7 +1128,7 @@ export function AdminVerificationPage() {
                       disabled={submittingDecision}
                       onClick={() => handleReviewDecision('Pending')}
                     >
-                      Mark Under Review
+                      {pick('Mark Under Review', 'زیر غور رکھیں')}
                     </Button>
                   </div>
                 </div>

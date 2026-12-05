@@ -41,18 +41,46 @@ export function AuthProvider({ children }) {
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [localAuthenticated, setLocalAuthenticated] = useState(false);
   const localAuthRef = useRef(false);
+  const syncRunIdRef = useRef(0);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
 
   useEffect(() => {
+    let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      const runId = ++syncRunIdRef.current;
+      if (!active) return;
+
       setFirebaseUser(fbUser);
       if (!fbUser) {
-        if (!localAuthRef.current) {
-          setUser(null);
+        if (localAuthRef.current) {
+          setLoading(false);
+          return;
         }
-        setLoading(false);
+        setLoading(true);
+        try {
+          const data = await apiFetch('/api/auth/me');
+          if (!active || syncRunIdRef.current !== runId) return;
+          if (data?.user) {
+            localAuthRef.current = true;
+            setLocalAuthenticated(true);
+            setUser(data.user);
+            setAuthError('');
+          } else {
+            setLocalAuthenticated(false);
+            setUser(null);
+          }
+        } catch {
+          if (!active || syncRunIdRef.current !== runId) return;
+          localAuthRef.current = false;
+          setLocalAuthenticated(false);
+          setUser(null);
+        } finally {
+          if (active && syncRunIdRef.current === runId) {
+            setLoading(false);
+          }
+        }
         return;
       }
 
@@ -62,18 +90,25 @@ export function AuthProvider({ children }) {
       setLoading(true);
       try {
         const data = await apiFetch('/api/auth/me');
+        if (!active || syncRunIdRef.current !== runId) return;
         setUser(data.user);
         setAuthError('');
       } catch (error) {
+        if (!active || syncRunIdRef.current !== runId) return;
         console.error('Failed to sync authenticated user:', error);
         setUser(null);
         setAuthError(error instanceof Error ? error.message : 'Unable to verify session.');
       } finally {
-        setLoading(false);
+        if (active && syncRunIdRef.current === runId) {
+          setLoading(false);
+        }
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   async function signInWithGoogle() {
@@ -84,7 +119,9 @@ export function AuthProvider({ children }) {
     try {
       await signInWithPopup(auth, googleAuthProvider);
       const data = await apiFetch('/api/auth/me');
+      syncRunIdRef.current += 1;
       setUser(data.user);
+      setLoading(false);
       return { ok: true, user: data.user };
     } catch (error) {
       const code = error && typeof error === 'object' ? error.code : '';
@@ -127,10 +164,12 @@ export function AuthProvider({ children }) {
         body: JSON.stringify({ email, password, fullName }),
       });
       setSessionToken(data.token);
+      syncRunIdRef.current += 1;
       localAuthRef.current = true;
       setLocalAuthenticated(true);
       setFirebaseUser(null);
       setUser(data.user);
+      setLoading(false);
       return { ok: true, user: data.user };
     } catch (error) {
       const message =
@@ -154,10 +193,12 @@ export function AuthProvider({ children }) {
         body: JSON.stringify({ email, password }),
       });
       setSessionToken(data.token);
+      syncRunIdRef.current += 1;
       localAuthRef.current = true;
       setLocalAuthenticated(true);
       setFirebaseUser(null);
       setUser(data.user);
+      setLoading(false);
       return { ok: true, user: data.user };
     } catch (error) {
       const message =
@@ -237,11 +278,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    syncRunIdRef.current += 1;
     try {
       setSessionToken(null);
       localAuthRef.current = false;
       setLocalAuthenticated(false);
-      await signOut(auth);
+      await Promise.allSettled([
+        apiFetch('/api/auth/logout', { method: 'POST' }),
+        signOut(auth),
+      ]);
     } finally {
       setFirebaseUser(null);
       setUser(null);

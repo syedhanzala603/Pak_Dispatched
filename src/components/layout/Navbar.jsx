@@ -2,8 +2,18 @@ import {useEffect, useState} from 'react';
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom';
 import {LogOut, Menu, ShieldCheck, Truck, User, X} from 'lucide-react';
 import {getPostLoginPath, useAuth} from '../../context/AuthContext.jsx';
-import {BRAND, NAV_LINKS} from '../../styles/tokens.js';
+import {useLanguage} from '../../context/LanguageContext.jsx';
+import {NAV_LINKS} from '../../styles/tokens.js';
 import {Button} from '../ui/Button.jsx';
+import {LanguageToggle} from '../ui/LanguageToggle.jsx';
+
+const NAV_KEY_MAP = {
+  '/about': 'nav.about',
+  '/find-loads': 'nav.findLoads',
+  '/for-businesses': 'nav.forBusinesses',
+  '/track': 'nav.track',
+  '/contact': 'nav.contact',
+};
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -11,6 +21,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const {user, isAuthenticated, needsOnboarding, needsVerification, logout} = useAuth();
+  const {t} = useLanguage();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -60,8 +71,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#D8E0E8] shadow-[0_1px_3px_rgba(11,25,44,0.04)]">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Left: Corporate Wordmark */}
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6">
+        {/* Start: Corporate Wordmark */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
@@ -71,14 +82,15 @@ export function Navbar() {
             <Truck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="font-display text-[17px] font-bold tracking-tight text-[#0B192C]">
-            {BRAND.name}
+            {t('brandName')}
           </span>
         </Link>
 
         {/* Center: Clean Corporate Navigation Links */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6">
           {NAV_LINKS.map((item) => {
             const isHashLink = item.to.includes('#');
+            const navLabel = NAV_KEY_MAP[item.to] ? t(NAV_KEY_MAP[item.to]) : item.label;
             return (
               <NavLink
                 key={item.to}
@@ -97,14 +109,16 @@ export function Navbar() {
                   ].join(' ');
                 }}
               >
-                {item.label}
+                {navLabel}
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Right: Auth / Portal Actions */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* End: Language Switcher & Auth / Portal Actions */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <LanguageToggle compact="responsive" />
+
           {(isAuthenticated || needsOnboarding) && user ? (
             <div className="hidden lg:flex items-center gap-2.5">
               {user.isAdmin ? (
@@ -113,7 +127,7 @@ export function Navbar() {
                   className="min-h-[36px] px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B192C] bg-[#FEF9EC] border border-[#E0A82E] hover:bg-[#FDE68A]/50 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
-                  <span>Admin Portal</span>
+                  <span>{t('nav.adminPortal')}</span>
                 </Link>
               ) : null}
               {!needsOnboarding || !user.isAdmin ? (
@@ -122,18 +136,18 @@ export function Navbar() {
                   className="min-h-[36px] px-3 rounded-lg inline-flex items-center gap-2 text-xs font-semibold text-[#0B192C] bg-[#F4F6F8] border border-[#CBD5E1] hover:border-[#0B192C] hover:bg-white transition-all duration-150 whitespace-nowrap shrink-0 max-w-[210px]"
                   title={
                     needsOnboarding
-                      ? 'Complete Account Setup'
+                      ? t('nav.completeSetup')
                       : needsVerification
-                      ? 'View Verification Status'
-                      : 'Open Dashboard'
+                      ? t('nav.verificationStatus')
+                      : t('nav.dashboard')
                   }
                 >
                   <User className="h-3.5 w-3.5 text-[#B47B14] shrink-0" aria-hidden="true" />
                   <span className="truncate">
                     {needsOnboarding
-                      ? 'Complete Setup'
+                      ? t('nav.completeSetup')
                       : needsVerification
-                      ? 'Verification Status'
+                      ? t('nav.verificationStatus')
                       : user.name}
                   </span>
                 </Link>
@@ -144,16 +158,16 @@ export function Navbar() {
                 leftIcon={LogOut}
                 onClick={handleLogout}
               >
-                Logout
+                {t('nav.logout')}
               </Button>
             </div>
           ) : (
             <div className="hidden lg:flex items-center gap-2.5">
               <Button variant="ghost" size="sm" onClick={handleSignIn}>
-                Sign In
+                {t('nav.signIn')}
               </Button>
               <Button variant="accent" size="sm" onClick={handleGetStarted}>
-                Get Started
+                {t('nav.getStarted')}
               </Button>
             </div>
           )}
@@ -163,7 +177,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#0B192C] hover:bg-[#F4F6F8] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
@@ -182,24 +196,27 @@ export function Navbar() {
           className="lg:hidden bg-white border-b border-[#D8E0E8] px-4 py-4 shadow-lg animate-pd-enter"
         >
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={(e) => handleNavClick(item, e)}
-                className={({isActive}) =>
-                  [
-                    'min-h-[42px] px-3 rounded-lg flex items-center text-sm font-semibold transition-colors',
-                    isActive && !item.to.includes('#')
-                      ? 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]'
-                      : 'text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C]',
-                  ].join(' ')
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const navLabel = NAV_KEY_MAP[item.to] ? t(NAV_KEY_MAP[item.to]) : item.label;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={(e) => handleNavClick(item, e)}
+                  className={({isActive}) =>
+                    [
+                      'min-h-[42px] px-3 rounded-lg flex items-center text-sm font-semibold transition-colors',
+                      isActive && !item.to.includes('#')
+                        ? 'bg-[#F4F6F8] text-[#0B192C] border border-[#D8E0E8]'
+                        : 'text-[#475569] hover:bg-[#F4F6F8] hover:text-[#0B192C]',
+                    ].join(' ')
+                  }
+                >
+                  {navLabel}
+                </NavLink>
+              );
+            })}
           </nav>
 
           {(isAuthenticated || needsOnboarding) && user ? (
@@ -212,9 +229,9 @@ export function Navbar() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-[#B47B14] shrink-0" aria-hidden="true" />
-                    <span>Admin Verification Portal</span>
+                    <span>{t('nav.adminVerificationPortal')}</span>
                   </span>
-                  <span className="text-xs text-[#B47B14]">Admin</span>
+                  <span className="text-xs text-[#B47B14]">{t('nav.admin')}</span>
                 </Link>
               ) : null}
               {!needsOnboarding || !user.isAdmin ? (
@@ -229,10 +246,10 @@ export function Navbar() {
                   </span>
                   <span className="text-xs text-[#0B192C] shrink-0">
                     {needsOnboarding
-                      ? 'Setup'
+                      ? t('nav.setup')
                       : needsVerification
-                      ? 'Verification'
-                      : 'Dashboard'}
+                      ? t('nav.verification')
+                      : t('nav.dashboard')}
                   </span>
                 </Link>
               ) : null}
@@ -243,16 +260,16 @@ export function Navbar() {
                 leftIcon={LogOut}
                 onClick={handleLogout}
               >
-                Logout
+                {t('nav.logout')}
               </Button>
             </div>
           ) : (
             <div className="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 gap-3">
               <Button variant="secondary" size="md" fullWidth onClick={handleSignIn}>
-                Sign In
+                {t('nav.signIn')}
               </Button>
               <Button variant="accent" size="md" fullWidth onClick={handleGetStarted}>
-                Get Started
+                {t('nav.getStarted')}
               </Button>
             </div>
           )}
@@ -261,3 +278,4 @@ export function Navbar() {
     </header>
   );
 }
+
